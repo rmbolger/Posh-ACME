@@ -29,7 +29,7 @@ function Set-PAAccount {
         [Parameter(ParameterSetName='Rollover')]
         [ValidateScript({Test-ValidKeyLength $_ -ThrowOnFail})]
         [Alias('AccountKeyLength')]
-        [string]$KeyLength='ec-384',
+        [string]$KeyLength='3072',
         [Parameter(ParameterSetName='RolloverImportKey',Mandatory)]
         [string]$KeyFile,
         [switch]$NoSwitch

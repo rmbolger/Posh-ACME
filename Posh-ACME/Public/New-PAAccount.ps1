@@ -7,7 +7,7 @@ function New-PAAccount {
         [Parameter(ParameterSetName='Generate',Position=1)]
         [ValidateScript({Test-ValidKeyLength $_ -ThrowOnFail})]
         [Alias('AccountKeyLength')]
-        [string]$KeyLength='ec-384',
+        [string]$KeyLength='3072',
         [AllowNull()]
         [AllowEmptyString()]
         [ValidateScript({[string]::IsNullOrEmpty($_) -or (Test-ValidKeyLength $_ -ThrowOnFail)})]
