@@ -49,11 +49,9 @@ function Get-PACertificate {
                 $secPfxPass = [Security.SecureString]::new()
             }
 
-            # derive the ARI ID value
-            # https://letsencrypt.org/2024/04/25/guide-to-integrating-ari-into-existing-acme-clients#step-3-constructing-the-ari-certid
-            # https://www.ietf.org/archive/id/draft-ietf-acme-ari-03.html#name-the-renewalinfo-resource
+            # warn if the ARI ID could not be generated
             if (-not $certDetails.ARIId) {
-                Write-Warning "Cert with subject $($certDetails.Subject) and serial $($certDetails.Serial) has no AKI extension. Unable to generate ARIId value."
+                Write-Warning "Could not generate ARIId for certificate with subject $($certDetails.Subject) and serial $($certDetails.Serial)."
             }
 
             # send the output object to the pipeline
