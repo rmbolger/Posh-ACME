@@ -45,6 +45,8 @@ Describe "Update-PAOrder" {
                         Content = '{"suggestedWindow":{"start":"2098-06-01T00:00:00Z","end":"2098-06-02T00:00:00Z"}}'
                         Headers = @{ 'Retry-After' = '90000' }
                     }
+                } elseif ($Uri -like '*/timeout.example.com') {
+                    throw [System.TimeoutException]::new('request timed out')
                 } else {
                     throw 'ARI request failed'
                 }
@@ -170,6 +172,24 @@ Describe "Update-PAOrder" {
                 $order | Update-PAOrder
                 $order.RenewAfter | Should -Be '2098-12-01T00:00:00Z'
                 $order.ARIRetryAfter | Should -Be '2030-01-01T06:00:00Z'
+            }
+        }
+
+        It "Uses a one-hour cooldown for temporary request failures" {
+            InModuleScope Posh-ACME {
+                $order = [pscustomobject]@{
+                    PSTypeName  = 'PoshACME.PAOrder'
+                    Name        = 'timeout.example.com'
+                    MainDomain  = 'timeout.example.com'
+                    Folder      = 'TestDrive:\timeout.example.com'
+                    expires     = '2020-01-01T00:00:00Z'
+                    CertExpires = '2099-01-01T00:00:00Z'
+                    RenewAfter  = '2098-12-01T00:00:00Z'
+                    PfxPass     = 'poshacme'
+                }
+
+                $order | Update-PAOrder -ErrorAction SilentlyContinue
+                $order.ARIRetryAfter | Should -Be '2030-01-01T01:00:00Z'
             }
         }
 

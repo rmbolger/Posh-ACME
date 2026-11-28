@@ -48,11 +48,30 @@ function Invoke-ARICheck {
         $response = Invoke-WebRequest @queryParams @script:UseBasic
         Write-Debug "Response:`n$($response.Content)"
     } catch {
+        $statusCode = 0
+        try { $statusCode = [int]$_.Exception.Response.StatusCode } catch {}
+
+        $exception = $_.Exception
+        $isTemporaryError = $statusCode -ge 500 -and $statusCode -lt 600
+        if ($statusCode -eq 0) {
+            while ($exception -and -not $isTemporaryError) {
+                if ($exception -is [System.TimeoutException] -or
+                    $exception -is [System.Threading.Tasks.TaskCanceledException] -or
+                    ($exception -is [System.Net.WebException] -and
+                        $exception.Status -eq [System.Net.WebExceptionStatus]::Timeout))
+                {
+                    $isTemporaryError = $true
+                }
+                $exception = $exception.InnerException
+            }
+        }
+
         # RFC 9773 Section 4.3.3 recommends exponential backoff for temporary errors.
-        # This implementation uses the six-hour long-term interval as a single-attempt fallback.
-        $retryAt = (Get-DateTimeOffsetNow).AddHours(6).UtcDateTime
+        # This client uses a fixed local delay, persisted in ARIRetryAfter, to suppress rapid repeat attempts.
+        $retryHours = if ($isTemporaryError) { 1 } else { 6 }
+        $retryAt = (Get-DateTimeOffsetNow).AddHours($retryHours).UtcDateTime
         $Order | Add-Member 'ARIRetryAfter' (Repair-ISODate $retryAt) -Force
-        Write-Warning "ARI request failed. The next check is scheduled after six hours."
+        Write-Warning "ARI request failed. The next check is scheduled after $retryHours hour(s)."
         $PSCmdlet.WriteError($_)
         return
     }
