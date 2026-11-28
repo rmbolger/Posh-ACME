@@ -67,6 +67,9 @@ function Complete-PAOrder {
         # Set the CertExpires and RenewAfter fields
         $Order | Add-Member 'CertExpires' $cert.NotAfter.ToString('yyyy-MM-ddTHH:mm:ssZ', [Globalization.CultureInfo]::InvariantCulture) -Force
         $Order | Add-Member 'RenewAfter' $cert.NotAfter.AddHours(-$renewHours).ToString('yyyy-MM-ddTHH:mm:ssZ', [Globalization.CultureInfo]::InvariantCulture) -Force
+        $Order | Add-Member 'ARIRetryAfter' $null -Force
+        # RFC 9773 Section 4.3 recommends fetching RenewalInfo immediately after issuance.
+        Invoke-ARICheck -Order $Order -ErrorAction Continue
         Update-PAOrder $Order -SaveOnly
 
         Write-Verbose "Successfully created certificate."

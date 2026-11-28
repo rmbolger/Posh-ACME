@@ -27,7 +27,7 @@ A [PowerShell](#requirements-and-platform-support) module and [ACME](https://too
 - External Account Binding support for ACME CAs that require it [(Guide)](Guides/External-Account-Binding.md)
 - Preferred Chain support to use alternative CA trust chains [(Guide)](Guides/Using-Alternate-Trust-Chains.md)
 - PowerShell [SecretManagement](https://devblogs.microsoft.com/powershell/secretmanagement-and-secretstore-are-generally-available/) support [(Guide)](Guides/Using-SecretManagement.md)
-- [ARI (ACME Renewal Information)](https://datatracker.ietf.org/doc/draft-ietf-acme-ari/) support based on draft 07.
+- [ARI (RFC 9773: ACME Renewal Information)](https://www.rfc-editor.org/rfc/rfc9773.html) support.
 - [ACME Profiles](https://datatracker.ietf.org/doc/draft-ietf-acme-profiles/) support based on draft 00.
 - [dns-account-01](https://datatracker.ietf.org/doc/draft-ietf-acme-dns-account-label/03/) experimental support based on draft 03.
 - [dns-persist-01](https://datatracker.ietf.org/doc/draft-ietf-acme-dns-persist/) experimental support based on draft 03.
