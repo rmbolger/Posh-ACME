@@ -13,6 +13,7 @@ Describe "Complete-PAOrder" {
             InModuleScope Posh-ACME { Import-PAConfig }
             Mock -ModuleName Posh-ACME Export-PACertFiles {}
             Mock -ModuleName Posh-ACME Update-PAOrder {}
+            Mock -ModuleName Posh-ACME Invoke-ARICheck {}
             Mock -ModuleName Posh-ACME Install-PACertificate {}
             Mock -ModuleName Posh-ACME Import-Pem {
                 [pscustomobject]@{
@@ -35,6 +36,10 @@ Describe "Complete-PAOrder" {
 
             $cert.Name | Should -BeExactly 'altname'
             $order.ARIRetryAfter | Should -BeNullOrEmpty
+            $order.RenewAfter | Should -Not -BeNullOrEmpty
+            Should -Invoke Invoke-ARICheck -ModuleName Posh-ACME -Times 1 -Exactly -ParameterFilter {
+                $Order.Name -eq 'altname'
+            }
             Should -Invoke Get-PACertificate -ModuleName Posh-ACME -Times 1 -Exactly -ParameterFilter {
                 $Name -eq 'altname'
             }
