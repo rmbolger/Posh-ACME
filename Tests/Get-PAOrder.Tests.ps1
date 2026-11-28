@@ -245,6 +245,17 @@ Describe "Get-PAOrder" {
 
         }
 
+        It "Repairs ARIRetryAfter dates loaded from JSON" {
+            $orderPath = Join-Path $TestDrive 'srvr1\acct1\altname\order.json'
+            $orderJson = Get-Content -Raw $orderPath | ConvertFrom-Json
+            $retryDate = [DateTime]::Parse('2030-01-01T01:00:00Z').ToUniversalTime()
+            $orderJson | Add-Member 'ARIRetryAfter' $retryDate -Force
+            $orderJson | ConvertTo-Json -Depth 10 | Set-Content $orderPath
+
+            $order = Get-PAOrder -Name 'altname'
+            $order.ARIRetryAfter | Should -BeExactly '2030-01-01T01:00:00Z'
+        }
+
         It "Returns List Results" -TestCases @(
             @{ splat = @{ List=$true                } }
             @{ splat = @{ List=$true; Refresh=$true } }

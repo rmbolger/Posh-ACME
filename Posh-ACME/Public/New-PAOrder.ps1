@@ -201,7 +201,7 @@ function New-PAOrder {
     }
 
     # Add the ARI replaces field if supported and specified
-    # https://www.ietf.org/archive/id/draft-ietf-acme-ari-03.html#name-extensions-to-the-order-obj
+    # https://www.rfc-editor.org/rfc/rfc9773.html#section-5
     if ($ReplacesCert -and -not (Get-PAServer).DisableARI -and (Get-PAServer).renewalInfo) {
         $payload.replaces = $ReplacesCert
     }
@@ -309,6 +309,7 @@ function New-PAOrder {
         KeyLength           = $KeyLength
         CertExpires         = $null
         RenewAfter          = $null
+        ARIRetryAfter       = $null
         OCSPMustStaple      = $OCSPMustStaple.IsPresent
         Plugin              = @('Manual')
         DnsAlias            = $null
