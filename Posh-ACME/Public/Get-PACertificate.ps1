@@ -46,7 +46,7 @@ function Get-PACertificate {
             $cert = Import-Pem -InputFile $certFile
 
             # build the list of SANs
-            $altNames = $cert.GetSubjectAlternativeNames() | ForEach-Object {
+            $altNames = $cert.GetSubjectAlternativeNames() | Where-Object { $null -ne $_ } | ForEach-Object {
                 if ($_[0] -eq [Org.BouncyCastle.Asn1.X509.GeneralName]::DnsName) {
                     # second index is the actual DNS name
                     $_[1]
