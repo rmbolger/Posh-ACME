@@ -54,6 +54,7 @@ function Get-PAOrder {
                 $order.expires     = Repair-ISODate $order.expires
                 $order.CertExpires = Repair-ISODate $order.CertExpires
                 $order.RenewAfter  = Repair-ISODate $order.RenewAfter
+                $order | Add-Member 'ARIRetryAfter' (Repair-ISODate $order.ARIRetryAfter) -Force
 
                 # rename pre-4.x DnsPlugin parameter to Plugin
                 if ('DnsPlugin' -in $order.PSObject.Properties.Name) {
