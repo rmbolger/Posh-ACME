@@ -33,6 +33,8 @@ Set-PAOrder [[-MainDomain] <String>] [-Name <String>] [-RevokeCert] [-Force] [-N
 
 Switch to a specific ACME order and edit its properties or revoke its certificate. Orders with revoked certificates are not deleted and can be re-requested using Submit-Renewal or New-PACertificate.
 
+For orders created from a CSR, the following parameters are ignored with a warning: `Subject`, `FriendlyName`, `PfxPass`, `PfxPassSecure`, `UseModernPfxEncryption`, `UsePfxDerEncoding`, `Install`, `OCSPMustStaple`, and `AlwaysNewKey`. Other supplied settings are still applied.
+
 ## Examples
 
 ### Example 1: Switch Order

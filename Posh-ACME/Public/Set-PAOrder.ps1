@@ -66,6 +66,7 @@ function Set-PAOrder {
     )
 
     Begin {
+        $originalKeys = @($PSBoundParameters.Keys)
         try {
             # Make sure we have an account configured
             if (-not ($acct = Get-PAAccount)) {
@@ -77,7 +78,7 @@ function Set-PAOrder {
         if ($PfxPass) {
             if ($PfxPassSecure) {
                 # Warn that PfxPassSecure takes precedence over PfxPass if both are specified.
-                Write-Warning "PfxPass and PfxPassSecure were both specified. Using value from PfxPassSecure."
+                Write-Warning "PfxPass and PfxPassSecure were both specified. PfxPass will be ignored."
             } else {
                 # Convert PfxPass to PfxPassSecure so it doesn't get logged in plain text.
                 Write-Debug "Converting PfxPass to PfxPassSecure"
@@ -140,6 +141,19 @@ function Set-PAOrder {
             $rewritePfx = $false
             $rewriteCer = $false
             $psbKeys = $PSBoundParameters.Keys
+
+            if (-not [String]::IsNullOrWhiteSpace($order.CSRBase64Url)) {
+                $generatedKeyParams = @(
+                    'Subject', 'FriendlyName', 'PfxPass', 'PfxPassSecure',
+                    'UseModernPfxEncryption', 'UsePfxDerEncoding', 'Install',
+                    'OCSPMustStaple', 'AlwaysNewKey'
+                )
+                $ignoredParams = @($originalKeys | Where-Object { $_ -in $generatedKeyParams })
+                if ($ignoredParams) {
+                    Write-Warning "Ignoring parameters for CSR-based order '$($order.Name)': $($ignoredParams -join ', ')."
+                    $psbKeys = @($psbKeys | Where-Object { $_ -notin $generatedKeyParams })
+                }
+            }
 
             if ('Plugin' -in $psbKeys -and
                 ($null -eq $order.Plugin -or $null -ne (Compare-Object $Plugin $order.Plugin))) {

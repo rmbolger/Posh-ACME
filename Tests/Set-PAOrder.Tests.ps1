@@ -32,4 +32,75 @@ Describe "Set-PAOrder" {
             Should -Invoke Export-PACertFiles -ModuleName Posh-ACME -Times 1 -Exactly
         }
     }
+
+    Context "Editing a CSR-based order" {
+
+        BeforeAll {
+            InModuleScope Posh-ACME {
+                $order = Get-PAOrder -Name 'altname'
+                $order | Add-Member 'CSRBase64Url' 'test-csr' -Force
+                Update-PAOrder $order -SaveOnly
+            }
+            Mock -ModuleName Posh-ACME Get-PACertificate { [pscustomobject]@{ Subject = 'CN=example.com' } }
+            Mock -ModuleName Posh-ACME Export-PACertFiles {}
+        }
+
+        It "Warns and ignores <Setting> without rewriting certificate files" -TestCases @(
+            @{ Setting = 'Subject'; Params = @{ Subject = 'CN=changed.example.com' } }
+            @{ Setting = 'FriendlyName'; Params = @{ FriendlyName = 'changed name' } }
+            @{ Setting = 'PfxPass'; Params = @{ PfxPass = 'changed password' } }
+            @{ Setting = 'PfxPassSecure'; Params = @{ PfxPassSecure = (ConvertTo-SecureString 'changed password' -AsPlainText -Force) } }
+            @{ Setting = 'UseModernPfxEncryption'; Params = @{ UseModernPfxEncryption = $true } }
+            @{ Setting = 'UsePfxDerEncoding'; Params = @{ UsePfxDerEncoding = $true } }
+            @{ Setting = 'Install'; Params = @{ Install = $true } }
+            @{ Setting = 'OCSPMustStaple'; Params = @{ OCSPMustStaple = $true } }
+            @{ Setting = 'AlwaysNewKey'; Params = @{ AlwaysNewKey = $true } }
+            @{ Setting = 'AlwaysNewKey'; Params = @{ AlwaysNewKey = $false } }
+        ) {
+            $before = Get-PAOrder -Name 'altname' | ConvertTo-Json -Depth 10
+            Set-PAOrder -Name 'altname' -NoSwitch @Params -WarningVariable warnings -WarningAction SilentlyContinue
+            $after = Get-PAOrder -Name 'altname' | ConvertTo-Json -Depth 10
+
+            $after | Should -BeExactly $before
+            $warnings.Count | Should -Be 1
+            $warnings[0].Message | Should -Match "altname.*$Setting"
+            Should -Invoke Export-PACertFiles -ModuleName Posh-ACME -Times 0 -Exactly
+        }
+
+        It "Applies common settings while ignoring generated-key settings" {
+            Set-PAOrder -Name 'altname' -NoSwitch -Subject 'CN=changed.example.com' -DnsSleep 42 -WarningVariable warnings -WarningAction SilentlyContinue
+            $order = Get-PAOrder -Name 'altname'
+
+            $order.DnsSleep | Should -Be 42
+            $order.Subject | Should -BeNullOrEmpty
+            $warnings[0].Message | Should -Match 'Subject'
+        }
+
+        It "Warns about both password parameters without changing the order" {
+            $securePass = ConvertTo-SecureString 'secure password' -AsPlainText -Force
+            $before = Get-PAOrder -Name 'altname' | ConvertTo-Json -Depth 10
+            Set-PAOrder -Name 'altname' -NoSwitch -PfxPass 'plain password' -PfxPassSecure $securePass -WarningVariable warnings -WarningAction SilentlyContinue
+            $after = Get-PAOrder -Name 'altname' | ConvertTo-Json -Depth 10
+
+            $after | Should -BeExactly $before
+            $csrWarning = $warnings | Where-Object { $_.Message -match 'CSR-based' }
+            $csrWarning.Message | Should -Match 'PfxPass'
+            $csrWarning.Message | Should -Match 'PfxPassSecure'
+            Should -Invoke Export-PACertFiles -ModuleName Posh-ACME -Times 0 -Exactly
+        }
+
+        It "Only ignores generated-key settings for CSR orders in a mixed pipeline" {
+            @([pscustomobject]@{ Name = 'altname' }, [pscustomobject]@{ Name = 'example.com' }) |
+                Set-PAOrder -NoSwitch -AlwaysNewKey -DnsSleep 43 -WarningVariable warnings -WarningAction SilentlyContinue
+
+            $csrOrder = Get-PAOrder -Name 'altname'
+            $generatedOrder = Get-PAOrder -Name 'example.com'
+            $csrOrder.AlwaysNewKey | Should -BeFalse
+            $generatedOrder.AlwaysNewKey | Should -BeTrue
+            $csrOrder.DnsSleep | Should -Be 43
+            $generatedOrder.DnsSleep | Should -Be 43
+            $warnings.Count | Should -Be 1
+            $warnings[0].Message | Should -Match 'altname.*AlwaysNewKey'
+        }
+    }
 }

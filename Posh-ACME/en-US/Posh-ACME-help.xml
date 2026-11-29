@@ -8338,6 +8338,7 @@ Set-PAAccount -UseAltPluginEncryption:$false</dev:code>
     </command:details>
     <maml:description>
       <maml:para>Switch to a specific ACME order and edit its properties or revoke its certificate. Orders with revoked certificates are not deleted and can be re-requested using Submit-Renewal or New-PACertificate.</maml:para>
+      <maml:para>For orders created from a CSR, the following parameters are ignored with a warning: `Subject`, `FriendlyName`, `PfxPass`, `PfxPassSecure`, `UseModernPfxEncryption`, `UsePfxDerEncoding`, `Install`, `OCSPMustStaple`, and `AlwaysNewKey`. Other supplied settings are still applied.</maml:para>
     </maml:description>
     <command:syntax>
       <command:syntaxItem>
