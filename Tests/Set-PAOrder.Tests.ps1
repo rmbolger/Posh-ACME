@@ -103,4 +103,154 @@ Describe "Set-PAOrder" {
             $warnings[0].Message | Should -Match 'altname.*AlwaysNewKey'
         }
     }
+
+    Context "Staging a replacement CSR" {
+
+        BeforeAll {
+            InModuleScope Posh-ACME { Import-PAConfig }
+            $csrFile = Join-Path $PSScriptRoot 'TestFiles\ec-256-wildcardCN-multiSANs.csr'
+            $keyMismatchFile = Join-Path $PSScriptRoot 'TestFiles\rsa-4096-soloCN-noSANs-ocsp.csr'
+            $invalidFile = Join-Path $PSScriptRoot 'TestFiles\invalid.csr'
+            $csrDest = Join-Path $TestDrive 'srvr1\acct1\altname\request.csr'
+        }
+
+        BeforeEach {
+            InModuleScope Posh-ACME {
+                $order = Get-PAOrder -Name 'altname'
+                $order.MainDomain = '*.example.com'
+                $order.SANs = @('example.com', '*.sub1.example.com')
+                $order.KeyLength = 'ec-256'
+                $order.Plugin = @('Route53', 'Cloudflare', 'Route53')
+                $order.DnsAlias = @('first.example.net', 'second.example.net', 'third.example.net')
+                $order | Add-Member 'CSRBase64Url' 'original-csr' -Force
+                Update-PAOrder $order -SaveOnly
+            }
+            Set-Content -Path $csrDest -Value 'original CSR file'
+        }
+
+        It "Stages a matching CSR without changing the existing order or stored CSR" {
+            $before = Get-PAOrder -Name 'altname' | ConvertTo-Json -Depth 10
+            Set-PAOrder -Name 'altname' -NoSwitch -CSRPath $csrFile
+
+            (Get-PAOrder -Name 'altname' | ConvertTo-Json -Depth 10) | Should -BeExactly $before
+            (Get-Content $csrDest -Raw).Trim() | Should -BeExactly (Get-Content $csrFile -Raw).Trim()
+        }
+
+        It "Accepts a raw PEM string and an existing destination as input" {
+            $csr = Get-Content $csrFile -Raw
+            Set-PAOrder -Name 'altname' -NoSwitch -CSRPath $csr
+            Set-PAOrder -Name 'altname' -NoSwitch -CSRPath $csrDest
+
+            (Get-Content $csrDest -Raw).Trim() | Should -BeExactly $csr.Trim()
+        }
+
+        It "Creates the cached CSR if it does not exist" {
+            Remove-Item $csrDest
+            Set-PAOrder -Name 'altname' -NoSwitch -CSRPath $csrFile
+            (Get-Content $csrDest -Raw).Trim() | Should -BeExactly (Get-Content $csrFile -Raw).Trim()
+        }
+
+        It "Stages the CSR alongside changes to common settings" {
+            Set-PAOrder -Name 'altname' -NoSwitch -CSRPath $csrFile -DnsSleep 17
+            (Get-PAOrder -Name 'altname').DnsSleep | Should -Be 17
+            (Get-Content $csrDest -Raw).Trim() | Should -BeExactly (Get-Content $csrFile -Raw).Trim()
+        }
+
+        It "Reports an error if writing the replacement fails" {
+            Mock -ModuleName Posh-ACME Export-Pem { throw 'write failed' }
+            { Set-PAOrder -Name 'altname' -NoSwitch -CSRPath $csrFile } | Should -Throw '*write failed*'
+        }
+
+        It "Rejects the same names in a different order" {
+            InModuleScope Posh-ACME {
+                $order = Get-PAOrder -Name 'altname'
+                $order.SANs = @('*.sub1.example.com', 'example.com')
+                Update-PAOrder $order -SaveOnly
+            }
+            $before = Get-PAOrder -Name 'altname' | ConvertTo-Json -Depth 10
+            { Set-PAOrder -Name 'altname' -NoSwitch -CSRPath $csrFile -ErrorAction Stop } |
+                Should -Throw '*order*New-PAOrder*'
+            (Get-PAOrder -Name 'altname' | ConvertTo-Json -Depth 10) | Should -BeExactly $before
+            (Get-Content $csrDest -Raw).Trim() | Should -BeExactly 'original CSR file'
+        }
+
+        It "Rejects changed names without applying other settings" {
+            $before = Get-PAOrder -Name 'altname' | ConvertTo-Json -Depth 10
+            $otherCsr = Join-Path $PSScriptRoot 'TestFiles\ec-256-san-with-ip.csr'
+            { Set-PAOrder -Name 'altname' -NoSwitch -CSRPath $otherCsr -DnsSleep 5 -ErrorAction Stop } |
+                Should -Throw '*New-PAOrder*'
+
+            (Get-PAOrder -Name 'altname' | ConvertTo-Json -Depth 10) | Should -BeExactly $before
+            (Get-Content $csrDest -Raw).Trim() | Should -BeExactly 'original CSR file'
+        }
+
+        It "Rejects a changed key type or size and suggests New-PAOrder" -TestCases @(
+            @{ ExistingKeyLength = 'ec-256' }
+            @{ ExistingKeyLength = '2048' }
+        ) {
+            InModuleScope Posh-ACME {
+                $order = Get-PAOrder -Name 'altname'
+                $order.MainDomain = 'example.com'
+                $order.SANs = @()
+                $order.KeyLength = $ExistingKeyLength
+                Update-PAOrder $order -SaveOnly
+            } -Parameters @{ ExistingKeyLength = $ExistingKeyLength }
+            { Set-PAOrder -Name 'altname' -NoSwitch -CSRPath $keyMismatchFile -ErrorAction Stop } |
+                Should -Throw '*key type or size*New-PAOrder*'
+            (Get-Content $csrDest -Raw).Trim() | Should -BeExactly 'original CSR file'
+        }
+
+        It "Rejects invalid CSRs without replacing the existing file" {
+            { Set-PAOrder -Name 'altname' -NoSwitch -CSRPath $invalidFile -ErrorAction Stop } | Should -Throw
+            (Get-Content $csrDest -Raw).Trim() | Should -BeExactly 'original CSR file'
+        }
+
+        It "Rejects generated-key orders and suggests New-PAOrder" {
+            { Set-PAOrder -Name 'example.com' -NoSwitch -CSRPath $csrFile -ErrorAction Stop } |
+                Should -Throw '*New-PAOrder*'
+        }
+
+        It "Uses the staged CSR and original domain order when renewing" {
+            Set-PAOrder -Name 'altname' -NoSwitch -CSRPath $csrFile
+            $serverForRenewal = Get-PAServer
+            Mock -ModuleName Posh-ACME Update-PAOrder {}
+            Mock -ModuleName Posh-ACME Get-PAServer { $serverForRenewal }
+            Mock -ModuleName Posh-ACME Get-PAPluginArgs { @{} }
+            Mock -ModuleName Posh-ACME Invoke-ACME { throw 'stop-new-order' }
+
+            { Submit-Renewal -Name 'altname' -Force } | Should -Throw '*stop-new-order*'
+            Should -Invoke Invoke-ACME -ModuleName Posh-ACME -Times 1 -Exactly -ParameterFilter {
+                (($PayloadJson | ConvertFrom-Json).identifiers.value -join ',') -eq '*.example.com,example.com,*.sub1.example.com'
+            }
+        }
+
+        It "Still waits for the existing renewal window" {
+            InModuleScope Posh-ACME {
+                $order = Get-PAOrder -Name 'altname'
+                $order.RenewAfter = '9999-12-31T23:59:59Z'
+                Update-PAOrder $order -SaveOnly
+            }
+            Set-PAOrder -Name 'altname' -NoSwitch -CSRPath $csrFile
+            Mock -ModuleName Posh-ACME New-PACertificate {}
+            Submit-Renewal -Name 'altname' -WarningVariable warnings -WarningAction SilentlyContinue
+            $warnings.Message | Should -Match 'not recommended for renewal yet'
+            Should -Invoke New-PACertificate -ModuleName Posh-ACME -Times 0 -Exactly
+            (Get-Content $csrDest -Raw).Trim() | Should -BeExactly (Get-Content $csrFile -Raw).Trim()
+        }
+
+        It "Keeps the original CSR for finalizing an in-progress order" {
+            InModuleScope Posh-ACME {
+                $order = Get-PAOrder -Name 'altname'
+                $order.status = 'ready'
+                Update-PAOrder $order -SaveOnly
+            }
+            Set-PAOrder -Name 'altname' -NoSwitch -CSRPath $csrFile
+            Mock -ModuleName Posh-ACME Invoke-ACME { throw 'stop-finalize' }
+
+            { Get-PAOrder -Name 'altname' | Submit-OrderFinalize } | Should -Throw '*stop-finalize*'
+            Should -Invoke Invoke-ACME -ModuleName Posh-ACME -Times 1 -Exactly -ParameterFilter {
+                ($PayloadJson | ConvertFrom-Json).csr -eq 'original-csr'
+            }
+        }
+    }
 }

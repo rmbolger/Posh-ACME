@@ -15,6 +15,8 @@ function Set-PAOrder {
         [Parameter(ParameterSetName='Revoke')]
         [switch]$NoSwitch,
         [Parameter(ParameterSetName='Edit')]
+        [string]$CSRPath,
+        [Parameter(ParameterSetName='Edit')]
         [ValidateScript({Test-ValidPlugin $_ -ThrowOnFail})]
         [Alias('DnsPlugin')]
         [string[]]$Plugin,
@@ -153,6 +155,29 @@ function Set-PAOrder {
                     Write-Warning "Ignoring parameters for CSR-based order '$($order.Name)': $($ignoredParams -join ', ')."
                     $psbKeys = @($psbKeys | Where-Object { $_ -notin $generatedKeyParams })
                 }
+            }
+
+            if ('CSRPath' -in $psbKeys) {
+                if ([String]::IsNullOrWhiteSpace($order.CSRBase64Url)) {
+                    Write-Error "Order '$($order.Name)' was not created from a CSR. Use New-PAOrder to create a CSR-based order."
+                    return
+                }
+
+                $csrDetails = Get-CsrDetails $CSRPath
+                $oldDomains = @($order.MainDomain) + @($order.SANs)
+                $csrDomains = @($csrDetails.Domain | Select-Object -Unique)
+                if ($oldDomains.Count -ne $csrDomains.Count -or
+                    (Compare-Object $oldDomains $csrDomains -SyncWindow 0)) {
+                    Write-Error "The CSR names and their order must match order '$($order.Name)'. Use New-PAOrder to change the domain list or order."
+                    return
+                }
+                if ($csrDetails.KeyLength -ne $order.KeyLength) {
+                    Write-Error "The CSR key type or size does not match order '$($order.Name)'. Use New-PAOrder to change the key type or size."
+                    return
+                }
+
+                $csrDest = Join-Path $order.Folder 'request.csr'
+                Export-Pem $csrDetails.PemLines $csrDest
             }
 
             if ('Plugin' -in $psbKeys -and
