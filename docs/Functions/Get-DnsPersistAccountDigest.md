@@ -1,68 +1,61 @@
 ---
 external help file: Posh-ACME-help.xml
 Module Name: Posh-ACME
-online version: https://poshac.me/docs/v4/Functions/Get-DnsPersistAccountUri/
+online version: https://poshac.me/docs/v4/Functions/Get-DnsPersistAccountDigest/
 schema: 2.0.0
 ---
 
-# Get-DnsPersistAccountUri
+# Get-DnsPersistAccountDigest
 
 ## Synopsis
 
-Calculate the domain and hashed account URI for a dns-persist-01 validation record.
+Calculate the domain and account digest for a dns-persist-01 validation record.
 
 ## Syntax
 
 ### NativeAccount (Default)
 ```powershell
-Get-DnsPersistAccountUri [-Domain] <String> [[-Account] <Object>] [-AccountHashPrefix <String>]
- [-HashAlgorithm <String>] [-NoDomainCorrelationMitigation] [<CommonParameters>]
+Get-DnsPersistAccountDigest [-Domain] <String> [[-Account] <Object>] [-HashAlgorithm <String>]
+ [-NoDomainCorrelationMitigation] [<CommonParameters>]
 ```
 
 ### ExplicitAccountDetails
 ```powershell
-Get-DnsPersistAccountUri [-Domain] <String> [-AccountUri] <String> [-KeyThumbprint] <String>
- [-AccountHashPrefix <String>] [-HashAlgorithm <String>] [-NoDomainCorrelationMitigation] [<CommonParameters>]
+Get-DnsPersistAccountDigest [-Domain] <String> [-AccountUri] <String> [-KeyThumbprint] <String>
+ [-HashAlgorithm <String>] [-NoDomainCorrelationMitigation] [<CommonParameters>]
 ```
 
 ## Description
 
-The `_validation-persist` TXT record required to satisfy dns-persist-01 challenges requires an `accountUri` parameter whose value is a hashed URI identifying the ACME account requesting validation. The hashed URI cryptographically binds the account to the domain being validated without publishing the account URL in cleartext. Returns a Domain/HashedAccountUri pair for each input, suitable for piping to [Publish-DnsPersistChallenge](Publish-DnsPersistChallenge.md) or [Unpublish-DnsPersistChallenge](Unpublish-DnsPersistChallenge.md).
+The TXT record required to satisfy dns-persist-01 challenges uses an `accountdigest` parameter to identify the ACME account requesting validation. The digest cryptographically binds the account to the domain being validated without publishing the account URL in cleartext. Returns a Domain/AccountDigest pair for each input, suitable for piping to [Publish-DnsPersistChallenge](Publish-DnsPersistChallenge.md) or [Unpublish-DnsPersistChallenge](Unpublish-DnsPersistChallenge.md).
 
 ## Examples
 
-### Example 1: Current account and CA published accountHashPrefix
+### Example 1: Current account
 
 ```powershell
-Get-DnsPersistAccountUri 'example.com'
+Get-DnsPersistAccountDigest 'example.com'
 ```
 
-Get the domain and accountUri value using the current ACME account and the accountHashPrefix value that must be published by the CA.
+Get the domain and account digest using the current ACME account.
 
-### Example 2: Current account and overridden accountHashPrefix
+### Example 2: Explicit account URI and thumbprint
 
 ```powershell
-Get-DnsPersistAccountUri 'example.com' -AccountHashPrefix 'https://ca.example/account-hash/'
+Get-DnsPersistAccountDigest 'example.com' -AccountUri 'https://ca.example/acct/123' -KeyThumbprint 'NzbLsXh8uDCcd-6MNwXF4W_7noWXFZAfHkxZsRGC9Xs'
 ```
 
-Get the domain and accountUri value using the current ACME account and the specified accountHashPrefix.
+Get the domain and account digest using explicit AccountUri and Thumbprint values. This is mostly useful for testing or if you don't have local access to the account private key.
 
-### Example 3: Explicit account Uri and thumbprint
+### Example 3: Publish several records without domain correlation
 
 ```powershell
-Get-DnsPersistAccountUri 'example.com' -AccountUri 'https://ca.example/acct/123' -KeyThumbprint 'NzbLsXh8uDCcd-6MNwXF4W_7noWXFZAfHkxZsRGC9Xs'
+'example.com','*.example.org'
+| Get-DnsPersistAccountDigest -NoDomainCorrelationMitigation
+| Publish-DnsPersistChallenge -Plugin FakeDNS -PluginArgs $pArgs
 ```
 
-Get the domain and accountUri value using explicit AccountUri and Thumbprint values. This is mostly useful for testing or if you don't have local access to the account private key.
-
-### Example 4: Publish several records without domain correlation
-
-```powershell
-'example.com','*.example.org' | Get-DnsPersistAccountUri -NoDomainCorrelationMitigation |
-	Publish-DnsPersistChallenge -Plugin FakeDNS -PluginArgs $pArgs
-```
-
-Both records use the same hashed account URI, but retain their own DNS owner names and wildcard policy.
+Both records use the same account digest, but retain their own DNS owner names and wildcard policy.
 
 ## Parameters
 
@@ -76,21 +69,6 @@ Aliases:
 
 Required: False
 Position: 1
-Default value: None
-Accept pipeline input: False
-Accept wildcard characters: False
-```
-
-### -AccountHashPrefix
-The accountHashPrefix value that the CA must publish in the meta object of its directory. This should be retrievable using `(Get-PAServer).meta.accountHashPrefix`.
-
-```yaml
-Type: String
-Parameter Sets: (All)
-Aliases:
-
-Required: False
-Position: Named
 Default value: None
 Accept pipeline input: False
 Accept wildcard characters: False
@@ -159,7 +137,7 @@ Accept wildcard characters: False
 ```
 
 ### -NoDomainCorrelationMitigation
-Hash `*` instead of the domain to produce the same hashed account URI for different domains. The returned Domain remains the normalized DNS owner name, including a wildcard prefix if one was supplied.
+Hashes `*` instead of the domain to produce the same account digest for different domains. The returned Domain remains the normalized DNS owner name, including a wildcard prefix if one was supplied.
 
 ```yaml
 Type: SwitchParameter
@@ -179,7 +157,7 @@ This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable
 ## Outputs
 
 ### System.Management.Automation.PSCustomObject
-A Domain and HashedAccountUri pair for the _validation-persist TXT record.
+A Domain and AccountDigest pair for the _validation-persist TXT record.
 
 ## Related Links
 

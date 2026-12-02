@@ -1,4 +1,4 @@
-function Get-DnsPersistAccountUri {
+function Get-DnsPersistAccountDigest {
     [CmdletBinding(DefaultParameterSetName='NativeAccount')]
     param(
         [Parameter(Mandatory,Position=0,ValueFromPipeline)]
@@ -9,14 +9,13 @@ function Get-DnsPersistAccountUri {
         [string]$AccountUri,
         [Parameter(Mandatory,Position=2,ParameterSetName='ExplicitAccountDetails')]
         [string]$KeyThumbprint,
-        [string]$AccountHashPrefix,
         [ValidateSet('sha-256')]
         [string]$HashAlgorithm='sha-256',
         [switch]$NoDomainCorrelationMitigation
     )
 
-    # https://www.ietf.org/archive/id/draft-ietf-acme-dns-persist-03.html#section-4.1
-    # https://www.ietf.org/archive/id/draft-ietf-acme-dns-persist-03.html#section-7
+    # https://www.ietf.org/archive/id/draft-ietf-acme-dns-persist-04.html#section-4.1
+    # https://www.ietf.org/archive/id/draft-ietf-acme-dns-persist-04.html#section-7
 
     Begin {
         trap { $PSCmdlet.ThrowTerminatingError($_) }
@@ -49,23 +48,13 @@ function Get-DnsPersistAccountUri {
             $accountLocation = $AccountUri
         }
 
-        # If AccountHashPrefix wasn't provided, grab it from the ACME server's directory object
-        if (-not $AccountHashPrefix) {
-            if (-not ($server = Get-PAServer)) {
-                throw "AccountHashPrefix not provided and no ACME server configured. Run Set-PAServer first or provide the AccountHashPrefix parameter."
-            }
-            if (-not ($server.meta.accountHashPrefix)) {
-                throw "AccountHashPrefix not provided and the ACME server has not published one. Unable to continue without AccountHashPrefix."
-            }
-            $AccountHashPrefix = $server.meta.accountHashPrefix
-        }
     }
 
     Process {
         trap { $PSCmdlet.ThrowTerminatingError($_) }
 
-        # Normalize the domain name according to draft-ietf-acme-dns-persist-03 section 12.2
-        # https://www.ietf.org/archive/id/draft-ietf-acme-dns-persist-03.html#section-12.2
+        # Normalize the domain name according to draft-ietf-acme-dns-persist-04 section 12.2
+        # https://www.ietf.org/archive/id/draft-ietf-acme-dns-persist-04.html#section-12.2
         $origDomain = $Domain
         $Domain = $Domain.Trim()
 
@@ -91,13 +80,6 @@ function Get-DnsPersistAccountUri {
             }
         }
 
-        # Verify the prefix before using it unchanged. Characters outside this set (including ';', '"', '\'
-        # and whitespace) would corrupt the issue-value or its DNS master-file encoding.
-        # https://www.ietf.org/archive/id/draft-ietf-acme-dns-persist-03.html#section-4.1
-        if ($AccountHashPrefix -cnotmatch '^[A-Za-z0-9\-._~%:/?#\[\]@!$&''()*+=]+$') {
-            throw "AccountHashPrefix '$AccountHashPrefix' is missing or contains characters not permitted by draft-ietf-acme-dns-persist-03 section 4.1."
-        }
-
         $recordDomain = if ($isWildcard) { "*.$Domain" } else { $Domain }
         $hashDomain = if ($NoDomainCorrelationMitigation) { '*' } else { $Domain }
 
@@ -112,11 +94,11 @@ function Get-DnsPersistAccountUri {
             $hashInputBytes[0],
             [Text.Encoding]::ASCII.GetString($hashInputBytes, 1, $hashInputBytes.Length - 1))
         $hashB64 = ConvertTo-Base64Url $sha256.ComputeHash($hashInputBytes)
-        $accountUri = '{0}{1}/{2}' -f $AccountHashPrefix, $HashAlgorithm, $hashB64
+        $accountDigest = '{0}/{1}' -f $HashAlgorithm, $hashB64
 
         [pscustomobject]@{
             Domain = $recordDomain
-            HashedAccountUri = $accountUri
+            AccountDigest = $accountDigest
         }
     }
 }
