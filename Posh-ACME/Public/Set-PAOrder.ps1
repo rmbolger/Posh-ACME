@@ -177,7 +177,7 @@ function Set-PAOrder {
                 }
 
                 $csrDest = Join-Path $order.Folder 'request.csr'
-                Export-Pem $csrDetails.PemLines $csrDest
+                Export-Pem $csrDetails.Pem $csrDest
             }
 
             if ('Plugin' -in $psbKeys -and
