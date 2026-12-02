@@ -112,6 +112,7 @@ Describe "Set-PAOrder" {
             $keyMismatchFile = Join-Path $PSScriptRoot 'TestFiles\rsa-4096-soloCN-noSANs-ocsp.csr'
             $invalidFile = Join-Path $PSScriptRoot 'TestFiles\invalid.csr'
             $csrDest = Join-Path $TestDrive 'srvr1\acct1\altname\request.csr'
+            $expectedCsr = ((Get-Content $csrFile -Raw) -replace "`r`n", "`n").Trim()
         }
 
         BeforeEach {
@@ -128,32 +129,40 @@ Describe "Set-PAOrder" {
             Set-Content -Path $csrDest -Value 'original CSR file'
         }
 
-        It "Stages a matching CSR without changing the existing order or stored CSR" {
+        It "Stages a matching CSR with <LineEnding> line endings without changing the order" -TestCases @(
+            @{ LineEnding = 'LF'; NewLine = "`n" }
+            @{ LineEnding = 'CRLF'; NewLine = "`r`n" }
+        ) {
+            $inputFile = Join-Path $TestDrive 'replacement.csr'
+            [IO.File]::WriteAllText($inputFile, $expectedCsr.Replace("`n", $NewLine))
             $before = Get-PAOrder -Name 'altname' | ConvertTo-Json -Depth 10
-            Set-PAOrder -Name 'altname' -NoSwitch -CSRPath $csrFile
+            Set-PAOrder -Name 'altname' -NoSwitch -CSRPath $inputFile
 
             (Get-PAOrder -Name 'altname' | ConvertTo-Json -Depth 10) | Should -BeExactly $before
-            (Get-Content $csrDest -Raw).Trim() | Should -BeExactly (Get-Content $csrFile -Raw).Trim()
+            (Get-Content $csrDest -Raw).Trim() | Should -BeExactly $expectedCsr
         }
 
-        It "Accepts a raw PEM string and an existing destination as input" {
-            $csr = Get-Content $csrFile -Raw
+        It "Accepts a raw PEM string with <LineEnding> line endings and an existing destination as input" -TestCases @(
+            @{ LineEnding = 'LF'; NewLine = "`n" }
+            @{ LineEnding = 'CRLF'; NewLine = "`r`n" }
+        ) {
+            $csr = $expectedCsr.Replace("`n", $NewLine)
             Set-PAOrder -Name 'altname' -NoSwitch -CSRPath $csr
             Set-PAOrder -Name 'altname' -NoSwitch -CSRPath $csrDest
 
-            (Get-Content $csrDest -Raw).Trim() | Should -BeExactly $csr.Trim()
+            (Get-Content $csrDest -Raw).Trim() | Should -BeExactly $expectedCsr
         }
 
         It "Creates the cached CSR if it does not exist" {
             Remove-Item $csrDest
             Set-PAOrder -Name 'altname' -NoSwitch -CSRPath $csrFile
-            (Get-Content $csrDest -Raw).Trim() | Should -BeExactly (Get-Content $csrFile -Raw).Trim()
+            (Get-Content $csrDest -Raw).Trim() | Should -BeExactly $expectedCsr
         }
 
         It "Stages the CSR alongside changes to common settings" {
             Set-PAOrder -Name 'altname' -NoSwitch -CSRPath $csrFile -DnsSleep 17
             (Get-PAOrder -Name 'altname').DnsSleep | Should -Be 17
-            (Get-Content $csrDest -Raw).Trim() | Should -BeExactly (Get-Content $csrFile -Raw).Trim()
+            (Get-Content $csrDest -Raw).Trim() | Should -BeExactly $expectedCsr
         }
 
         It "Reports an error if writing the replacement fails" {
@@ -235,7 +244,7 @@ Describe "Set-PAOrder" {
             Submit-Renewal -Name 'altname' -WarningVariable warnings -WarningAction SilentlyContinue
             $warnings.Message | Should -Match 'not recommended for renewal yet'
             Should -Invoke New-PACertificate -ModuleName Posh-ACME -Times 0 -Exactly
-            (Get-Content $csrDest -Raw).Trim() | Should -BeExactly (Get-Content $csrFile -Raw).Trim()
+            (Get-Content $csrDest -Raw).Trim() | Should -BeExactly $expectedCsr
         }
 
         It "Keeps the original CSR for finalizing an in-progress order" {
