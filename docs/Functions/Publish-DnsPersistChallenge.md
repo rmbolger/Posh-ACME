@@ -15,31 +15,30 @@ Publish dns-persist-01 challenge records.
 
 ### PreProvision (Default)
 ```powershell
-Publish-DnsPersistChallenge [-Domain] <String[]> -Account <Object> [-AccountHashPrefix <String>]
- [-IssuerDomainName <String>] [-Plugin <String[]>] [-PluginArgs <Hashtable>] [-AllowWildcard]
- [-PersistUntil <DateTimeOffset>] [-NoAutoWildcard] [-NoDomainCorrelationMitigation] [<CommonParameters>]
-```
-
-### FromOrder
-```powershell
-Publish-DnsPersistChallenge [-Order] <Object> [-AccountHashPrefix <String>] [-IssuerDomainName <String>]
+Publish-DnsPersistChallenge [-Domain] <String[]> -Account <Object> [-IssuerDomainName <String>]
  [-Plugin <String[]>] [-PluginArgs <Hashtable>] [-AllowWildcard] [-PersistUntil <DateTimeOffset>]
  [-NoAutoWildcard] [-NoDomainCorrelationMitigation] [<CommonParameters>]
 ```
 
+### FromOrder
+```powershell
+Publish-DnsPersistChallenge [-Order] <Object> [-IssuerDomainName <String>] [-Plugin <String[]>]
+ [-PluginArgs <Hashtable>] [-AllowWildcard] [-PersistUntil <DateTimeOffset>] [-NoAutoWildcard]
+ [-NoDomainCorrelationMitigation] [<CommonParameters>]
+```
+
 ### Advanced
 ```powershell
-Publish-DnsPersistChallenge [-Domain] <String[]> -HashedAccountUri <String> [-IssuerDomainName <String>]
- [-Plugin <String[]>] [-PluginArgs <Hashtable>] [-AllowWildcard] [-PersistUntil <DateTimeOffset>]
- [-NoAutoWildcard] [<CommonParameters>]
+Publish-DnsPersistChallenge [-Domain] <String[]> -AccountDigest <String> [-LegacyWireFormat]
+ [-IssuerDomainName <String>] [-Plugin <String[]>] [-PluginArgs <Hashtable>] [-AllowWildcard]
+ [-PersistUntil <DateTimeOffset>] [-NoAutoWildcard] [<CommonParameters>]
 ```
 
 ### PreProvisionExplicit
 ```powershell
 Publish-DnsPersistChallenge [-Domain] <String[]> -AccountUri <String> -KeyThumbprint <String>
- [-AccountHashPrefix <String>] [-IssuerDomainName <String>] [-Plugin <String[]>] [-PluginArgs <Hashtable>]
- [-AllowWildcard] [-PersistUntil <DateTimeOffset>] [-NoAutoWildcard] [-NoDomainCorrelationMitigation]
- [<CommonParameters>]
+ [-IssuerDomainName <String>] [-Plugin <String[]>] [-PluginArgs <Hashtable>] [-AllowWildcard]
+ [-PersistUntil <DateTimeOffset>] [-NoAutoWildcard] [-NoDomainCorrelationMitigation] [<CommonParameters>]
 ```
 
 ## Description
@@ -195,8 +194,8 @@ Accept pipeline input: True (ByValue)
 Accept wildcard characters: False
 ```
 
-### -HashedAccountUri
-The hashed account URI identifying the ACME account requesting validation which cryptographically binds the account key to the validation domain. This is the `HashedAccountUri` property returned by [Get-DnsPersistAccountUri](Get-DnsPersistAccountUri.md), which can be piped in with its matching `Domain` property.
+### -AccountDigest
+The digest identifying the ACME account requesting validation, which cryptographically binds the account key to the validation domain. This is the `AccountDigest` property returned by [Get-DnsPersistAccountUri](Get-DnsPersistAccountUri.md), which can be piped in with its matching `Domain` property. For the Advanced parameter set, a raw account URL can also be supplied with `-LegacyWireFormat` for draft-01 servers such as Google.
 
 ```yaml
 Type: String
@@ -328,18 +327,18 @@ Accept pipeline input: False
 Accept wildcard characters: False
 ```
 
-### -AccountHashPrefix
-The accountHashPrefix value that the CA must publish in the meta object of its directory. This should be retrievable using `(Get-PAServer).meta.accountHashPrefix`.
+### -LegacyWireFormat
+Use the legacy `accounturi` TXT parameter name instead of the current `accountdigest` name. This is intended for the Advanced parameter set when publishing to draft-01 servers; supply the value expected by that implementation as `-AccountDigest`.
 
 ```yaml
-Type: String
-Parameter Sets: PreProvision, FromOrder, PreProvisionExplicit
+Type: SwitchParameter
+Parameter Sets: Advanced
 Aliases:
 
 Required: False
 Position: Named
-Default value: None
-Accept pipeline input: False
+Default value: False
+Accept pipeline input: True (ByPropertyName)
 Accept wildcard characters: False
 ```
 
@@ -359,7 +358,7 @@ Accept wildcard characters: False
 ```
 
 ### -NoDomainCorrelationMitigation
-By default, the `accountUri` field in the TXT record value for `_validation-persist` records is partially based on the domain name the record is authorizing. This is to prevent observers of the record data from correlating that a set of domains are associated with the same ACME account. When specified, this switch opts out of the domain correlation mitigation by using `*` as the domain name in the hashed value instead of the actual domain name. This effectively makes the `accountUri` field the same for all records being authorized from the same ACME account. Some users may prefer this operational simplicity in favor of the privacy benefits of the default.
+By default, the `accountdigest` field in the TXT record value for `_validation-persist` records is partially based on the domain name the record is authorizing. This is to prevent observers of the record data from correlating that a set of domains are associated with the same ACME account. When specified, this switch opts out of the domain correlation mitigation by using `*` as the domain name in the hashed value instead of the actual domain name. This effectively makes the `accountdigest` field the same for all records being authorized from the same ACME account. Some users may prefer this operational simplicity in favor of the privacy benefits of the default.
 
 ```yaml
 Type: SwitchParameter

@@ -10,14 +10,21 @@ function Get-PublishedPersistChallenge {
             return
         }
 
-        $pubCache = Get-Content $pubCachePath -Raw | ConvertFrom-Json
+        $storedCache = @(Get-Content $pubCachePath -Raw | ConvertFrom-Json)
+        $needsMigration = @($storedCache | Where-Object { $_.PSObject.Properties['hashAcctUri'] }).Count -gt 0
+        $pubCache = @(ConvertTo-PersistedChallengeCache $storedCache)
+        if ($needsMigration) {
+            ConvertTo-Json -InputObject $pubCache -Depth 5 | Set-Content $pubCachePath
+        }
 
         # Output the contents of the cache in a form that could potentially be piped
         # or splatted to Unpublish-DnsPersistChallenge
         $pubCache | Select-Object -Property @{
             Name='Domain'; Expression={$_.fqdn}
         },@{
-            Name='HashedAccountUri'; Expression={$_.hashAcctUri}
+            Name='AccountDigest'; Expression={$_.accountDigest}
+        },@{
+            Name='LegacyWireFormat'; Expression={[bool]$_.legacyWireFormat}
         },@{
             Name='IssuerDomainName'; Expression={$_.issuer}
         },@{
