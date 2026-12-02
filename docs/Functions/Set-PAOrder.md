@@ -15,7 +15,7 @@ Switch to or modify an order.
 
 ### Edit (Default)
 ```powershell
-Set-PAOrder [[-MainDomain] <String>] [-Name <String>] [-NoSwitch] [-Plugin <String[]>]
+Set-PAOrder [[-MainDomain] <String>] [-Name <String>] [-NoSwitch] [-CSRPath <String>] [-Plugin <String[]>]
  [-PluginArgs <Hashtable>] [-LifetimeDays <Int32>] [-DnsAlias <String[]>] [-NewName <String>]
  [-Subject <String>] [-FriendlyName <String>] [-PfxPass <String>] [-PfxPassSecure <SecureString>]
  [-UseModernPfxEncryption] [-UsePfxDerEncoding] [-Install] [-OCSPMustStaple] [-DnsSleep <Int32>]
@@ -32,6 +32,8 @@ Set-PAOrder [[-MainDomain] <String>] [-Name <String>] [-RevokeCert] [-Force] [-N
 ## Description
 
 Switch to a specific ACME order and edit its properties or revoke its certificate. Orders with revoked certificates are not deleted and can be re-requested using Submit-Renewal or New-PACertificate.
+
+For orders created from a CSR, the following parameters are ignored with a warning: `Subject`, `FriendlyName`, `PfxPass`, `PfxPassSecure`, `UseModernPfxEncryption`, `UsePfxDerEncoding`, `Install`, `OCSPMustStaple`, and `AlwaysNewKey`. Other supplied settings are still applied.
 
 ## Examples
 
@@ -486,6 +488,23 @@ If specified, the data in PFX files will be DER encoded rather than the default 
 
 ```yaml
 Type: SwitchParameter
+Parameter Sets: Edit
+Aliases:
+
+Required: False
+Position: Named
+Default value: None
+Accept pipeline input: False
+Accept wildcard characters: False
+```
+
+### -CSRPath
+Either the filesystem path to a certificate request (CSR) file in PEM (Base64) format or the raw string contents of such a file. If using the string version, the PEM header and footer must be separated by line breaks from the Base64 content just like they would be in a normal file. This is useful for appliances that need to generate their own keys and cert requests or when the private key is otherwise unavailable.
+
+This stages the CSR for the next renewal only. It does not modify any other order or certificate properties. The order must already use a CSR, and the new CSR must have the same names in the same order and the same key type and size. If not, use `New-PAOrder` or `New-PACertificate` instead.
+
+```yaml
+Type: String
 Parameter Sets: Edit
 Aliases:
 

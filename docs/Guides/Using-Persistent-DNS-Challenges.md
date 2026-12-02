@@ -6,9 +6,9 @@ There are two main methods to utilize `dns-persist-01` with Posh-ACME. The recom
     This guide assumes you are generally familiar with using Posh-ACME and DNS plugins and have already at least configured an ACME server and set up an ACME account. If not, start with the [Tutorial](../Tutorial/index.md) and then come back.
 
 !!! note
-    As of October 2026, Google is the only free public CA supporting this challenge type in production, but the implementation is currently based on draft 01 of the spec. Posh-ACME supports draft 02 which uses an incompatible TXT record format. However, the Advanced parameter set of [Publish-DnsPersistChallenge](../Functions/Publish-DnsPersistChallenge.md) can still be used to publish draft 01 compatible TXT records and the rest of the cert request workflows work against draft 01 servers.
+    As of December 2026, Google is the only free public CA supporting this challenge type in production, but its implementation is based on draft 01. Posh-ACME uses the draft-04 TXT format by default: `accountdigest=sha-256/<digest>`. Draft 01 instead expects the raw account URL in `accounturi`. To publish that format, use the Advanced parameter set of [Publish-DnsPersistChallenge](../Functions/Publish-DnsPersistChallenge.md) with `-LegacyWireFormat`; the normal certificate request and validation workflow can still be used with a pre-published draft-01 record.
     
-    Let's Encrypt has a `dns-persist-01` implementation on their staging endpoint based on an earlier draft which is largely compatible with draft 01. They have [stated](https://letsencrypt.org/2026/02/18/dns-persist-01) their goal for production rollout is some time in 2026. But that will realistically depend on how quickly the spec approaches finalization and the finalized implementation will likely be based on draft 02 or later. The self-hosted ACME test server, [Pebble](https://github.com/letsencrypt/pebble), also currently has support for draft 01.
+    Let's Encrypt has a `dns-persist-01` implementation on their staging endpoint based on an earlier draft which is largely compatible with draft 01. They have [stated](https://letsencrypt.org/2026/02/18/dns-persist-01) their goal for production rollout is some time in 2026. But that will realistically depend on how quickly the spec approaches finalization and the finalized implementation will likely be based on draft 04 or later. The self-hosted ACME test server, [Pebble](https://github.com/letsencrypt/pebble), also currently has support for draft 01.
 
 !!! warning
     The spec for this challenge type is still in active development and may still change in such a way that forces breaking changes in the current functionality. I will not be doing major version upgrades for breaking changes specifically surrounding dns-persist-01 support. Please be mindful of the changelog if you attempt to use the new functionality for your own production certs. I will attempt to remain as compatible as possible with the implementations of the free ACME CAs whenever they go into production.
@@ -49,7 +49,7 @@ Get-PAOrder | Publish-DnsPersistChallenge -Plugin FakeDNS -PluginArgs $pArgs -Ve
 This method still requires a Posh-ACME installation but doesn't need to be the same system you request certs from as long as you're referencing the same ACME account from both systems. There are two variations and both require an ACME server configured with `Set-PAServer`. The first also requires a local Posh-ACME account created with `New-PAAccount`. The second only requires output from the system with the ACME account.
 
 !!! warning
-    If you are running against a CA like Google that is using draft 01 or earlier of the spec, neither of these methods will work because draft 02 TXT records that get published are incompatible with draft 01 implementations. See the Advanced publishing section for a workaround.
+    These methods publish the draft-04 format by default, which is incompatible with draft-01 implementations such as Google and with the draft-02/03 wire formats. See the Advanced Publishing section for legacy-format guidance.
 
 #### Local Account
 
@@ -96,26 +96,28 @@ Publish-DnsPersistChallenge @pubParams
 
 ### Advanced Publishing
 
-Users running against draft 02 or newer CAs shouldn't generally need to use this method. But it can be useful if the spec changes and you need more granular control over the TXT record values. This method can also be used to publish draft 01 compatible records for use with older implementations like the one Google uses.
+The Advanced parameter set is useful when you need to supply a digest or a legacy value explicitly. For draft-04-compatible records, use the `AccountDigest` property from [Get-DnsPersistAccountDigest](../Functions/Get-DnsPersistAccountDigest.md). To publish a draft-01 record, pass the raw account URL as `-AccountDigest` and add `-LegacyWireFormat`. The switch only changes the parameter name in the TXT record from `accountdigest` to `accounturi`; it does not change or calculate the value.
 
-The Advanced parameter set for [Publish-DnsPersistChallenge](../Functions/Publish-DnsPersistChallenge.md) has only one required parameter besides the standard domain list which is `-HashedAccountUri`. It is the string that ends up in the TXT record as `accountUri=<value>`. For draft 02+, use the `HashedAccountUri` property from [Get-DnsPersistAccountUri](../Functions/Get-DnsPersistAccountUri.md), which also returns a matching `Domain` property for direct pipeline binding. The other semi-required parameter is `-IssuerDomainName`. On a draft 02+ CA, it will be auto-populated from the `issuerDomainNames` field of the directory meta object if not explicitly set. If you're working against a draft 01 CA or don't have a server selected, it is required and will throw an error if not included. The rest of the optional parameters are similar to the other parameter sets for things like plugin details, wildcard handling, and optional expiration.
+`-IssuerDomainName` is also needed. It is selected from the CA's `issuerDomainNames` directory metadata when available, or can be specified explicitly. For draft 01 servers, specify it manually if the directory does not provide it. The other optional parameters cover plugin details, wildcard handling, and expiration.
 
-Here is an example of using advanced publishing with a draft 02 compatible CA.
+Here is an example of using advanced publishing with a draft-04-compatible CA.
 
 ```powershell
 $pArgs = @{
     FDToken = (Read-Host 'FakeDNS API Token' -AsSecureString)
 }
 # AccountUri and KeyThumbprint can be used instead of a local account.
-'example.com','*.example.org' | Get-DnsPersistAccountUri -Account (Get-PAAccount) |
+'example.com','*.example.org' | Get-DnsPersistAccountDigest -Account (Get-PAAccount) |
     Publish-DnsPersistChallenge -Plugin FakeDNS -PluginArgs $pArgs -Verbose
 ```
 
-For a draft 01 CA, the HashedAccountUri must be set to the actual account URI value. You'll also need to either query an issuer from the `caaIdentities` list or just specify one manually. It will generally match the domain name value used in a CAA record.
+For a draft-01 CA, use `-LegacyWireFormat` and set `AccountDigest` to the actual account URL. Specify an issuer name manually; it generally matches the domain name value used in a CAA record.
 
 ```powershell
-# use when publishing from the same system the cert is requested from
-$issuer = (Get-PAServer).meta.caaIdentities[0]  # or any value from the list
+$server = Get-PAServer
+$issuer = $server.meta.issuerDomainNames[0]
+if (-not $issuer) { $issuer = $server.meta.caaIdentities[0] }
+# If neither field is present, specify the issuer name manually.
 $accountUri = (Get-PAAccount).location
 
 # use when publishing from a different system (copy/paste from the cert system)
@@ -124,7 +126,8 @@ $accountUri = 'https://ca.example/acct/123'
 
 $pubParams = @{
     Domain = 'example.com','www.example.com'
-    HashedAccountUri = $accountUri
+    AccountDigest = $accountUri
+    LegacyWireFormat = $true
     IssuerDomainName = $issuer
     Plugin = 'FakeDNS'
     PluginArgs = @{
@@ -198,22 +201,11 @@ Get-PAOrder | Get-PAAuthorization | Select -Expand challenges | ?{ $_.type -eq '
 Get-PAOrder | Remove-PAOrder -Force
 ```
 
-If the challenge type is supported, check whether it is draft 01 or 02+.
-
-```powershell
-# list the directory meta fields
-Get-PAServer -Refresh | Select -Expand meta
-
-# draft 02+ must have
-# - "issuerDomainNames" list field
-# - "accountHashPrefix" string field
-
-# any server missing those two fields is draft 01 or earlier
-```
+If the challenge type is supported, verify with the CA what draft version they are implementing.
 
 ### Publish Necessary Records
 
-For draft 02+ servers, use any of the methods above to publish compatible records. For draft 01 servers, use the Advanced Publishing instructions specifically for draft 01. Don't forget to ensure all your authoritative DNS servers are now serving the necessary persistent records for the order you will be migrating.
+For draft-04 servers, use the methods above to publish compatible records. For draft-01 servers, use the Advanced Publishing instructions with `-LegacyWireFormat`. Drafts 02/03 used an `accounturi` value containing the CA's advertised hash prefix and digest; the switch does not construct that value for you. Ensure all authoritative DNS servers are serving the expected records before migrating the order.
 
 ### Migrate the Order
 
@@ -228,19 +220,19 @@ Set-PAOrder -PluginArgs @{}
 Set-PAOrder -Plugin Manual -DnsVariant dns-persist-01
 ```
 
-Then continue renewing the order as you normally would. If you're calls to `New-PACertificate` instead of `Submit-Renewal`, make sure you update your script parameters to exclude the `-Plugin` and `-PluginArgs` parameters and include the `-DnsVariant dns-persist-01` parameter.
+Then continue renewing the order as you normally would. If you're using calls to `New-PACertificate` instead of `Submit-Renewal`, make sure you update your script parameters to exclude the `-Plugin` and `-PluginArgs` parameters and include the `-DnsVariant dns-persist-01` parameter.
 
 ## Updating or Removing Persistent Records
 
 There are a few reasons you may update or replace your persistent validation records.
 
 - Your ACME account key changes due to a rollover.
-  - Because the record data is partially computed from the account key, changing that key changes what gets computed. The draft 02 spec technically requires CAs to continue allowing validation against records computed from former account keys, but it also strongly suggests clients re-publish new records after a rollover for "operational hygiene and auditing".
+  - Because the digest is computed using the account key, changing that key changes the value. Draft 04 makes acceptance of prior account keys optional and does not guarantee old records will continue to validate. Republish records using the current key after a rollover.
 - Your ACME account is deactivated or otherwise lost.
   - Account deactivation is non-reversible. If it happens on purpose or due to compromise, all your existing records immediately become invalid and require re-publishing from a new account.
 - You used a PersistUntil value that has expired or will expire soon.
   - An expired record won't validate. You'll want to unpublish the old record and republish a new record with an updated PersistUntil value before the old record expires.
-  - When you request a certificate with `-DnsVariant dns-persist-01`, Posh-ACME warns about any locally cached record for the same identifier and issuer whose PersistUntil has expired or expires within the next hour. This check doesn't query DNS and doesn't verify the account hash, so the warning can also refer to a record published by a different account for the same identifier and issuer.
+  - When processing a certificate request with `-DnsVariant dns-persist-01`, Posh-ACME warns about locally cached records for the same identifier and issuer whose `PersistUntil` has expired or expires within the next hour. This check doesn't query DNS or verify the account digest, so it can also warn about a record published by a different account for that identifier and issuer.
 
 There are two variations on how to unpublish a persistent record using Posh-ACME.
 
@@ -266,4 +258,4 @@ Where-Object { $_.Domain -eq 'example.com' } |
 Unpublish-DnsPersistChallenge -Plugin FakeDNS -PluginArgs $pArgs -Verbose
 ```
 
-The data returned by `Get-PublishedPersistChallenge` may include `Domain`, `HashedAccountUri`, `IssuerDomainName`, `AllowWildcard`, `PersistUntil`, `FromAccountUri`, and `FromAccountThumbprint` which can all be filtered against. However, `FromAccountUri` and `FromAccountThumbprint` will be empty for any records published using the Advanced parameter set because they aren't known when using that parameter set.
+The data returned by `Get-PublishedPersistChallenge` includes `Domain`, `AccountDigest`, `LegacyWireFormat`, `IssuerDomainName`, `AllowWildcard`, `PersistUntil`, `FromAccountUri`, and `FromAccountThumbprint`, which can all be filtered against. `LegacyWireFormat` is true for records using the legacy `accounturi` parameter name. Older cache entries are migrated lazily when this command reads them, preserving their legacy wire format so they can still be piped to publish or unpublish commands. `FromAccountUri` and `FromAccountThumbprint` are empty for records published using the Advanced parameter set because those values are not known to that parameter set.

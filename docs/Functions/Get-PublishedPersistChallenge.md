@@ -19,9 +19,9 @@ Get-PublishedPersistChallenge [<CommonParameters>]
 
 ## Description
 
-Use this to review what dns-persist-01 records have been published from this Posh-ACME configuration. This is a local only cache, not a live check of your infrastructure, and could be out of date if changes were made outside the context of Posh-ACME or this system.
+Use this to review what dns-persist-01 records have been published from this Posh-ACME configuration. This is a local only cache, not a live check of your infrastructure, and could be out of date if changes were made outside the context of Posh-ACME or this system. Results include `AccountDigest` and `LegacyWireFormat`; the latter identifies records using the legacy `accounturi` TXT parameter name.
 
-The results can be piped to [Unpublish-DnsPersistChallenge](Unpublish-DnsPersistChallenge.md) or [Publish-DnsPersistChallenge](Publish-DnsPersistChallenge.md).
+The results can be piped to [Unpublish-DnsPersistChallenge](Unpublish-DnsPersistChallenge.md) or [Publish-DnsPersistChallenge](Publish-DnsPersistChallenge.md). Older cache entries are migrated to the current cache schema the first time this function reads them, while preserving their legacy wire format.
 
 ## Examples
 
