@@ -10,7 +10,7 @@ function Get-PublishedPersistChallenge {
             return
         }
 
-        $storedCache = @(Get-Content $pubCachePath -Raw | ConvertFrom-Json)
+        $storedCache = Get-Content $pubCachePath -Raw | ConvertFrom-Json
         $needsMigration = @($storedCache | Where-Object { $_.PSObject.Properties['hashAcctUri'] }).Count -gt 0
         $pubCache = @(ConvertTo-PersistedChallengeCache $storedCache)
         if ($needsMigration) {
@@ -19,28 +19,21 @@ function Get-PublishedPersistChallenge {
 
         # Output the contents of the cache in a form that could potentially be piped
         # or splatted to Unpublish-DnsPersistChallenge
-        $pubCache | Select-Object -Property @{
-            Name='Domain'; Expression={$_.fqdn}
-        },@{
-            Name='AccountDigest'; Expression={$_.accountDigest}
-        },@{
-            Name='LegacyWireFormat'; Expression={[bool]$_.legacyWireFormat}
-        },@{
-            Name='IssuerDomainName'; Expression={$_.issuer}
-        },@{
-            Name='AllowWildcard'; Expression={$_.addWildcard}
-        },@{
-            Name='PersistUntil'; Expression={
-                if ($_.persistUntil) {
+        $pubCache | ForEach-Object {
+            [pscustomobject][ordered]@{
+                Domain                = $_.fqdn
+                AccountDigest         = $_.accountDigest
+                LegacyWireFormat      = [bool]$_.legacyWireFormat
+                IssuerDomainName      = $_.issuer
+                AllowWildcard         = [bool]$_.addWildcard
+                PersistUntil          = $(if ($_.persistUntil) {
                     [DateTimeOffset]::FromUnixTimeSeconds($_.persistUntil)
                 } else {
-                    [Nullable[DateTimeOffset]]$null
-                }
+                    $null
+                })
+                FromAccountUri        = $_.fromAcctUri
+                FromAccountThumbprint = $_.fromAcctThumb
             }
-        },@{
-            Name='FromAccountUri'; Expression={$_.fromAcctUri}
-        },@{
-            Name='FromAccountThumbprint'; Expression={$_.fromAcctThumb}
         }
     }
 }

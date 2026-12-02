@@ -189,7 +189,7 @@ Describe "Publish-DnsPersistChallenge" {
 
         { Publish-DnsPersistChallenge @details } | Should -Throw '*IssuerDomainName*'
         $details.IssuerDomainName = 'authority.example'
-        { Publish-DnsPersistChallenge @details } | Should -Not -Throw
+        { Publish-DnsPersistChallenge @details 6>&1 | Out-Null } | Should -Not -Throw
     }
 
     It "Skips order auths with missing challenges or issuer names" {
