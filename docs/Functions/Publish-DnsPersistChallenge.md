@@ -195,7 +195,7 @@ Accept wildcard characters: False
 ```
 
 ### -AccountDigest
-The digest identifying the ACME account requesting validation, which cryptographically binds the account key to the validation domain. This is the `AccountDigest` property returned by [Get-DnsPersistAccountUri](Get-DnsPersistAccountUri.md), which can be piped in with its matching `Domain` property. For the Advanced parameter set, a raw account URL can also be supplied with `-LegacyWireFormat` for draft-01 servers such as Google.
+The digest identifying the ACME account requesting validation, which cryptographically binds the account key to the validation domain. This is the `AccountDigest` property returned by [Get-DnsPersistAccountDigest](Get-DnsPersistAccountDigest.md), which can be piped in with its matching `Domain` property. For the Advanced parameter set, a raw account URL can also be supplied with `-LegacyWireFormat` for draft-01 servers such as Google.
 
 ```yaml
 Type: String
@@ -379,4 +379,4 @@ This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable
 
 [Unpublish-DnsPersistChallenge](Unpublish-DnsPersistChallenge.md)
 
-[Get-DnsPersistAccountUri](Get-DnsPersistAccountUri.md)
+[Get-DnsPersistAccountDigest](Get-DnsPersistAccountDigest.md)

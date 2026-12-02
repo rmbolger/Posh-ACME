@@ -1,4 +1,4 @@
-function Get-DnsPersistAccountUri {
+function Get-DnsPersistAccountDigest {
     [CmdletBinding(DefaultParameterSetName='NativeAccount')]
     param(
         [Parameter(Mandatory,Position=0,ValueFromPipeline)]

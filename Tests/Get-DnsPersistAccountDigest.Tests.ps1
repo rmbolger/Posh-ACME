@@ -1,4 +1,4 @@
-Describe "Get-DnsPersistAccountUri" {
+Describe "Get-DnsPersistAccountDigest" {
 
     BeforeAll {
         $env:POSHACME_HOME = 'TestDrive:\'
@@ -12,13 +12,13 @@ Describe "Get-DnsPersistAccountUri" {
     It "Rejects non-ASCII input instead of converting it" {
         # Powershell 5.1 doesn't seem to like Unicode domain literals directly, so we construct it using [char] codes
         $unicodeDomain = [string]::Concat('b', [char]0x00FC, 'cher.de.')
-        { Get-DnsPersistAccountUri -Domain $unicodeDomain -Account $account } | Should -Throw '*non-ASCII*'
+        { Get-DnsPersistAccountDigest -Domain $unicodeDomain -Account $account } | Should -Throw '*non-ASCII*'
     }
 
     It "Lowercases only ASCII letters and removes a single trailing root dot" {
-        $dottedUri = Get-DnsPersistAccountUri -Domain 'XN--FA-HIA.example.' -Account $account
-        $plainUri = Get-DnsPersistAccountUri -Domain 'xn--fa-hia.example' -Account $account
-        $otherUri = Get-DnsPersistAccountUri -Domain 'fass.example' -Account $account
+        $dottedUri = Get-DnsPersistAccountDigest -Domain 'XN--FA-HIA.example.' -Account $account
+        $plainUri = Get-DnsPersistAccountDigest -Domain 'xn--fa-hia.example' -Account $account
+        $otherUri = Get-DnsPersistAccountDigest -Domain 'fass.example' -Account $account
 
         $dottedUri.Domain | Should -Be 'xn--fa-hia.example'
         $dottedUri.AccountDigest | Should -Be $plainUri.AccountDigest
@@ -26,8 +26,8 @@ Describe "Get-DnsPersistAccountUri" {
     }
 
     It "Strips wildcard prefixes" {
-        $plainUri = Get-DnsPersistAccountUri -Domain 'example.com' -Account $account
-        $prefixedUri = Get-DnsPersistAccountUri -Domain '*.Example.com.' -Account $account
+        $plainUri = Get-DnsPersistAccountDigest -Domain 'example.com' -Account $account
+        $prefixedUri = Get-DnsPersistAccountDigest -Domain '*.Example.com.' -Account $account
 
         $prefixedUri.Domain | Should -Be '*.example.com'
         $prefixedUri.AccountDigest | Should -Be $plainUri.AccountDigest
@@ -35,7 +35,7 @@ Describe "Get-DnsPersistAccountUri" {
 
     It "Uses the IPv4 reverse zone name for the account digest" {
         # draft-ietf-acme-dns-persist-04 section 7.3 IPv4 example
-        $actualUri = Get-DnsPersistAccountUri `
+        $actualUri = Get-DnsPersistAccountDigest `
             -Domain '192.0.2.1' `
             -AccountUri 'https://ca.example/acct/123' `
             -KeyThumbprint 'NzbLsXh8uDCcd-6MNwXF4W_7noWXFZAfHkxZsRGC9Xs'
@@ -46,7 +46,7 @@ Describe "Get-DnsPersistAccountUri" {
 
     It "Uses the IPv6 reverse zone name for the account digest" {
         # draft-ietf-acme-dns-persist-04 section 7.3 IPv6 example
-        $actualUri = Get-DnsPersistAccountUri `
+        $actualUri = Get-DnsPersistAccountDigest `
             -Domain '2001:db8::1' `
             -AccountUri 'https://ca.example/acct/123' `
             -KeyThumbprint 'NzbLsXh8uDCcd-6MNwXF4W_7noWXFZAfHkxZsRGC9Xs'
@@ -56,7 +56,7 @@ Describe "Get-DnsPersistAccountUri" {
     }
 
     It "Rejects IPv4 addresses with leading zeros" {
-        { Get-DnsPersistAccountUri -Domain '192.0.2.01' -Account $account } | Should -Throw '*192.0.2.01*'
+        { Get-DnsPersistAccountDigest -Domain '192.0.2.01' -Account $account } | Should -Throw '*192.0.2.01*'
     }
 
     It "Hashes the domain length as a single octet" {
@@ -71,13 +71,13 @@ Describe "Get-DnsPersistAccountUri" {
         $expectedHash = [Convert]::ToBase64String($sha256.ComputeHash($hashInput.ToArray())).TrimEnd('=').Replace('+','-').Replace('/','_')
         $expectedDigest = "sha-256/$expectedHash"
 
-        $actualUri = Get-DnsPersistAccountUri -Domain 'example.com' -Account $account
+        $actualUri = Get-DnsPersistAccountDigest -Domain 'example.com' -Account $account
         $actualUri.Domain | Should -Be 'example.com'
         $actualUri.AccountDigest | Should -Be $expectedDigest
     }
 
     It "Matches the draft 04 section 10.2 account digest example" {
-        $actualUri = Get-DnsPersistAccountUri `
+        $actualUri = Get-DnsPersistAccountDigest `
             -Domain 'example.com' `
             -AccountUri 'https://ca.example/acct/123' `
             -KeyThumbprint 'NzbLsXh8uDCcd-6MNwXF4W_7noWXFZAfHkxZsRGC9Xs'
@@ -86,7 +86,7 @@ Describe "Get-DnsPersistAccountUri" {
     }
 
     It "Matches the draft 04 domain-correlation opt-out example" {
-        $actualUri = Get-DnsPersistAccountUri `
+        $actualUri = Get-DnsPersistAccountDigest `
             -Domain 'example.com' `
             -AccountUri 'https://ca.example/acct/123' `
             -KeyThumbprint 'NzbLsXh8uDCcd-6MNwXF4W_7noWXFZAfHkxZsRGC9Xs' `
@@ -97,7 +97,7 @@ Describe "Get-DnsPersistAccountUri" {
     }
 
     It "Keeps distinct owners while sharing the opt-out hash across pipeline inputs" {
-        $records = @('example.com','*.other.example.com') | Get-DnsPersistAccountUri `
+        $records = @('example.com','*.other.example.com') | Get-DnsPersistAccountDigest `
             -AccountUri 'https://ca.example/acct/123' `
             -KeyThumbprint 'NzbLsXh8uDCcd-6MNwXF4W_7noWXFZAfHkxZsRGC9Xs' `
             -NoDomainCorrelationMitigation
@@ -109,7 +109,7 @@ Describe "Get-DnsPersistAccountUri" {
     }
 
     It "Produces matching owner/hash pairs for each domain without the opt-out" {
-        $records = @('example.com','other.example.com') | Get-DnsPersistAccountUri `
+        $records = @('example.com','other.example.com') | Get-DnsPersistAccountDigest `
             -Account $account
 
         $records | Should -HaveCount 2
@@ -129,7 +129,7 @@ Describe "Get-DnsPersistAccountUri" {
         @{ Domain = ('a' * 64) + '.com'; Reason = 'label longer than 63 octets' }
         @{ Domain = (('a' * 63) + '.' * 1) * 4; Reason = 'domain longer than 253 octets' }
     ) {
-        { Get-DnsPersistAccountUri -Domain $Domain -Account $account } | Should -Throw
+        { Get-DnsPersistAccountDigest -Domain $Domain -Account $account } | Should -Throw
     }
 
 }

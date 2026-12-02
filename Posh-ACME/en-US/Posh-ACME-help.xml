@@ -370,9 +370,9 @@ Get-PAAccount -List | %{
   </command:command>
   <command:command xmlns:maml="http://schemas.microsoft.com/maml/2004/10" xmlns:command="http://schemas.microsoft.com/maml/dev/command/2004/10" xmlns:dev="http://schemas.microsoft.com/maml/dev/2004/10" xmlns:MSHelp="http://msdn.microsoft.com/mshelp">
     <command:details>
-      <command:name>Get-DnsPersistAccountUri</command:name>
+      <command:name>Get-DnsPersistAccountDigest</command:name>
       <command:verb>Get</command:verb>
-      <command:noun>DnsPersistAccountUri</command:noun>
+      <command:noun>DnsPersistAccountDigest</command:noun>
       <maml:description>
         <maml:para>Calculate the domain and account digest for a dns-persist-01 validation record.</maml:para>
       </maml:description>
@@ -382,7 +382,7 @@ Get-PAAccount -List | %{
     </maml:description>
     <command:syntax>
       <command:syntaxItem>
-        <maml:name>Get-DnsPersistAccountUri</maml:name>
+        <maml:name>Get-DnsPersistAccountDigest</maml:name>
         <command:parameter required="true" variableLength="true" globbing="false" pipelineInput="True (ByValue)" position="0" aliases="none">
           <maml:name>Domain</maml:name>
           <maml:description>
@@ -435,7 +435,7 @@ Get-PAAccount -List | %{
         </command:parameter>
       </command:syntaxItem>
       <command:syntaxItem>
-        <maml:name>Get-DnsPersistAccountUri</maml:name>
+        <maml:name>Get-DnsPersistAccountDigest</maml:name>
         <command:parameter required="true" variableLength="true" globbing="false" pipelineInput="True (ByValue)" position="0" aliases="none">
           <maml:name>Domain</maml:name>
           <maml:description>
@@ -591,7 +591,7 @@ Get-PAAccount -List | %{
     <command:examples>
       <command:example>
         <maml:title>------------------ Example 1: Current account ------------------</maml:title>
-        <dev:code>Get-DnsPersistAccountUri 'example.com'</dev:code>
+        <dev:code>Get-DnsPersistAccountDigest 'example.com'</dev:code>
         <dev:remarks>
           <maml:para>Get the domain and account digest using the current ACME account.</maml:para>
           <maml:para></maml:para>
@@ -599,7 +599,7 @@ Get-PAAccount -List | %{
       </command:example>
       <command:example>
         <maml:title>-------- Example 2: Explicit account URI and thumbprint --------</maml:title>
-        <dev:code>Get-DnsPersistAccountUri 'example.com' -AccountUri 'https://ca.example/acct/123' -KeyThumbprint 'NzbLsXh8uDCcd-6MNwXF4W_7noWXFZAfHkxZsRGC9Xs'</dev:code>
+        <dev:code>Get-DnsPersistAccountDigest 'example.com' -AccountUri 'https://ca.example/acct/123' -KeyThumbprint 'NzbLsXh8uDCcd-6MNwXF4W_7noWXFZAfHkxZsRGC9Xs'</dev:code>
         <dev:remarks>
           <maml:para>Get the domain and account digest using explicit AccountUri and Thumbprint values. This is mostly useful for testing or if you don't have local access to the account private key.</maml:para>
           <maml:para></maml:para>
@@ -608,7 +608,7 @@ Get-PAAccount -List | %{
       <command:example>
         <maml:title> Example 3: Publish several records without domain correlation </maml:title>
         <dev:code>'example.com','*.example.org'
-| Get-DnsPersistAccountUri -NoDomainCorrelationMitigation
+| Get-DnsPersistAccountDigest -NoDomainCorrelationMitigation
 | Publish-DnsPersistChallenge -Plugin FakeDNS -PluginArgs $pArgs</dev:code>
         <dev:remarks>
           <maml:para>Both records use the same account digest, but retain their own DNS owner names and wildcard policy.</maml:para>
@@ -619,7 +619,7 @@ Get-PAAccount -List | %{
     <command:relatedLinks>
       <maml:navigationLink>
         <maml:linkText>Online Version:</maml:linkText>
-        <maml:uri>https://poshac.me/docs/v4/Functions/Get-DnsPersistAccountUri/</maml:uri>
+        <maml:uri>https://poshac.me/docs/v4/Functions/Get-DnsPersistAccountDigest/</maml:uri>
       </maml:navigationLink>
       <maml:navigationLink>
         <maml:linkText>Publish-DnsPersistChallenge</maml:linkText>
@@ -6092,7 +6092,7 @@ Save-Challenge -Plugin $splat.Plugin -PluginArgs $splat.PluginArgs</dev:code>
         <command:parameter required="true" variableLength="true" globbing="false" pipelineInput="True (ByPropertyName)" position="named" aliases="none">
           <maml:name>AccountDigest</maml:name>
           <maml:description>
-            <maml:para>The digest identifying the ACME account requesting validation, which cryptographically binds the account key to the validation domain. This is the `AccountDigest` property returned by Get-DnsPersistAccountUri (Get-DnsPersistAccountUri.md), which can be piped in with its matching `Domain` property. For the Advanced parameter set, a raw account URL can also be supplied with `-LegacyWireFormat` for draft-01 servers such as Google.</maml:para>
+            <maml:para>The digest identifying the ACME account requesting validation, which cryptographically binds the account key to the validation domain. This is the `AccountDigest` property returned by Get-DnsPersistAccountDigest (Get-DnsPersistAccountDigest.md), which can be piped in with its matching `Domain` property. For the Advanced parameter set, a raw account URL can also be supplied with `-LegacyWireFormat` for draft-01 servers such as Google.</maml:para>
           </maml:description>
           <command:parameterValue required="true" variableLength="false">String</command:parameterValue>
           <dev:type>
@@ -6225,7 +6225,7 @@ Save-Challenge -Plugin $splat.Plugin -PluginArgs $splat.PluginArgs</dev:code>
       <command:parameter required="true" variableLength="true" globbing="false" pipelineInput="True (ByPropertyName)" position="named" aliases="none">
         <maml:name>AccountDigest</maml:name>
         <maml:description>
-          <maml:para>The digest identifying the ACME account requesting validation, which cryptographically binds the account key to the validation domain. This is the `AccountDigest` property returned by Get-DnsPersistAccountUri (Get-DnsPersistAccountUri.md), which can be piped in with its matching `Domain` property. For the Advanced parameter set, a raw account URL can also be supplied with `-LegacyWireFormat` for draft-01 servers such as Google.</maml:para>
+          <maml:para>The digest identifying the ACME account requesting validation, which cryptographically binds the account key to the validation domain. This is the `AccountDigest` property returned by Get-DnsPersistAccountDigest (Get-DnsPersistAccountDigest.md), which can be piped in with its matching `Domain` property. For the Advanced parameter set, a raw account URL can also be supplied with `-LegacyWireFormat` for draft-01 servers such as Google.</maml:para>
         </maml:description>
         <command:parameterValue required="true" variableLength="false">String</command:parameterValue>
         <dev:type>
@@ -6417,7 +6417,7 @@ Publish-DnsPersistChallenge @pubParams</dev:code>
         <maml:uri></maml:uri>
       </maml:navigationLink>
       <maml:navigationLink>
-        <maml:linkText>Get-DnsPersistAccountUri</maml:linkText>
+        <maml:linkText>Get-DnsPersistAccountDigest</maml:linkText>
         <maml:uri></maml:uri>
       </maml:navigationLink>
     </command:relatedLinks>
@@ -10503,7 +10503,7 @@ Save-Challenge -Plugin $splat.Plugin -PluginArgs $splat.PluginArgs</dev:code>
         <command:parameter required="true" variableLength="true" globbing="false" pipelineInput="True (ByPropertyName)" position="named" aliases="none">
           <maml:name>AccountDigest</maml:name>
           <maml:description>
-            <maml:para>The digest identifying the ACME account requesting validation, which cryptographically binds the account key to the validation domain. This is the `AccountDigest` property returned by Get-DnsPersistAccountUri (Get-DnsPersistAccountUri.md), which can be piped in with its matching `Domain` property. For the Advanced parameter set, a raw account URL can also be supplied with `-LegacyWireFormat` for draft-01 servers such as Google.</maml:para>
+            <maml:para>The digest identifying the ACME account requesting validation, which cryptographically binds the account key to the validation domain. This is the `AccountDigest` property returned by Get-DnsPersistAccountDigest (Get-DnsPersistAccountDigest.md), which can be piped in with its matching `Domain` property. For the Advanced parameter set, a raw account URL can also be supplied with `-LegacyWireFormat` for draft-01 servers such as Google.</maml:para>
           </maml:description>
           <command:parameterValue required="true" variableLength="false">String</command:parameterValue>
           <dev:type>
@@ -10636,7 +10636,7 @@ Save-Challenge -Plugin $splat.Plugin -PluginArgs $splat.PluginArgs</dev:code>
       <command:parameter required="true" variableLength="true" globbing="false" pipelineInput="True (ByPropertyName)" position="named" aliases="none">
         <maml:name>AccountDigest</maml:name>
         <maml:description>
-          <maml:para>The digest identifying the ACME account requesting validation, which cryptographically binds the account key to the validation domain. This is the `AccountDigest` property returned by Get-DnsPersistAccountUri (Get-DnsPersistAccountUri.md), which can be piped in with its matching `Domain` property. For the Advanced parameter set, a raw account URL can also be supplied with `-LegacyWireFormat` for draft-01 servers such as Google.</maml:para>
+          <maml:para>The digest identifying the ACME account requesting validation, which cryptographically binds the account key to the validation domain. This is the `AccountDigest` property returned by Get-DnsPersistAccountDigest (Get-DnsPersistAccountDigest.md), which can be piped in with its matching `Domain` property. For the Advanced parameter set, a raw account URL can also be supplied with `-LegacyWireFormat` for draft-01 servers such as Google.</maml:para>
         </maml:description>
         <command:parameterValue required="true" variableLength="false">String</command:parameterValue>
         <dev:type>
@@ -10829,7 +10829,7 @@ Unpublish-DnsPersistChallenge @pubParams</dev:code>
         <maml:uri></maml:uri>
       </maml:navigationLink>
       <maml:navigationLink>
-        <maml:linkText>Get-DnsPersistAccountUri</maml:linkText>
+        <maml:linkText>Get-DnsPersistAccountDigest</maml:linkText>
         <maml:uri></maml:uri>
       </maml:navigationLink>
     </command:relatedLinks>

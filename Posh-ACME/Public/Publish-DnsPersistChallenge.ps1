@@ -154,7 +154,7 @@ function Publish-DnsPersistChallenge {
                     Write-Verbose "Generating account digest with no domain correlation mitigation."
                     $getUriParams.NoDomainCorrelationMitigation = $true
                 }
-                $accountDigest = (Get-DnsPersistAccountUri @getUriParams).AccountDigest
+                $accountDigest = (Get-DnsPersistAccountDigest @getUriParams).AccountDigest
 
                 # add the challenge information to the collection
                 $chalCollection.Add([pscustomobject]@{
@@ -218,10 +218,10 @@ function Publish-DnsPersistChallenge {
             $fromAcctThumb = ''
 
             # But if it doesn't exist, all we're left with are the PreProvision* parameter sets where
-            # we need to generate it using Get-DnsPersistAccountUri.
+            # we need to generate it using Get-DnsPersistAccountDigest.
             if (-not $digest) {
 
-                # Build the call to Get-DnsPersistAccountUri based the parameter set.
+                # Build the call to Get-DnsPersistAccountDigest based the parameter set.
                 $getUriParams = @{
                     Domain = $idDnsName
                 }
@@ -239,7 +239,7 @@ function Publish-DnsPersistChallenge {
                     $getUriParams.AccountUri    = $fromAcctUri   = $AccountUri
                     $getUriParams.KeyThumbprint = $fromAcctThumb = $KeyThumbprint
                 }
-                $digest = (Get-DnsPersistAccountUri @getUriParams).AccountDigest
+                $digest = (Get-DnsPersistAccountDigest @getUriParams).AccountDigest
             }
 
             # add the challenge information to the collection

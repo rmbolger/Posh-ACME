@@ -12,7 +12,7 @@ Describe "Publish-DnsPersistChallenge" {
     }
 
     It "Uses the A-label for an account object's record owner and hash" {
-        $expectedDigest = (Get-DnsPersistAccountUri -Domain 'xn--bcher-kva.de' -Account $account).AccountDigest
+        $expectedDigest = (Get-DnsPersistAccountDigest -Domain 'xn--bcher-kva.de' -Account $account).AccountDigest
         $output = Publish-DnsPersistChallenge -Domain 'xn--bcher-kva.de.' -Account $account `
             -IssuerDomainName 'authority.example' -Plugin Manual -PluginArgs $pluginArgs 6>&1 | Out-String
 
@@ -20,7 +20,7 @@ Describe "Publish-DnsPersistChallenge" {
     }
 
     It "Uses the ip-validation label and reverse zone for IP identifiers" {
-        $expectedDigest = (Get-DnsPersistAccountUri -Domain '1.2.0.192.in-addr.arpa' -Account $account).AccountDigest
+        $expectedDigest = (Get-DnsPersistAccountDigest -Domain '1.2.0.192.in-addr.arpa' -Account $account).AccountDigest
         $output = Publish-DnsPersistChallenge -Domain '192.0.2.1' -Account $account `
             -IssuerDomainName 'authority.example' -Plugin Manual -PluginArgs $pluginArgs 6>&1 | Out-String
 
@@ -38,7 +38,7 @@ Describe "Publish-DnsPersistChallenge" {
     It "Uses the A-label for explicit account details and wildcard policy" {
         $accountUri = 'https://ca.example/acct/123'
         $thumbprint = 'NzbLsXh8uDCcd-6MNwXF4W_7noWXFZAfHkxZsRGC9Xs'
-        $expectedDigest = Get-DnsPersistAccountUri -Domain 'xn--bcher-kva.de' -AccountUri $accountUri `
+        $expectedDigest = Get-DnsPersistAccountDigest -Domain 'xn--bcher-kva.de' -AccountUri $accountUri `
             -KeyThumbprint $thumbprint
         $expectedDigest = $expectedDigest.AccountDigest
         $output = Publish-DnsPersistChallenge -Domain '*.xn--bcher-kva.de.' -AccountUri $accountUri `
@@ -71,7 +71,7 @@ Describe "Publish-DnsPersistChallenge" {
             }
         }
         $order = [pscustomobject]@{ PSTypeName = 'PoshACME.PAOrder'; Plugin = @('Manual'); authorizations = @('https://ca.example/authz/1') }
-        $expectedDigest = (Get-DnsPersistAccountUri -Domain 'xn--bcher-kva.de').AccountDigest
+        $expectedDigest = (Get-DnsPersistAccountDigest -Domain 'xn--bcher-kva.de').AccountDigest
         $output = Publish-DnsPersistChallenge -Order $order `
             -Plugin Manual -PluginArgs $pluginArgs 6>&1 | Out-String
 
@@ -89,7 +89,7 @@ Describe "Publish-DnsPersistChallenge" {
     }
 
     It "Publishes normalized owners with a shared opt-out hash from the helper" {
-        $records = @('example.com','*.other.example.com') | Get-DnsPersistAccountUri `
+        $records = @('example.com','*.other.example.com') | Get-DnsPersistAccountDigest `
             -Account $account -NoDomainCorrelationMitigation
         $output = $records | Publish-DnsPersistChallenge -IssuerDomainName 'authority.example' `
             -Plugin Manual -PluginArgs $pluginArgs 6>&1 | Out-String
@@ -222,23 +222,23 @@ Describe "Publish-DnsPersistChallenge" {
     }
 
     It "Uses the domain-correlation opt-out when pre-provisioning from an account" {
-        Mock -ModuleName Posh-ACME Get-DnsPersistAccountUri { [pscustomobject]@{ AccountDigest = 'sha-256/shared' } }
+        Mock -ModuleName Posh-ACME Get-DnsPersistAccountDigest { [pscustomobject]@{ AccountDigest = 'sha-256/shared' } }
         $output = Publish-DnsPersistChallenge -Domain 'example.com' -Account $account `
             -IssuerDomainName 'authority.example' `
             -NoDomainCorrelationMitigation -Plugin Manual -PluginArgs $pluginArgs 6>&1 | Out-String
 
-        Should -Invoke Get-DnsPersistAccountUri -Exactly 1 -ModuleName Posh-ACME -ParameterFilter { $Domain -eq 'example.com' -and $NoDomainCorrelationMitigation }
+        Should -Invoke Get-DnsPersistAccountDigest -Exactly 1 -ModuleName Posh-ACME -ParameterFilter { $Domain -eq 'example.com' -and $NoDomainCorrelationMitigation }
         ($output -replace '\s+', '') | Should -Match '_validation-persist\.example\.com->"authority\.example;accountdigest=sha-256/shared"'
     }
 
     It "Uses the domain-correlation opt-out with explicit account details" {
-        Mock -ModuleName Posh-ACME Get-DnsPersistAccountUri { [pscustomobject]@{ AccountDigest = 'sha-256/shared' } }
+        Mock -ModuleName Posh-ACME Get-DnsPersistAccountDigest { [pscustomobject]@{ AccountDigest = 'sha-256/shared' } }
         $output = Publish-DnsPersistChallenge -Domain 'www.example.com' `
             -AccountUri 'https://ca.example/acct/123' -KeyThumbprint 'thumbprint' `
             -IssuerDomainName 'authority.example' `
             -NoDomainCorrelationMitigation -Plugin Manual -PluginArgs $pluginArgs 6>&1 | Out-String
 
-        Should -Invoke Get-DnsPersistAccountUri -Exactly 1 -ModuleName Posh-ACME -ParameterFilter { $Domain -eq 'www.example.com' -and $NoDomainCorrelationMitigation }
+        Should -Invoke Get-DnsPersistAccountDigest -Exactly 1 -ModuleName Posh-ACME -ParameterFilter { $Domain -eq 'www.example.com' -and $NoDomainCorrelationMitigation }
         ($output -replace '\s+', '') | Should -Match '_validation-persist\.www\.example\.com->"authority\.example;accountdigest=sha-256/shared"'
     }
 
@@ -249,12 +249,12 @@ Describe "Publish-DnsPersistChallenge" {
                 challenges = @([pscustomobject]@{ type = 'dns-persist-01'; issuerDomainNames = @('authority.example') })
             }
         }
-        Mock -ModuleName Posh-ACME Get-DnsPersistAccountUri { [pscustomobject]@{ AccountDigest = 'sha-256/shared' } }
+        Mock -ModuleName Posh-ACME Get-DnsPersistAccountDigest { [pscustomobject]@{ AccountDigest = 'sha-256/shared' } }
         $order = [pscustomobject]@{ PSTypeName = 'PoshACME.PAOrder'; Plugin = @('Manual'); authorizations = @('https://ca.example/authz/1') }
         $output = Publish-DnsPersistChallenge -Order $order `
             -Plugin Manual -PluginArgs $pluginArgs -NoDomainCorrelationMitigation 6>&1 | Out-String
 
-        Should -Invoke Get-DnsPersistAccountUri -Exactly 1 -ModuleName Posh-ACME -ParameterFilter { $Domain -eq 'order.example.com' -and $NoDomainCorrelationMitigation }
+        Should -Invoke Get-DnsPersistAccountDigest -Exactly 1 -ModuleName Posh-ACME -ParameterFilter { $Domain -eq 'order.example.com' -and $NoDomainCorrelationMitigation }
         ($output -replace '\s+', '') | Should -Match '_validation-persist\.order\.example\.com->"authority\.example;accountdigest=sha-256/shared"'
     }
 
@@ -282,7 +282,7 @@ Describe "Publish-DnsPersistChallenge" {
         $accountUri = 'https://ca.example/acct/persist'
         $thumbprint = 'NzbLsXh8uDCcd-6MNwXF4W_7noWXFZAfHkxZsRGC9Xs'
         $expiration = [DateTimeOffset]::Parse('2027-04-01T00:00:00Z')
-        $expectedDigest = Get-DnsPersistAccountUri -Domain 'persist.example.com' -AccountUri $accountUri `
+        $expectedDigest = Get-DnsPersistAccountDigest -Domain 'persist.example.com' -AccountUri $accountUri `
             -KeyThumbprint $thumbprint
         $expectedDigest = $expectedDigest.AccountDigest
 

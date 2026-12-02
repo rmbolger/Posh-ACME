@@ -1,11 +1,11 @@
 ---
 external help file: Posh-ACME-help.xml
 Module Name: Posh-ACME
-online version: https://poshac.me/docs/v4/Functions/Get-DnsPersistAccountUri/
+online version: https://poshac.me/docs/v4/Functions/Get-DnsPersistAccountDigest/
 schema: 2.0.0
 ---
 
-# Get-DnsPersistAccountUri
+# Get-DnsPersistAccountDigest
 
 ## Synopsis
 
@@ -15,13 +15,13 @@ Calculate the domain and account digest for a dns-persist-01 validation record.
 
 ### NativeAccount (Default)
 ```powershell
-Get-DnsPersistAccountUri [-Domain] <String> [[-Account] <Object>] [-HashAlgorithm <String>]
+Get-DnsPersistAccountDigest [-Domain] <String> [[-Account] <Object>] [-HashAlgorithm <String>]
  [-NoDomainCorrelationMitigation] [<CommonParameters>]
 ```
 
 ### ExplicitAccountDetails
 ```powershell
-Get-DnsPersistAccountUri [-Domain] <String> [-AccountUri] <String> [-KeyThumbprint] <String>
+Get-DnsPersistAccountDigest [-Domain] <String> [-AccountUri] <String> [-KeyThumbprint] <String>
  [-HashAlgorithm <String>] [-NoDomainCorrelationMitigation] [<CommonParameters>]
 ```
 
@@ -34,7 +34,7 @@ The TXT record required to satisfy dns-persist-01 challenges uses an `accountdig
 ### Example 1: Current account
 
 ```powershell
-Get-DnsPersistAccountUri 'example.com'
+Get-DnsPersistAccountDigest 'example.com'
 ```
 
 Get the domain and account digest using the current ACME account.
@@ -42,7 +42,7 @@ Get the domain and account digest using the current ACME account.
 ### Example 2: Explicit account URI and thumbprint
 
 ```powershell
-Get-DnsPersistAccountUri 'example.com' -AccountUri 'https://ca.example/acct/123' -KeyThumbprint 'NzbLsXh8uDCcd-6MNwXF4W_7noWXFZAfHkxZsRGC9Xs'
+Get-DnsPersistAccountDigest 'example.com' -AccountUri 'https://ca.example/acct/123' -KeyThumbprint 'NzbLsXh8uDCcd-6MNwXF4W_7noWXFZAfHkxZsRGC9Xs'
 ```
 
 Get the domain and account digest using explicit AccountUri and Thumbprint values. This is mostly useful for testing or if you don't have local access to the account private key.
@@ -51,7 +51,7 @@ Get the domain and account digest using explicit AccountUri and Thumbprint value
 
 ```powershell
 'example.com','*.example.org'
-| Get-DnsPersistAccountUri -NoDomainCorrelationMitigation
+| Get-DnsPersistAccountDigest -NoDomainCorrelationMitigation
 | Publish-DnsPersistChallenge -Plugin FakeDNS -PluginArgs $pArgs
 ```
 

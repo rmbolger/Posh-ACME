@@ -11,23 +11,23 @@ Describe "Unpublish-DnsPersistChallenge" {
     }
 
     It "Uses the domain-correlation opt-out when removing an account object's record" {
-        Mock -ModuleName Posh-ACME Get-DnsPersistAccountUri { [pscustomobject]@{ AccountDigest = 'sha-256/shared' } }
+        Mock -ModuleName Posh-ACME Get-DnsPersistAccountDigest { [pscustomobject]@{ AccountDigest = 'sha-256/shared' } }
         $output = Unpublish-DnsPersistChallenge -Domain 'example.com' -Account $account `
             -IssuerDomainName 'authority.example' `
             -NoDomainCorrelationMitigation -Plugin Manual -PluginArgs $pluginArgs 6>&1 | Out-String
 
-        Should -Invoke Get-DnsPersistAccountUri -Exactly 1 -ModuleName Posh-ACME -ParameterFilter { $Domain -eq 'example.com' -and $NoDomainCorrelationMitigation }
+        Should -Invoke Get-DnsPersistAccountDigest -Exactly 1 -ModuleName Posh-ACME -ParameterFilter { $Domain -eq 'example.com' -and $NoDomainCorrelationMitigation }
         ($output -replace '\s+', '') | Should -Match '_validation-persist\.example\.com->"authority\.example;accountdigest=sha-256/shared"'
     }
 
     It "Uses the domain-correlation opt-out with explicit account details when removing" {
-        Mock -ModuleName Posh-ACME Get-DnsPersistAccountUri { [pscustomobject]@{ AccountDigest = 'sha-256/shared' } }
+        Mock -ModuleName Posh-ACME Get-DnsPersistAccountDigest { [pscustomobject]@{ AccountDigest = 'sha-256/shared' } }
         $output = Unpublish-DnsPersistChallenge -Domain 'www.example.com' `
             -AccountUri 'https://ca.example/acct/123' -KeyThumbprint 'thumbprint' `
             -IssuerDomainName 'authority.example' `
             -NoDomainCorrelationMitigation -Plugin Manual -PluginArgs $pluginArgs 6>&1 | Out-String
 
-        Should -Invoke Get-DnsPersistAccountUri -Exactly 1 -ModuleName Posh-ACME -ParameterFilter { $Domain -eq 'www.example.com' -and $NoDomainCorrelationMitigation }
+        Should -Invoke Get-DnsPersistAccountDigest -Exactly 1 -ModuleName Posh-ACME -ParameterFilter { $Domain -eq 'www.example.com' -and $NoDomainCorrelationMitigation }
         ($output -replace '\s+', '') | Should -Match '_validation-persist\.www\.example\.com->"authority\.example;accountdigest=sha-256/shared"'
     }
 
@@ -38,12 +38,12 @@ Describe "Unpublish-DnsPersistChallenge" {
                 challenges = @([pscustomobject]@{ type = 'dns-persist-01'; issuerDomainNames = @('authority.example') })
             }
         }
-        Mock -ModuleName Posh-ACME Get-DnsPersistAccountUri { [pscustomobject]@{ AccountDigest = 'sha-256/shared' } }
+        Mock -ModuleName Posh-ACME Get-DnsPersistAccountDigest { [pscustomobject]@{ AccountDigest = 'sha-256/shared' } }
         $order = [pscustomobject]@{ PSTypeName = 'PoshACME.PAOrder'; Plugin = @('Manual'); authorizations = @('https://ca.example/authz/1') }
         $output = Unpublish-DnsPersistChallenge -Order $order `
             -Plugin Manual -PluginArgs $pluginArgs -NoDomainCorrelationMitigation 6>&1 | Out-String
 
-        Should -Invoke Get-DnsPersistAccountUri -Exactly 1 -ModuleName Posh-ACME -ParameterFilter { $Domain -eq 'order.example.com' -and $NoDomainCorrelationMitigation }
+        Should -Invoke Get-DnsPersistAccountDigest -Exactly 1 -ModuleName Posh-ACME -ParameterFilter { $Domain -eq 'order.example.com' -and $NoDomainCorrelationMitigation }
         ($output -replace '\s+', '') | Should -Match '_validation-persist\.order\.example\.com->"authority.example;accountdigest=sha-256/shared"'
     }
 
@@ -55,7 +55,7 @@ Describe "Unpublish-DnsPersistChallenge" {
     }
 
     It "Unpublishes normalized owners with a shared opt-out hash from the helper" {
-        $records = @('example.com','*.other.example.com') | Get-DnsPersistAccountUri `
+        $records = @('example.com','*.other.example.com') | Get-DnsPersistAccountDigest `
             -Account $account -NoDomainCorrelationMitigation
         $output = $records | Unpublish-DnsPersistChallenge -IssuerDomainName 'authority.example' `
             -Plugin Manual -PluginArgs $pluginArgs 6>&1 | Out-String
