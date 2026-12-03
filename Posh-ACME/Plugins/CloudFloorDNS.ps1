@@ -9,42 +9,62 @@ function Add-DnsTxt {
         [string]$TxtValue,
         [Parameter(Mandatory,Position=2)]
         [pscredential]$CFDnsCredential,
-        [Parameter()]
-        [string]$ZoneId,
+        [string]$CFDnsApiRoot = 'https://apiv3.mtgsy.net/api/v1',
         [Parameter(ValueFromRemainingArguments)]
         $ExtraParams
     )
 
-    $zoneName = Find-CFDnsZone -RecordName $RecordName -Credential $CFDnsCredential
-    $recordUri = Get-CFDnsRecordUri -ZoneName $zoneName -ZoneId $ZoneId
+    # find the zone and its records
     $headers = Get-CFDnsHeaders -Credential $CFDnsCredential
+    $zoneName,$recs = Find-CFDnsZone -RecordName $RecordName -Headers $headers -ApiRoot $CFDnsApiRoot
 
-    $records = Get-CFDnsRecordObjects -Response (
-        Invoke-RestMethod -Uri $recordUri -Method Get -Headers $headers -ErrorAction Stop @script:UseBasic
-    )
+    # grab the relative portion of the fqdn
+    $recShort = $RecordName -ireplace "\.?$([regex]::Escape($zoneName.TrimEnd('.')))$",''
+    if ($recShort -eq "") { $recShort = '@' }
 
-    $existing = $records | Where-Object {
-        (Test-CFDnsRecordName -Record $_ -RecordName $RecordName -ZoneName $zoneName) -and
-        (Get-CFDnsRecordValue -Record $_) -eq $TxtValue -and
-        (-not $_.type -or $_.type -ieq 'TXT')
+    # Normalize the TxtValue to ensure it is wrapped in quotes
+    if ($TxtValue -notmatch '^".*"$') {
+        $TxtValue = "`"$TxtValue`""
     }
 
-    if ($existing) {
-        Write-Debug "TXT record $RecordName already contains $TxtValue"
+    # look for a matching record
+    $rec = $recs | Where-Object {
+        $_.name -eq $recShort -and
+        $_.type -eq 'TXT' -and
+        $_.content -eq $TxtValue
+    }
+
+    if ($rec) {
+        Write-Debug "Record $RecordName with value $TxtValue already exists. Nothing to do."
         return
     }
 
-    $body = @{
-        name   = "$($RecordName.Trim().TrimEnd('.'))."
-        type   = 'TXT'
-        data   = $TxtValue
-        ttl    = 60
-        aux    = '0'
-        active = 'Y'
-    } | ConvertTo-Json -Compress
+    # construct the request the new TXT record
+    $queryParams = @{
+        Uri = "$CFDnsApiRoot/dns/zone2/$zoneName/record"
+        Method = 'POST'
+        Headers = $headers
+        ContentType = 'application/json'
+        Body = @{
+            records = @(
+                @{
+                    name     = $recShort
+                    type     = 'TXT'
+                    content  = $TxtValue
+                    ttl      = 60
+                    disabled = 0
+                    comment  = 'Posh-ACME'
+                }
+            )
+        } | ConvertTo-Json -Compress
+        Verbose = $false
+        Debug = $false
+        ErrorAction = 'Stop'
+    } + $script:UseBasic
 
-    Write-Verbose "Adding TXT record $RecordName"
-    Invoke-RestMethod -Uri $recordUri -Method Post -Headers $headers -ContentType 'application/json' -Body $body -ErrorAction Stop @script:UseBasic | Out-Null
+    Write-Verbose "Adding $RecordName with value $TxtValue"
+    Write-Debug "POST $($queryParams.Uri)`n$($queryParams.Body)"
+    $null = Invoke-RestMethod @queryParams
 
     <#
     .SYNOPSIS
@@ -57,59 +77,71 @@ function Add-DnsTxt {
         The TXT record value.
 
     .PARAMETER CFDnsCredential
-        The CloudFloorDNS username and password.
+        The CloudFloorDNS username and API key.
 
-    .PARAMETER ZoneId
-        Optional zone identifier.
+    .PARAMETER CFDnsApiRoot
+        The CloudFloorDNS API root URL.
     #>
 }
 
 function Remove-DnsTxt {
     [CmdletBinding()]
     param(
-        [Parameter(Mandatory, Position=0)]
+        [Parameter(Mandatory,Position=0)]
         [string]$RecordName,
-
-        [Parameter(Mandatory, Position=1)]
+        [Parameter(Mandatory,Position=1)]
         [string]$TxtValue,
-
-        [Parameter(Mandatory, Position=2)]
+        [Parameter(Mandatory,Position=2)]
         [pscredential]$CFDnsCredential,
-
-        [Parameter()]
-        [string]$ZoneId,
-
+        [string]$CFDnsApiRoot = 'https://apiv3.mtgsy.net/api/v1',
         [Parameter(ValueFromRemainingArguments)]
         $ExtraParams
     )
 
-    $zoneName = Find-CFDnsZone -RecordName $RecordName -Credential $CFDnsCredential
-    $recordUri = Get-CFDnsRecordUri -ZoneName $zoneName -ZoneId $ZoneId
+    # find the zone and its records
     $headers = Get-CFDnsHeaders -Credential $CFDnsCredential
+    $zoneName,$recs = Find-CFDnsZone -RecordName $RecordName -Headers $headers -ApiRoot $CFDnsApiRoot
 
-    $records = Get-CFDnsRecordObjects -Response (
-        Invoke-RestMethod -Uri $recordUri -Method Get -Headers $headers -ErrorAction Stop @script:UseBasic
-    )
+    # grab the relative portion of the fqdn
+    $recShort = $RecordName -ireplace "\.?$([regex]::Escape($zoneName.TrimEnd('.')))$",''
+    if ($recShort -eq "") { $recShort = '@' }
 
-    $matching = @($records | Where-Object {
-        (Test-CFDnsRecordName -Record $_ -RecordName $RecordName -ZoneName $zoneName) -and
-        (Get-CFDnsRecordValue -Record $_) -eq $TxtValue -and
-        (-not $_.type -or $_.type -ieq 'TXT')
-    })
-
-    foreach ($record in $matching) {
-        if (-not $record.id) {
-            throw "Matched CloudFloorDNS record $RecordName has no record ID"
-        }
-
-        $deleteUri = "https://apiv3.mtgsy.net/api/v1/dns/zone/$zoneName/record/$($record.id)"
-        if (-not [string]::IsNullOrWhiteSpace($ZoneId)) {
-            $deleteUri += "?zone_id=$([uri]::EscapeDataString($ZoneId))"
-        }
-
-        Write-Verbose "Removing TXT record $RecordName"
-        Invoke-RestMethod -Uri $deleteUri -Method Delete -Headers $headers -ErrorAction Stop @script:UseBasic | Out-Null
+    # Normalize the TxtValue to ensure it is wrapped in quotes
+    if ($TxtValue -notmatch '^".*"$') {
+        $TxtValue = "`"$TxtValue`""
     }
+
+    # look for a matching record
+    $rec = $recs | Where-Object {
+        $_.name -eq $recShort -and
+        $_.type -eq 'TXT' -and
+        $_.content -eq $TxtValue
+    }
+
+    if (-not $rec) {
+        Write-Debug "Record $RecordName with value $TxtValue doesn't exist. Nothing to do."
+        return
+    }
+
+    # construct the request the new TXT record
+    $queryParams = @{
+        Uri = "$CFDnsApiRoot/dns/zone2/$zoneName/delete_record"
+        Method = 'PATCH'
+        Headers = $headers
+        ContentType = 'application/json'
+        Body = @{
+            name     = $recShort
+            type     = 'TXT'
+            content  = $TxtValue
+        } | ConvertTo-Json -Compress
+        Verbose = $false
+        Debug = $false
+        ErrorAction = 'Stop'
+    } + $script:UseBasic
+
+    Write-Verbose "Removing $RecordName with value $TxtValue"
+    Write-Debug "PATCH $($queryParams.Uri)`n$($queryParams.Body)"
+    $null = Invoke-RestMethod @queryParams
 
     <#
     .SYNOPSIS
@@ -122,10 +154,10 @@ function Remove-DnsTxt {
         The TXT record value.
 
     .PARAMETER CFDnsCredential
-        The CloudFloorDNS username and password.
+        The CloudFloorDNS username and API key.
 
-    .PARAMETER ZoneId
-        Optional zone identifier.
+    .PARAMETER CFDnsApiRoot
+        The CloudFloorDNS API root URL.
     #>
 }
 
@@ -166,30 +198,50 @@ function Find-CFDnsZone {
     param(
         [Parameter(Mandatory)]
         [string]$RecordName,
-
         [Parameter(Mandatory)]
-        [pscredential]$Credential
+        [hashtable]$Headers,
+        [Parameter(Mandatory)]
+        [string]$ApiRoot
     )
 
-    if (-not $script:CFDnsRecordZones) {
-        $script:CFDnsRecordZones = @{}
-    }
+    # setup a module variable to cache the record to zone mapping
+    # so it's quicker to find later
+    if (-not $script:CFDnsRecordZones) { $script:CFDnsRecordZones = @{} }
 
+    # check for the record in the cache
     if ($script:CFDnsRecordZones.ContainsKey($RecordName)) {
-        return $script:CFDnsRecordZones[$RecordName]
+        $foundZone = $script:CFDnsRecordZones[$RecordName]
     }
 
-    $headers = Get-CFDnsHeaders -Credential $Credential
-    $pieces = $RecordName.TrimEnd('.').Split('.')
+    Write-Verbose "Attempting to find hosted zone for $RecordName"
 
-    for ($i = 0; $i -lt $pieces.Count - 1; $i++) {
-        $zoneTest = ($pieces[$i..($pieces.Count - 1)] -join '.')
-        $uri = "https://apiv3.mtgsy.net/api/v1/dns/zone/$zoneTest/record"
+    # We need to find the zone ID for the closest/deepest sub-zone that would
+    # contain the record.
+    $pieces = $RecordName.Split('.')
+    for ($i=0; $i -lt ($pieces.Count-1); $i++) {
+
+        $zoneTest = $pieces[$i..($pieces.Count-1)] -join '.'
+        if ($foundZone -and $foundZone -ne $zoneTest) {
+            # If we have a cached zone and it doesn't match the current test, skip it.
+            continue
+        }
+        Write-Debug "Checking $zoneTest"
+
+        $queryParams = @{
+            Uri = "$ApiRoot/dns/zone2/$zoneTest/record"
+            Headers = $headers
+            ErrorAction = 'Stop'
+            Verbose = $false
+            Debug = $false
+        }
+        $resp = $null
 
         try {
-            Invoke-RestMethod -Uri $uri -Method Get -Headers $headers -ErrorAction Stop @script:UseBasic | Out-Null
+            Write-Debug "GET $($queryParams.Uri)"
+            $resp = Invoke-RestMethod @queryParams
+            Write-Debug "Response: $($resp | ConvertTo-Json -Depth 5)"
             $script:CFDnsRecordZones[$RecordName] = $zoneTest
-            return $zoneTest
+            return $zoneTest,$resp.data.records
         }
         catch {
             if ($_.Exception.Response.StatusCode.value__ -ne 404) {
@@ -199,98 +251,4 @@ function Find-CFDnsZone {
     }
 
     throw "Unable to find a CloudFloorDNS zone for $RecordName"
-}
-
-function Get-CFDnsRecordUri {
-    param(
-        [Parameter(Mandatory)]
-        [string]$ZoneName,
-
-        [string]$ZoneId
-    )
-
-    $uri = "https://apiv3.mtgsy.net/api/v1/dns/zone/$ZoneName/record"
-    if (-not [string]::IsNullOrWhiteSpace($ZoneId)) {
-        $uri += "?zone_id=$([uri]::EscapeDataString($ZoneId))"
-    }
-    return $uri
-}
-
-function Get-CFDnsRecordObjects {
-    param(
-        [AllowNull()]
-        [object]$Response
-    )
-
-    if ($null -eq $Response) {
-        return @()
-    }
-    if ($Response -is [System.Collections.IDictionary]) {
-        foreach ($property in 'records', 'data') {
-            if ($Response.Contains($property)) {
-                return @($Response[$property])
-            }
-        }
-    }
-    if ($Response.PSObject.Properties.Name -contains 'records') {
-        return @($Response.records)
-    }
-    if ($Response.PSObject.Properties.Name -contains 'data') {
-        return @($Response.data)
-    }
-    if ($Response -is [System.Collections.IEnumerable] -and $Response -isnot [string]) {
-        return @($Response)
-    }
-    return @($Response)
-}
-
-function Get-CFDnsRecordValue {
-    param(
-        [Parameter(Mandatory)]
-        $Record
-    )
-
-    $value = $Record.data
-    if ($null -eq $value) { $value = $Record.value }
-    if ($null -eq $value) { $value = $Record.content }
-    if ($null -eq $value) { $value = $Record.recordValue }
-    if ($null -eq $value) { return $null }
-
-    $value = $value.ToString().Trim()
-    if ($value.Length -ge 2 -and $value.StartsWith('"') -and $value.EndsWith('"')) {
-        $value = $value.Substring(1, $value.Length - 2)
-    }
-    return $value
-}
-
-function Test-CFDnsRecordName {
-    param(
-        [Parameter(Mandatory)]
-        $Record,
-
-        [Parameter(Mandatory)]
-        [string]$RecordName,
-
-        [Parameter(Mandatory)]
-        [string]$ZoneName
-    )
-
-    $target = $RecordName.Trim().TrimEnd('.').ToLowerInvariant()
-    foreach ($property in 'name', 'recordName', 'hostname', 'domain') {
-        $candidate = $Record.$property
-        if ([string]::IsNullOrWhiteSpace($candidate)) { continue }
-
-        $candidate = $candidate.Trim().TrimEnd('.').ToLowerInvariant()
-        if ($candidate -eq $target) { return $true }
-
-        if ($candidate -eq '@') {
-            $candidate = $ZoneName.ToLowerInvariant()
-        }
-        elseif ($candidate -notlike '*.*') {
-            $candidate = "$candidate.$($ZoneName.ToLowerInvariant())"
-        }
-
-        if ($candidate -eq $target) { return $true }
-    }
-    return $false
 }
