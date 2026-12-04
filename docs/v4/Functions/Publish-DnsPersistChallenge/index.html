@@ -679,11 +679,11 @@
   
   
     <li class="md-nav__item">
-      <a href="../Get-DnsPersistAccountUri/" class="md-nav__link">
+      <a href="../Get-DnsPersistAccountDigest/" class="md-nav__link">
         
   
   <span class="md-ellipsis">
-    Get-DnsPersistAccountUri
+    Get-DnsPersistAccountDigest
   </span>
   
 
@@ -1269,9 +1269,9 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#-hashedaccounturi" class="md-nav__link">
+  <a href="#-accountdigest" class="md-nav__link">
     <span class="md-ellipsis">
-      -HashedAccountUri
+      -AccountDigest
     </span>
   </a>
   
@@ -1332,9 +1332,9 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#-accounthashprefix" class="md-nav__link">
+  <a href="#-legacywireformat" class="md-nav__link">
     <span class="md-ellipsis">
-      -AccountHashPrefix
+      -LegacyWireFormat
     </span>
   </a>
   
@@ -4579,9 +4579,9 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#-hashedaccounturi" class="md-nav__link">
+  <a href="#-accountdigest" class="md-nav__link">
     <span class="md-ellipsis">
-      -HashedAccountUri
+      -AccountDigest
     </span>
   </a>
   
@@ -4642,9 +4642,9 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#-accounthashprefix" class="md-nav__link">
+  <a href="#-legacywireformat" class="md-nav__link">
     <span class="md-ellipsis">
-      -AccountHashPrefix
+      -LegacyWireFormat
     </span>
   </a>
   
@@ -4727,25 +4727,24 @@
 <p>Publish dns-persist-01 challenge records.</p>
 <h2 id="syntax">Syntax<a class="headerlink" href="#syntax" title="Permanent link">&para;</a></h2>
 <h3 id="preprovision-default">PreProvision (Default)<a class="headerlink" href="#preprovision-default" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><span class="nb">Publish-DnsPersistChallenge</span> <span class="p">[</span><span class="n">-Domain</span><span class="p">]</span> <span class="p">&lt;</span><span class="n">String</span><span class="p">[]&gt;</span> <span class="n">-Account</span> <span class="p">&lt;</span><span class="n">Object</span><span class="p">&gt;</span> <span class="p">[</span><span class="n">-AccountHashPrefix</span> <span class="p">&lt;</span><span class="n">String</span><span class="p">&gt;]</span>
- <span class="p">[</span><span class="n">-IssuerDomainName</span> <span class="p">&lt;</span><span class="n">String</span><span class="p">&gt;]</span> <span class="p">[</span><span class="n">-Plugin</span> <span class="p">&lt;</span><span class="n">String</span><span class="p">[]&gt;]</span> <span class="p">[</span><span class="n">-PluginArgs</span> <span class="p">&lt;</span><span class="n">Hashtable</span><span class="p">&gt;]</span> <span class="p">[</span><span class="n">-AllowWildcard</span><span class="p">]</span>
- <span class="p">[</span><span class="n">-PersistUntil</span> <span class="p">&lt;</span><span class="n">DateTimeOffset</span><span class="p">&gt;]</span> <span class="p">[</span><span class="n">-NoAutoWildcard</span><span class="p">]</span> <span class="p">[</span><span class="n">-NoDomainCorrelationMitigation</span><span class="p">]</span> <span class="p">[&lt;</span><span class="n">CommonParameters</span><span class="p">&gt;]</span>
-</code></pre></div>
-<h3 id="fromorder">FromOrder<a class="headerlink" href="#fromorder" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><span class="nb">Publish-DnsPersistChallenge</span> <span class="p">[</span><span class="n">-Order</span><span class="p">]</span> <span class="p">&lt;</span><span class="n">Object</span><span class="p">&gt;</span> <span class="p">[</span><span class="n">-AccountHashPrefix</span> <span class="p">&lt;</span><span class="n">String</span><span class="p">&gt;]</span> <span class="p">[</span><span class="n">-IssuerDomainName</span> <span class="p">&lt;</span><span class="n">String</span><span class="p">&gt;]</span>
+<div class="highlight"><pre><span></span><code><span class="nb">Publish-DnsPersistChallenge</span> <span class="p">[</span><span class="n">-Domain</span><span class="p">]</span> <span class="p">&lt;</span><span class="n">String</span><span class="p">[]&gt;</span> <span class="n">-Account</span> <span class="p">&lt;</span><span class="n">Object</span><span class="p">&gt;</span> <span class="p">[</span><span class="n">-IssuerDomainName</span> <span class="p">&lt;</span><span class="n">String</span><span class="p">&gt;]</span>
  <span class="p">[</span><span class="n">-Plugin</span> <span class="p">&lt;</span><span class="n">String</span><span class="p">[]&gt;]</span> <span class="p">[</span><span class="n">-PluginArgs</span> <span class="p">&lt;</span><span class="n">Hashtable</span><span class="p">&gt;]</span> <span class="p">[</span><span class="n">-AllowWildcard</span><span class="p">]</span> <span class="p">[</span><span class="n">-PersistUntil</span> <span class="p">&lt;</span><span class="n">DateTimeOffset</span><span class="p">&gt;]</span>
  <span class="p">[</span><span class="n">-NoAutoWildcard</span><span class="p">]</span> <span class="p">[</span><span class="n">-NoDomainCorrelationMitigation</span><span class="p">]</span> <span class="p">[&lt;</span><span class="n">CommonParameters</span><span class="p">&gt;]</span>
 </code></pre></div>
+<h3 id="fromorder">FromOrder<a class="headerlink" href="#fromorder" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><span class="nb">Publish-DnsPersistChallenge</span> <span class="p">[</span><span class="n">-Order</span><span class="p">]</span> <span class="p">&lt;</span><span class="n">Object</span><span class="p">&gt;</span> <span class="p">[</span><span class="n">-IssuerDomainName</span> <span class="p">&lt;</span><span class="n">String</span><span class="p">&gt;]</span> <span class="p">[</span><span class="n">-Plugin</span> <span class="p">&lt;</span><span class="n">String</span><span class="p">[]&gt;]</span>
+ <span class="p">[</span><span class="n">-PluginArgs</span> <span class="p">&lt;</span><span class="n">Hashtable</span><span class="p">&gt;]</span> <span class="p">[</span><span class="n">-AllowWildcard</span><span class="p">]</span> <span class="p">[</span><span class="n">-PersistUntil</span> <span class="p">&lt;</span><span class="n">DateTimeOffset</span><span class="p">&gt;]</span> <span class="p">[</span><span class="n">-NoAutoWildcard</span><span class="p">]</span>
+ <span class="p">[</span><span class="n">-NoDomainCorrelationMitigation</span><span class="p">]</span> <span class="p">[&lt;</span><span class="n">CommonParameters</span><span class="p">&gt;]</span>
+</code></pre></div>
 <h3 id="advanced">Advanced<a class="headerlink" href="#advanced" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><span class="nb">Publish-DnsPersistChallenge</span> <span class="p">[</span><span class="n">-Domain</span><span class="p">]</span> <span class="p">&lt;</span><span class="n">String</span><span class="p">[]&gt;</span> <span class="n">-HashedAccountUri</span> <span class="p">&lt;</span><span class="n">String</span><span class="p">&gt;</span> <span class="p">[</span><span class="n">-IssuerDomainName</span> <span class="p">&lt;</span><span class="n">String</span><span class="p">&gt;]</span>
- <span class="p">[</span><span class="n">-Plugin</span> <span class="p">&lt;</span><span class="n">String</span><span class="p">[]&gt;]</span> <span class="p">[</span><span class="n">-PluginArgs</span> <span class="p">&lt;</span><span class="n">Hashtable</span><span class="p">&gt;]</span> <span class="p">[</span><span class="n">-AllowWildcard</span><span class="p">]</span> <span class="p">[</span><span class="n">-PersistUntil</span> <span class="p">&lt;</span><span class="n">DateTimeOffset</span><span class="p">&gt;]</span>
- <span class="p">[</span><span class="n">-NoAutoWildcard</span><span class="p">]</span> <span class="p">[&lt;</span><span class="n">CommonParameters</span><span class="p">&gt;]</span>
+<div class="highlight"><pre><span></span><code><span class="nb">Publish-DnsPersistChallenge</span> <span class="p">[</span><span class="n">-Domain</span><span class="p">]</span> <span class="p">&lt;</span><span class="n">String</span><span class="p">[]&gt;</span> <span class="n">-AccountDigest</span> <span class="p">&lt;</span><span class="n">String</span><span class="p">&gt;</span> <span class="p">[</span><span class="n">-LegacyWireFormat</span><span class="p">]</span>
+ <span class="p">[</span><span class="n">-IssuerDomainName</span> <span class="p">&lt;</span><span class="n">String</span><span class="p">&gt;]</span> <span class="p">[</span><span class="n">-Plugin</span> <span class="p">&lt;</span><span class="n">String</span><span class="p">[]&gt;]</span> <span class="p">[</span><span class="n">-PluginArgs</span> <span class="p">&lt;</span><span class="n">Hashtable</span><span class="p">&gt;]</span> <span class="p">[</span><span class="n">-AllowWildcard</span><span class="p">]</span>
+ <span class="p">[</span><span class="n">-PersistUntil</span> <span class="p">&lt;</span><span class="n">DateTimeOffset</span><span class="p">&gt;]</span> <span class="p">[</span><span class="n">-NoAutoWildcard</span><span class="p">]</span> <span class="p">[&lt;</span><span class="n">CommonParameters</span><span class="p">&gt;]</span>
 </code></pre></div>
 <h3 id="preprovisionexplicit">PreProvisionExplicit<a class="headerlink" href="#preprovisionexplicit" title="Permanent link">&para;</a></h3>
 <div class="highlight"><pre><span></span><code><span class="nb">Publish-DnsPersistChallenge</span> <span class="p">[</span><span class="n">-Domain</span><span class="p">]</span> <span class="p">&lt;</span><span class="n">String</span><span class="p">[]&gt;</span> <span class="n">-AccountUri</span> <span class="p">&lt;</span><span class="n">String</span><span class="p">&gt;</span> <span class="n">-KeyThumbprint</span> <span class="p">&lt;</span><span class="n">String</span><span class="p">&gt;</span>
- <span class="p">[</span><span class="n">-AccountHashPrefix</span> <span class="p">&lt;</span><span class="n">String</span><span class="p">&gt;]</span> <span class="p">[</span><span class="n">-IssuerDomainName</span> <span class="p">&lt;</span><span class="n">String</span><span class="p">&gt;]</span> <span class="p">[</span><span class="n">-Plugin</span> <span class="p">&lt;</span><span class="n">String</span><span class="p">[]&gt;]</span> <span class="p">[</span><span class="n">-PluginArgs</span> <span class="p">&lt;</span><span class="n">Hashtable</span><span class="p">&gt;]</span>
- <span class="p">[</span><span class="n">-AllowWildcard</span><span class="p">]</span> <span class="p">[</span><span class="n">-PersistUntil</span> <span class="p">&lt;</span><span class="n">DateTimeOffset</span><span class="p">&gt;]</span> <span class="p">[</span><span class="n">-NoAutoWildcard</span><span class="p">]</span> <span class="p">[</span><span class="n">-NoDomainCorrelationMitigation</span><span class="p">]</span>
- <span class="p">[&lt;</span><span class="n">CommonParameters</span><span class="p">&gt;]</span>
+ <span class="p">[</span><span class="n">-IssuerDomainName</span> <span class="p">&lt;</span><span class="n">String</span><span class="p">&gt;]</span> <span class="p">[</span><span class="n">-Plugin</span> <span class="p">&lt;</span><span class="n">String</span><span class="p">[]&gt;]</span> <span class="p">[</span><span class="n">-PluginArgs</span> <span class="p">&lt;</span><span class="n">Hashtable</span><span class="p">&gt;]</span> <span class="p">[</span><span class="n">-AllowWildcard</span><span class="p">]</span>
+ <span class="p">[</span><span class="n">-PersistUntil</span> <span class="p">&lt;</span><span class="n">DateTimeOffset</span><span class="p">&gt;]</span> <span class="p">[</span><span class="n">-NoAutoWildcard</span><span class="p">]</span> <span class="p">[</span><span class="n">-NoDomainCorrelationMitigation</span><span class="p">]</span> <span class="p">[&lt;</span><span class="n">CommonParameters</span><span class="p">&gt;]</span>
 </code></pre></div>
 <h2 id="description">Description<a class="headerlink" href="#description" title="Permanent link">&para;</a></h2>
 <p>Publishes long-lived dns-persist-01 challenge TXT record(s) for the specified order or provided set of domains. For CAs that support it, these can be used instead of more traditional dns-01 challenge records to make cert renewals easier by not requiring updated records during each renewal. Generally, they are set up in advance of a cert order so that you don't have to store your DNS API credentials on the server responsible for getting the certificate.</p>
@@ -4841,7 +4840,7 @@
 <span class="nt">Accept wildcard characters</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">False</span>
 </code></pre></div>
 <h3 id="-domain">-Domain<a class="headerlink" href="#-domain" title="Permanent link">&para;</a></h3>
-<p>The domain name(s) that the challenge record will be published for. Wildcard prefixed names such as <code>*.example.com</code> are allowed and will have the <code>policy=wildcard</code> field added automatically unless <code>-NoAutoWildcard</code> is specified.</p>
+<p>The domain name(s) or IP address(es) that the challenge record will be published for. Wildcard prefixed names such as <code>*.example.com</code> are allowed and will have the <code>policy=wildcard</code> field added automatically unless <code>-NoAutoWildcard</code> is specified.</p>
 <div class="highlight"><pre><span></span><code><span class="nt">Type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">String[]</span>
 <span class="nt">Parameter Sets</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">PreProvision, PreProvisionExplicit</span>
 <span class="nt">Aliases</span><span class="p">:</span>
@@ -4862,8 +4861,8 @@
 <span class="nt">Accept pipeline input</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">True (ByValue)</span>
 <span class="nt">Accept wildcard characters</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">False</span>
 </code></pre></div>
-<h3 id="-hashedaccounturi">-HashedAccountUri<a class="headerlink" href="#-hashedaccounturi" title="Permanent link">&para;</a></h3>
-<p>The hashed account URI identifying the ACME account requesting validation which cryptographically binds the account key to the validation domain. This is the <code>HashedAccountUri</code> property returned by <a href="../Get-DnsPersistAccountUri/">Get-DnsPersistAccountUri</a>, which can be piped in with its matching <code>Domain</code> property.</p>
+<h3 id="-accountdigest">-AccountDigest<a class="headerlink" href="#-accountdigest" title="Permanent link">&para;</a></h3>
+<p>The digest identifying the ACME account requesting validation, which cryptographically binds the account key to the validation domain. This is the <code>AccountDigest</code> property returned by <a href="../Get-DnsPersistAccountDigest/">Get-DnsPersistAccountDigest</a>, which can be piped in with its matching <code>Domain</code> property. For the Advanced parameter set, a raw account URL can also be supplied with <code>-LegacyWireFormat</code> for draft-01 servers such as Google.</p>
 <div class="highlight"><pre><span></span><code><span class="nt">Type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">String</span>
 <span class="nt">Parameter Sets</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Advanced</span>
 <span class="nt">Aliases</span><span class="p">:</span>
@@ -4969,16 +4968,16 @@ So if a plugin has a -MyText string and -MyNumber integer parameter, you could s
 <span class="nt">Accept pipeline input</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">False</span>
 <span class="nt">Accept wildcard characters</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">False</span>
 </code></pre></div>
-<h3 id="-accounthashprefix">-AccountHashPrefix<a class="headerlink" href="#-accounthashprefix" title="Permanent link">&para;</a></h3>
-<p>The accountHashPrefix value that the CA must publish in the meta object of its directory. This should be retrievable using <code>(Get-PAServer).meta.accountHashPrefix</code>.</p>
-<div class="highlight"><pre><span></span><code><span class="nt">Type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">String</span>
-<span class="nt">Parameter Sets</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">PreProvision, FromOrder, PreProvisionExplicit</span>
+<h3 id="-legacywireformat">-LegacyWireFormat<a class="headerlink" href="#-legacywireformat" title="Permanent link">&para;</a></h3>
+<p>Use the legacy <code>accounturi</code> TXT parameter name instead of the current <code>accountdigest</code> name. This is intended for the Advanced parameter set when publishing to draft-01 servers; supply the value expected by that implementation as <code>-AccountDigest</code>.</p>
+<div class="highlight"><pre><span></span><code><span class="nt">Type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">SwitchParameter</span>
+<span class="nt">Parameter Sets</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Advanced</span>
 <span class="nt">Aliases</span><span class="p">:</span>
 
 <span class="nt">Required</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">False</span>
 <span class="nt">Position</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Named</span>
-<span class="nt">Default value</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">None</span>
-<span class="nt">Accept pipeline input</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">False</span>
+<span class="nt">Default value</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">False</span>
+<span class="nt">Accept pipeline input</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">True (ByPropertyName)</span>
 <span class="nt">Accept wildcard characters</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">False</span>
 </code></pre></div>
 <h3 id="-noautowildcard">-NoAutoWildcard<a class="headerlink" href="#-noautowildcard" title="Permanent link">&para;</a></h3>
@@ -4994,7 +4993,7 @@ So if a plugin has a -MyText string and -MyNumber integer parameter, you could s
 <span class="nt">Accept wildcard characters</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">False</span>
 </code></pre></div>
 <h3 id="-nodomaincorrelationmitigation">-NoDomainCorrelationMitigation<a class="headerlink" href="#-nodomaincorrelationmitigation" title="Permanent link">&para;</a></h3>
-<p>By default, the <code>accountUri</code> field in the TXT record value for <code>_validation-persist</code> records is partially based on the domain name the record is authorizing. This is to prevent observers of the record data from correlating that a set of domains are associated with the same ACME account. When specified, this switch opts out of the domain correlation mitigation by using <code>*</code> as the domain name in the hashed value instead of the actual domain name. This effectively makes the <code>accountUri</code> field the same for all records being authorized from the same ACME account. Some users may prefer this operational simplicity in favor of the privacy benefits of the default.</p>
+<p>By default, the <code>accountdigest</code> field in the TXT record value for <code>_validation-persist</code> records is partially based on the domain name the record is authorizing. This is to prevent observers of the record data from correlating that a set of domains are associated with the same ACME account. When specified, this switch opts out of the domain correlation mitigation by using <code>*</code> as the domain name in the hashed value instead of the actual domain name. This effectively makes the <code>accountdigest</code> field the same for all records being authorized from the same ACME account. Some users may prefer this operational simplicity in favor of the privacy benefits of the default.</p>
 <div class="highlight"><pre><span></span><code><span class="nt">Type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">SwitchParameter</span>
 <span class="nt">Parameter Sets</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">PreProvision, FromOrder, PreProvisionExplicit</span>
 <span class="nt">Aliases</span><span class="p">:</span>
@@ -5009,7 +5008,7 @@ So if a plugin has a -MyText string and -MyNumber integer parameter, you could s
 <p>This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable, -InformationAction, -InformationVariable, -OutVariable, -OutBuffer, -PipelineVariable, -Verbose, -WarningAction, and -WarningVariable. For more information, see <a href="http://go.microsoft.com/fwlink/?LinkID=113216">about_CommonParameters</a>.</p>
 <h2 id="related-links">Related Links<a class="headerlink" href="#related-links" title="Permanent link">&para;</a></h2>
 <p><a href="../Unpublish-DnsPersistChallenge/">Unpublish-DnsPersistChallenge</a></p>
-<p><a href="../Get-DnsPersistAccountUri/">Get-DnsPersistAccountUri</a></p>
+<p><a href="../Get-DnsPersistAccountDigest/">Get-DnsPersistAccountDigest</a></p>
 
 
 

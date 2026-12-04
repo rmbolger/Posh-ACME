@@ -679,11 +679,11 @@
   
   
     <li class="md-nav__item">
-      <a href="../Get-DnsPersistAccountUri/" class="md-nav__link">
+      <a href="../Get-DnsPersistAccountDigest/" class="md-nav__link">
         
   
   <span class="md-ellipsis">
-    Get-DnsPersistAccountUri
+    Get-DnsPersistAccountDigest
   </span>
   
 
@@ -4357,8 +4357,8 @@
 <div class="highlight"><pre><span></span><code><span class="nb">Get-PublishedPersistChallenge</span> <span class="p">[&lt;</span><span class="n">CommonParameters</span><span class="p">&gt;]</span>
 </code></pre></div>
 <h2 id="description">Description<a class="headerlink" href="#description" title="Permanent link">&para;</a></h2>
-<p>Use this to review what dns-persist-01 records have been published from this Posh-ACME configuration. This is a local only cache, not a live check of your infrastructure, and could be out of date if changes were made outside the context of Posh-ACME or this system.</p>
-<p>The results can be piped to <a href="../Unpublish-DnsPersistChallenge/">Unpublish-DnsPersistChallenge</a> or <a href="../Publish-DnsPersistChallenge/">Publish-DnsPersistChallenge</a>.</p>
+<p>Use this to review what dns-persist-01 records have been published from this Posh-ACME configuration. This is a local only cache, not a live check of your infrastructure, and could be out of date if changes were made outside the context of Posh-ACME or this system. Results include <code>AccountDigest</code> and <code>LegacyWireFormat</code>; the latter identifies records using the legacy <code>accounturi</code> TXT parameter name.</p>
+<p>The results can be piped to <a href="../Unpublish-DnsPersistChallenge/">Unpublish-DnsPersistChallenge</a> or <a href="../Publish-DnsPersistChallenge/">Publish-DnsPersistChallenge</a>. Older cache entries are migrated to the current cache schema the first time this function reads them, while preserving their legacy wire format.</p>
 <h2 id="examples">Examples<a class="headerlink" href="#examples" title="Permanent link">&para;</a></h2>
 <h3 id="example-1-get-the-list">Example 1: Get the list<a class="headerlink" href="#example-1-get-the-list" title="Permanent link">&para;</a></h3>
 <div class="highlight"><pre><span></span><code><span class="nb">Get-PublishedPersistChallenge</span>

@@ -679,11 +679,11 @@
   
   
     <li class="md-nav__item">
-      <a href="../Get-DnsPersistAccountUri/" class="md-nav__link">
+      <a href="../Get-DnsPersistAccountDigest/" class="md-nav__link">
         
   
   <span class="md-ellipsis">
-    Get-DnsPersistAccountUri
+    Get-DnsPersistAccountDigest
   </span>
   
 
@@ -1332,6 +1332,15 @@
   <a href="#-account" class="md-nav__link">
     <span class="md-ellipsis">
       -Account
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#-ancestordomain" class="md-nav__link">
+    <span class="md-ellipsis">
+      -AncestorDomain
     </span>
   </a>
   
@@ -4357,6 +4366,15 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#-ancestordomain" class="md-nav__link">
+    <span class="md-ellipsis">
+      -AncestorDomain
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#commonparameters" class="md-nav__link">
     <span class="md-ellipsis">
       CommonParameters
@@ -4438,7 +4456,8 @@
 <h2 id="synopsis">Synopsis<a class="headerlink" href="#synopsis" title="Permanent link">&para;</a></h2>
 <p>Notify the ACME server to try validating a challenge.</p>
 <h2 id="syntax">Syntax<a class="headerlink" href="#syntax" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><span class="nb">Send-ChallengeAck</span> <span class="p">[</span><span class="n">-ChallengeUrl</span><span class="p">]</span> <span class="p">&lt;</span><span class="n">String</span><span class="p">&gt;</span> <span class="p">[[</span><span class="n">-Account</span><span class="p">]</span> <span class="p">&lt;</span><span class="n">Object</span><span class="p">&gt;]</span> <span class="p">[&lt;</span><span class="n">CommonParameters</span><span class="p">&gt;]</span>
+<div class="highlight"><pre><span></span><code><span class="nb">Send-ChallengeAck</span> <span class="p">[</span><span class="n">-ChallengeUrl</span><span class="p">]</span> <span class="p">&lt;</span><span class="n">String</span><span class="p">&gt;</span> <span class="p">[[</span><span class="n">-Account</span><span class="p">]</span> <span class="p">&lt;</span><span class="n">Object</span><span class="p">&gt;]</span> <span class="p">[</span><span class="n">-AncestorDomain</span> <span class="p">&lt;</span><span class="n">String</span><span class="p">&gt;]</span>
+ <span class="p">[&lt;</span><span class="n">CommonParameters</span><span class="p">&gt;]</span>
 </code></pre></div>
 <h2 id="description">Description<a class="headerlink" href="#description" title="Permanent link">&para;</a></h2>
 <p>Use this after publishing the required resource for one of the challenges from an authorization object.
@@ -4475,6 +4494,18 @@ It lets the ACME server know that it should proceed validating that challenge. F
 
 <span class="nt">Required</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">False</span>
 <span class="nt">Position</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">2</span>
+<span class="nt">Default value</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">None</span>
+<span class="nt">Accept pipeline input</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">False</span>
+<span class="nt">Accept wildcard characters</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">False</span>
+</code></pre></div>
+<h3 id="-ancestordomain">-AncestorDomain<a class="headerlink" href="#-ancestordomain" title="Permanent link">&para;</a></h3>
+<p>The domain name that the ACME server should check to validate a dns-persist-01 challenge. The record must be a valid ancestor of the name being validated and contain the <code>policy=wildcard</code> flag.</p>
+<div class="highlight"><pre><span></span><code><span class="nt">Type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">String</span>
+<span class="nt">Parameter Sets</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">(All)</span>
+<span class="nt">Aliases</span><span class="p">:</span>
+
+<span class="nt">Required</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">False</span>
+<span class="nt">Position</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Named</span>
 <span class="nt">Default value</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">None</span>
 <span class="nt">Accept pipeline input</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">False</span>
 <span class="nt">Accept wildcard characters</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">False</span>

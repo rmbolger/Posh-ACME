@@ -676,11 +676,11 @@
   
   
     <li class="md-nav__item">
-      <a href="../../Functions/Get-DnsPersistAccountUri/" class="md-nav__link">
+      <a href="../../Functions/Get-DnsPersistAccountDigest/" class="md-nav__link">
         
   
   <span class="md-ellipsis">
-    Get-DnsPersistAccountUri
+    Get-DnsPersistAccountDigest
   </span>
   
 
@@ -4053,6 +4053,15 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#validating-subdomains-with-an-ancestor-record" class="md-nav__link">
+    <span class="md-ellipsis">
+      Validating Subdomains with an Ancestor Record
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#migrate-an-existing-order-from-dns-01" class="md-nav__link">
     <span class="md-ellipsis">
       Migrate an Existing Order from dns-01
@@ -4377,6 +4386,15 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#validating-subdomains-with-an-ancestor-record" class="md-nav__link">
+    <span class="md-ellipsis">
+      Validating Subdomains with an Ancestor Record
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#migrate-an-existing-order-from-dns-01" class="md-nav__link">
     <span class="md-ellipsis">
       Migrate an Existing Order from dns-01
@@ -4490,8 +4508,8 @@
 </div>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
-<p>As of October 2026, Google is the only free public CA supporting this challenge type in production, but the implementation is currently based on draft 01 of the spec. Posh-ACME supports draft 02 which uses an incompatible TXT record format. However, the Advanced parameter set of <a href="../../Functions/Publish-DnsPersistChallenge/">Publish-DnsPersistChallenge</a> can still be used to publish draft 01 compatible TXT records and the rest of the cert request workflows work against draft 01 servers.</p>
-<p>Let's Encrypt has a <code>dns-persist-01</code> implementation on their staging endpoint based on an earlier draft which is largely compatible with draft 01. They have <a href="https://letsencrypt.org/2026/02/18/dns-persist-01">stated</a> their goal for production rollout is some time in 2026. But that will realistically depend on how quickly the spec approaches finalization and the finalized implementation will likely be based on draft 02 or later. The self-hosted ACME test server, <a href="https://github.com/letsencrypt/pebble">Pebble</a>, also currently has support for draft 01.</p>
+<p>As of December 2026, Google is the only free public CA supporting this challenge type in production, but its implementation is based on draft 01. Posh-ACME uses the draft-04 TXT format by default: <code>accountdigest=sha-256/&lt;digest&gt;</code>. Draft 01 instead expects the raw account URL in <code>accounturi</code>. To publish that format, use the Advanced parameter set of <a href="../../Functions/Publish-DnsPersistChallenge/">Publish-DnsPersistChallenge</a> with <code>-LegacyWireFormat</code>; the normal certificate request and validation workflow can still be used with a pre-published draft-01 record.</p>
+<p>Let's Encrypt has a <code>dns-persist-01</code> implementation on their staging endpoint based on an earlier draft which is largely compatible with draft 01. They have <a href="https://letsencrypt.org/2026/02/18/dns-persist-01">stated</a> their goal for production rollout is some time in 2026. But that will realistically depend on how quickly the spec approaches finalization and the finalized implementation will likely be based on draft 04 or later. The self-hosted ACME test server, <a href="https://github.com/letsencrypt/pebble">Pebble</a>, also currently has support for draft 01.</p>
 </div>
 <div class="admonition warning">
 <p class="admonition-title">Warning</p>
@@ -4500,6 +4518,7 @@
 <h2 id="pre-provisioning">Pre-Provisioning<a class="headerlink" href="#pre-provisioning" title="Permanent link">&para;</a></h2>
 <p>Pre-provisioning is a bit more work up front, but you should only have to do it once unless you set an expiration with <code>-PersistUntil</code> or your ACME account key is rotated. Both require updating the record value with new data to continue using them. Creating persistent TXT records can be done either from the same system where Posh-ACME is running from or an entirely different system. It's a bit easier if the secondary system has a copy of Posh-ACME but not required.</p>
 <p>Each unique name published using the variations below will have a persistent record published for it. If there are wildcard names, the <code>policy=wildcard</code> flag will be added to that record automatically. This is necessary for the wildcard validations to succeed. You can prevent the automatic addition with the <code>-NoAutoWildcard</code> switch, but it will then skip creating the record for that name since it wouldn't work for validation. Alternatively, you may use the <code>-AllowWildcard</code> switch to add the wildcard flag to all records even if not technically needed. Just be aware that the <code>policy=wildcard</code> flag authorizes all nested sub-domains for that FQDN and ACME account.</p>
+<p>IP address identifiers (IPv4 or IPv6) are also supported. Each address is converted to its reverse <code>.arpa</code> name and published at <code>_ip-validation-persist.&lt;arpa name&gt;</code> instead of <code>_validation-persist.&lt;name&gt;</code>. IP records never get the <code>policy=wildcard</code> flag, so <code>-AllowWildcard</code> has no effect on them.</p>
 <h3 id="publish-from-pending-order">Publish from Pending Order<a class="headerlink" href="#publish-from-pending-order" title="Permanent link">&para;</a></h3>
 <p>This method assumes you're publishing from the same Posh-ACME system you're requesting certs from. You'll need to have an ACME server already configured with <code>Set-PAServer</code> and an account already created with <code>New-PAAccount</code>.</p>
 <p>First, create a barebones pending order with the <code>-DnsVariant dns-persist-01</code> parameter.</p>
@@ -4520,7 +4539,7 @@
 <p>This method still requires a Posh-ACME installation but doesn't need to be the same system you request certs from as long as you're referencing the same ACME account from both systems. There are two variations and both require an ACME server configured with <code>Set-PAServer</code>. The first also requires a local Posh-ACME account created with <code>New-PAAccount</code>. The second only requires output from the system with the ACME account.</p>
 <div class="admonition warning">
 <p class="admonition-title">Warning</p>
-<p>If you are running against a CA like Google that is using draft 01 or earlier of the spec, neither of these methods will work because draft 02 TXT records that get published are incompatible with draft 01 implementations. See the Advanced publishing section for a workaround.</p>
+<p>These methods publish the draft-04 format by default, which is incompatible with draft-01 implementations such as Google and with the draft-02/03 wire formats. See the Advanced Publishing section for legacy-format guidance.</p>
 </div>
 <h4 id="local-account">Local Account<a class="headerlink" href="#local-account" title="Permanent link">&para;</a></h4>
 <p>Prep your domain list and plugin args and publish your records using the current account.</p>
@@ -4555,19 +4574,21 @@
 <span class="nb">Publish-DnsPersistChallenge</span> <span class="nv">@pubParams</span>
 </code></pre></div>
 <h3 id="advanced-publishing">Advanced Publishing<a class="headerlink" href="#advanced-publishing" title="Permanent link">&para;</a></h3>
-<p>Users running against draft 02 or newer CAs shouldn't generally need to use this method. But it can be useful if the spec changes and you need more granular control over the TXT record values. This method can also be used to publish draft 01 compatible records for use with older implementations like the one Google uses.</p>
-<p>The Advanced parameter set for <a href="../../Functions/Publish-DnsPersistChallenge/">Publish-DnsPersistChallenge</a> has only one required parameter besides the standard domain list which is <code>-HashedAccountUri</code>. It is the string that ends up in the TXT record as <code>accountUri=&lt;value&gt;</code>. For draft 02+, use the <code>HashedAccountUri</code> property from <a href="../../Functions/Get-DnsPersistAccountUri/">Get-DnsPersistAccountUri</a>, which also returns a matching <code>Domain</code> property for direct pipeline binding. The other semi-required parameter is <code>-IssuerDomainName</code>. On a draft 02+ CA, it will be auto-populated from the <code>issuerDomainNames</code> field of the directory meta object if not explicitly set. If you're working against a draft 01 CA or don't have a server selected, it is required and will throw an error if not included. The rest of the optional parameters are similar to the other parameter sets for things like plugin details, wildcard handling, and optional expiration.</p>
-<p>Here is an example of using advanced publishing with a draft 02 compatible CA.</p>
+<p>The Advanced parameter set is useful when you need to supply a digest or a legacy value explicitly. For draft-04-compatible records, use the <code>AccountDigest</code> property from <a href="../../Functions/Get-DnsPersistAccountDigest/">Get-DnsPersistAccountDigest</a>. To publish a draft-01 record, pass the raw account URL as <code>-AccountDigest</code> and add <code>-LegacyWireFormat</code>. The switch only changes the parameter name in the TXT record from <code>accountdigest</code> to <code>accounturi</code>; it does not change or calculate the value.</p>
+<p><code>-IssuerDomainName</code> is also needed. It is selected from the CA's <code>issuerDomainNames</code> directory metadata when available, or can be specified explicitly. For draft 01 servers, specify it manually if the directory does not provide it. The other optional parameters cover plugin details, wildcard handling, and expiration.</p>
+<p>Here is an example of using advanced publishing with a draft-04-compatible CA.</p>
 <div class="highlight"><pre><span></span><code><span class="nv">$pArgs</span> <span class="p">=</span> <span class="p">@{</span>
     <span class="n">FDToken</span> <span class="p">=</span> <span class="p">(</span><span class="nb">Read-Host</span> <span class="s1">&#39;FakeDNS API Token&#39;</span> <span class="n">-AsSecureString</span><span class="p">)</span>
 <span class="p">}</span>
 <span class="c"># AccountUri and KeyThumbprint can be used instead of a local account.</span>
-<span class="s1">&#39;example.com&#39;</span><span class="p">,</span><span class="s1">&#39;*.example.org&#39;</span> <span class="p">|</span> <span class="nb">Get-DnsPersistAccountUri</span> <span class="n">-Account</span> <span class="p">(</span><span class="nb">Get-PAAccount</span><span class="p">)</span> <span class="p">|</span>
+<span class="s1">&#39;example.com&#39;</span><span class="p">,</span><span class="s1">&#39;*.example.org&#39;</span> <span class="p">|</span> <span class="nb">Get-DnsPersistAccountDigest</span> <span class="n">-Account</span> <span class="p">(</span><span class="nb">Get-PAAccount</span><span class="p">)</span> <span class="p">|</span>
     <span class="nb">Publish-DnsPersistChallenge</span> <span class="n">-Plugin</span> <span class="n">FakeDNS</span> <span class="n">-PluginArgs</span> <span class="nv">$pArgs</span> <span class="n">-Verbose</span>
 </code></pre></div>
-<p>For a draft 01 CA, the HashedAccountUri must be set to the actual account URI value. You'll also need to either query an issuer from the <code>caaIdentities</code> list or just specify one manually. It will generally match the domain name value used in a CAA record.</p>
-<div class="highlight"><pre><span></span><code><span class="c"># use when publishing from the same system the cert is requested from</span>
-<span class="nv">$issuer</span> <span class="p">=</span> <span class="p">(</span><span class="nb">Get-PAServer</span><span class="p">).</span><span class="n">meta</span><span class="p">.</span><span class="n">caaIdentities</span><span class="p">[</span><span class="n">0</span><span class="p">]</span>  <span class="c"># or any value from the list</span>
+<p>For a draft-01 CA, use <code>-LegacyWireFormat</code> and set <code>AccountDigest</code> to the actual account URL. Specify an issuer name manually; it generally matches the domain name value used in a CAA record.</p>
+<div class="highlight"><pre><span></span><code><span class="nv">$server</span> <span class="p">=</span> <span class="nb">Get-PAServer</span>
+<span class="nv">$issuer</span> <span class="p">=</span> <span class="nv">$server</span><span class="p">.</span><span class="n">meta</span><span class="p">.</span><span class="n">issuerDomainNames</span><span class="p">[</span><span class="n">0</span><span class="p">]</span>
+<span class="k">if</span> <span class="p">(</span><span class="o">-not</span> <span class="nv">$issuer</span><span class="p">)</span> <span class="p">{</span> <span class="nv">$issuer</span> <span class="p">=</span> <span class="nv">$server</span><span class="p">.</span><span class="n">meta</span><span class="p">.</span><span class="n">caaIdentities</span><span class="p">[</span><span class="n">0</span><span class="p">]</span> <span class="p">}</span>
+<span class="c"># If neither field is present, specify the issuer name manually.</span>
 <span class="nv">$accountUri</span> <span class="p">=</span> <span class="p">(</span><span class="nb">Get-PAAccount</span><span class="p">).</span><span class="n">location</span>
 
 <span class="c"># use when publishing from a different system (copy/paste from the cert system)</span>
@@ -4576,7 +4597,8 @@
 
 <span class="nv">$pubParams</span> <span class="p">=</span> <span class="p">@{</span>
     <span class="n">Domain</span> <span class="p">=</span> <span class="s1">&#39;example.com&#39;</span><span class="p">,</span><span class="s1">&#39;www.example.com&#39;</span>
-    <span class="n">HashedAccountUri</span> <span class="p">=</span> <span class="nv">$accountUri</span>
+    <span class="n">AccountDigest</span> <span class="p">=</span> <span class="nv">$accountUri</span>
+    <span class="n">LegacyWireFormat</span> <span class="p">=</span> <span class="nv">$true</span>
     <span class="n">IssuerDomainName</span> <span class="p">=</span> <span class="nv">$issuer</span>
     <span class="n">Plugin</span> <span class="p">=</span> <span class="s1">&#39;FakeDNS&#39;</span>
     <span class="n">PluginArgs</span> <span class="p">=</span> <span class="p">@{</span>
@@ -4600,6 +4622,22 @@
 <span class="nb">New-PACertificate</span> <span class="nv">$certNames</span> <span class="n">-Plugin</span> <span class="n">FakeDNS</span> <span class="n">-PluginArgs</span> <span class="nv">$pArgs</span> <span class="n">-DnsVariant</span> <span class="n">dns-persist</span><span class="p">-</span><span class="n">01</span>
 </code></pre></div>
 <p>This will auto-create the necessary persistent records if they don't exist. But it will not remove them like it normally does with <code>dns-01</code> after the order is complete. It will also continue to try and create the persistent records during renewals if they no longer exist for whatever reason.</p>
+<h2 id="validating-subdomains-with-an-ancestor-record">Validating Subdomains with an Ancestor Record<a class="headerlink" href="#validating-subdomains-with-an-ancestor-record" title="Permanent link">&para;</a></h2>
+<p>A single <code>_validation-persist</code> record at a parent domain can validate its subdomains, as described in draft-03. Create that record yourself ahead of time (it must include <code>policy=wildcard</code>), then request the certificate with the shared <code>PersistAncestor</code> PluginArg. One or more ancestor domains can be supplied, and each identifier uses the nearest ancestor that is a proper parent of it. Identifiers with no matching ancestor are validated at their own name as usual. IP identifiers never use an ancestor.</p>
+<div class="highlight"><pre><span></span><code><span class="nv">$certNames</span> <span class="p">=</span> <span class="s1">&#39;a.b.example.com&#39;</span><span class="p">,</span><span class="s1">&#39;other.example.com&#39;</span>
+<span class="nv">$pArgs</span> <span class="p">=</span> <span class="p">@{</span>
+    <span class="n">FDToken</span> <span class="p">=</span> <span class="p">(</span><span class="nb">Read-Host</span> <span class="s1">&#39;FakeDNS API Token&#39;</span> <span class="n">-AsSecureString</span><span class="p">)</span>
+    <span class="n">PersistAncestor</span> <span class="p">=</span> <span class="s1">&#39;example.com&#39;</span><span class="p">,</span><span class="s1">&#39;b.example.com&#39;</span>
+<span class="p">}</span>
+<span class="nb">New-PACertificate</span> <span class="nv">$certNames</span> <span class="n">-Plugin</span> <span class="n">FakeDNS</span> <span class="n">-PluginArgs</span> <span class="nv">$pArgs</span> <span class="n">-DnsVariant</span> <span class="n">dns-persist</span><span class="p">-</span><span class="n">01</span>
+</code></pre></div>
+<p>Here <code>a.b.example.com</code> uses <code>b.example.com</code> and <code>other.example.com</code> uses <code>example.com</code>. Some things to keep in mind:</p>
+<ul>
+<li><code>PersistAncestor</code> only works with <code>-DnsVariant dns-persist-01</code>, and it can't be combined with <code>PublishPersist</code>. Ancestor records are never created or removed automatically.</li>
+<li>Renewals reuse the saved value, so the ancestor record needs to stay in place.</li>
+<li>Only the <code>PersistAncestor</code> values you supply are used. Make sure each one is a parent of the names it should cover.</li>
+<li><strong>Google's draft-01 implementation does not support this.</strong> It walks the DNS tree on its own and will likely reject the <code>ancestorDomain</code> value. Don't use <code>PersistAncestor</code> with Google until they update to draft-03 or later.</li>
+</ul>
 <h2 id="migrate-an-existing-order-from-dns-01">Migrate an Existing Order from dns-01<a class="headerlink" href="#migrate-an-existing-order-from-dns-01" title="Permanent link">&para;</a></h2>
 <h3 id="check-if-dns-persist-01-is-supported">Check if dns-persist-01 is supported<a class="headerlink" href="#check-if-dns-persist-01-is-supported" title="Permanent link">&para;</a></h3>
 <p>Before changing any existing orders and publishing persistent records, double check whether your ACME CA supports the spec first.</p>
@@ -4614,18 +4652,9 @@
 <span class="c"># delete the throwaway order</span>
 <span class="nb">Get-PAOrder</span> <span class="p">|</span> <span class="nb">Remove-PAOrder</span> <span class="n">-Force</span>
 </code></pre></div>
-<p>If the challenge type is supported, check whether it is draft 01 or 02+.</p>
-<div class="highlight"><pre><span></span><code><span class="c"># list the directory meta fields</span>
-<span class="nb">Get-PAServer</span> <span class="n">-Refresh</span> <span class="p">|</span> <span class="nb">Select </span><span class="n">-Expand</span> <span class="n">meta</span>
-
-<span class="c"># draft 02+ must have</span>
-<span class="c"># - &quot;issuerDomainNames&quot; list field</span>
-<span class="c"># - &quot;accountHashPrefix&quot; string field</span>
-
-<span class="c"># any server missing those two fields is draft 01 or earlier</span>
-</code></pre></div>
+<p>If the challenge type is supported, verify with the CA what draft version they are implementing.</p>
 <h3 id="publish-necessary-records">Publish Necessary Records<a class="headerlink" href="#publish-necessary-records" title="Permanent link">&para;</a></h3>
-<p>For draft 02+ servers, use any of the methods above to publish compatible records. For draft 01 servers, use the Advanced Publishing instructions specifically for draft 01. Don't forget to ensure all your authoritative DNS servers are now serving the necessary persistent records for the order you will be migrating.</p>
+<p>For draft-04 servers, use the methods above to publish compatible records. For draft-01 servers, use the Advanced Publishing instructions with <code>-LegacyWireFormat</code>. Drafts 02/03 used an <code>accounturi</code> value containing the CA's advertised hash prefix and digest; the switch does not construct that value for you. Ensure all authoritative DNS servers are serving the expected records before migrating the order.</p>
 <h3 id="migrate-the-order">Migrate the Order<a class="headerlink" href="#migrate-the-order" title="Permanent link">&para;</a></h3>
 <p>Make sure the order you're migrating is selected and then do the following.</p>
 <div class="highlight"><pre><span></span><code><span class="c"># empty the args for the old plugin set</span>
@@ -4635,16 +4664,17 @@
 <span class="c"># set the plugin back to Manual and the DnsVariant setting</span>
 <span class="nb">Set-PAOrder</span> <span class="n">-Plugin</span> <span class="n">Manual</span> <span class="n">-DnsVariant</span> <span class="n">dns-persist</span><span class="p">-</span><span class="n">01</span>
 </code></pre></div>
-<p>Then continue renewing the order as you normally would. If you're calls to <code>New-PACertificate</code> instead of <code>Submit-Renewal</code>, make sure you update your script parameters to exclude the <code>-Plugin</code> and <code>-PluginArgs</code> parameters and include the <code>-DnsVariant dns-persist-01</code> parameter.</p>
+<p>Then continue renewing the order as you normally would. If you're using calls to <code>New-PACertificate</code> instead of <code>Submit-Renewal</code>, make sure you update your script parameters to exclude the <code>-Plugin</code> and <code>-PluginArgs</code> parameters and include the <code>-DnsVariant dns-persist-01</code> parameter.</p>
 <h2 id="updating-or-removing-persistent-records">Updating or Removing Persistent Records<a class="headerlink" href="#updating-or-removing-persistent-records" title="Permanent link">&para;</a></h2>
 <p>There are a few reasons you may update or replace your persistent validation records.</p>
 <ul>
 <li>Your ACME account key changes due to a rollover.</li>
-<li>Because the record data is partially computed from the account key, changing that key changes what gets computed. The draft 02 spec technically requires CAs to continue allowing validation against records computed from former account keys, but it also strongly suggests clients re-publish new records after a rollover for "operational hygiene and auditing".</li>
+<li>Because the digest is computed using the account key, changing that key changes the value. Draft 04 makes acceptance of prior account keys optional and does not guarantee old records will continue to validate. Republish records using the current key after a rollover.</li>
 <li>Your ACME account is deactivated or otherwise lost.</li>
 <li>Account deactivation is non-reversible. If it happens on purpose or due to compromise, all your existing records immediately become invalid and require re-publishing from a new account.</li>
 <li>You used a PersistUntil value that has expired or will expire soon.</li>
 <li>An expired record won't validate. You'll want to unpublish the old record and republish a new record with an updated PersistUntil value before the old record expires.</li>
+<li>When processing a certificate request with <code>-DnsVariant dns-persist-01</code>, Posh-ACME warns about locally cached records for the same identifier and issuer whose <code>PersistUntil</code> has expired or expires within the next hour. This check doesn't query DNS or verify the account digest, so it can also warn about a record published by a different account for that identifier and issuer.</li>
 </ul>
 <p>There are two variations on how to unpublish a persistent record using Posh-ACME.</p>
 <h3 id="use-the-same-publish-parameters-with-unpublish">Use the same Publish parameters with Unpublish<a class="headerlink" href="#use-the-same-publish-parameters-with-unpublish" title="Permanent link">&para;</a></h3>
@@ -4664,7 +4694,7 @@
 <span class="nb">Where-Object</span> <span class="p">{</span> <span class="nv">$_</span><span class="p">.</span><span class="n">Domain</span> <span class="o">-eq</span> <span class="s1">&#39;example.com&#39;</span> <span class="p">}</span> <span class="p">|</span>
 <span class="nb">Unpublish-DnsPersistChallenge</span> <span class="n">-Plugin</span> <span class="n">FakeDNS</span> <span class="n">-PluginArgs</span> <span class="nv">$pArgs</span> <span class="n">-Verbose</span>
 </code></pre></div>
-<p>The data returned by <code>Get-PublishedPersistChallenge</code> may include <code>Domain</code>, <code>HashedAccountUri</code>, <code>IssuerDomainName</code>, <code>AllowWildcard</code>, <code>PersistUntil</code>, <code>FromAccountUri</code>, and <code>FromAccountThumbprint</code> which can all be filtered against. However, <code>FromAccountUri</code> and <code>FromAccountThumbprint</code> will be empty for any records published using the Advanced parameter set because they aren't known when using that parameter set.</p>
+<p>The data returned by <code>Get-PublishedPersistChallenge</code> includes <code>Domain</code>, <code>AccountDigest</code>, <code>LegacyWireFormat</code>, <code>IssuerDomainName</code>, <code>AllowWildcard</code>, <code>PersistUntil</code>, <code>FromAccountUri</code>, and <code>FromAccountThumbprint</code>, which can all be filtered against. <code>LegacyWireFormat</code> is true for records using the legacy <code>accounturi</code> parameter name. Older cache entries are migrated lazily when this command reads them, preserving their legacy wire format so they can still be piped to publish or unpublish commands. <code>FromAccountUri</code> and <code>FromAccountThumbprint</code> are empty for records published using the Advanced parameter set because those values are not known to that parameter set.</p>
 
 
 
