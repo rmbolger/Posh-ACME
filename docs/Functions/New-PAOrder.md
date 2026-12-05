@@ -132,8 +132,8 @@ Accept wildcard characters: False
 ### -KeyLength
 The type and size of private key to use.
 For RSA keys, specify a number between 2048-4096 (divisible by 128).
-For ECC keys, specify either 'ec-256' or 'ec-384'.
-Defaults to '2048'.
+For ECC keys, specify 'ec-256', 'ec-384', 'or ec-521'.
+NOTE: CAs may not support all key sizes.
 
 ```yaml
 Type: String
@@ -142,7 +142,7 @@ Aliases:
 
 Required: False
 Position: 2
-Default value: 2048
+Default value: 3072
 Accept pipeline input: False
 Accept wildcard characters: False
 ```
@@ -456,6 +456,8 @@ Accept wildcard characters: False
 ### -LifetimeDays
 
 How long in days the certificate should be valid for. NOTE: Many CAs do not support this feature and have fixed lifetime values. Some may ignore the request. Others may throw an error if specified.
+
+Some CAs may also use ACME Profiles to allow variable lifetimes instead of this feature.
 
 ```yaml
 Type: Int32

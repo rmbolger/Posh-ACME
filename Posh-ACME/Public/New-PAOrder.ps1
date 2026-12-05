@@ -11,7 +11,7 @@ function New-PAOrder {
         [string]$CSRPath,
         [Parameter(ParameterSetName='FromScratch',Position=1)]
         [ValidateScript({Test-ValidKeyLength $_ -ThrowOnFail})]
-        [string]$KeyLength='2048',
+        [string]$KeyLength='3072',
         [Parameter(ParameterSetName='ImportKey',Mandatory)]
         [string]$KeyFile,
         [ValidateScript({Test-ValidFriendlyName $_ -ThrowOnFail})]

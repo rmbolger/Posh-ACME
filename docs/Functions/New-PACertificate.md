@@ -171,7 +171,7 @@ Aliases:
 
 Required: False
 Position: Named
-Default value: 2048
+Default value: 3072
 Accept pipeline input: False
 Accept wildcard characters: False
 ```
