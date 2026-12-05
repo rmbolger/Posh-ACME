@@ -55,4 +55,26 @@ Describe "New-PAOrder" {
 
         $order.KeyLength | Should -BeExactly '2048'
     }
+
+    It "Prefers the account default over the server default" {
+        InModuleScope Posh-ACME {
+            $script:Dir | Add-Member 'CertKeyLength' '4096' -Force
+        }
+        $fakeAcct | Add-Member 'CertKeyLength' 'ec-384' -Force
+
+        $order = New-PAOrder -Domain 'example.net' -Force
+
+        $order.KeyLength | Should -BeExactly 'ec-384'
+    }
+
+    It "Prefers an explicit key length over the account default" {
+        InModuleScope Posh-ACME {
+            $script:Dir | Add-Member 'CertKeyLength' '4096' -Force
+        }
+        $fakeAcct | Add-Member 'CertKeyLength' 'ec-384' -Force
+
+        $order = New-PAOrder -Domain 'example.net' -KeyLength '2048' -Force
+
+        $order.KeyLength | Should -BeExactly '2048'
+    }
 }

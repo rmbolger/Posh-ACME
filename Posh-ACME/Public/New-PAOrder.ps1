@@ -68,12 +68,14 @@ function New-PAOrder {
     }
     catch { $PSCmdlet.ThrowTerminatingError($_) }
 
-    # If no key length was specified, use the server's default if available.
+    # If no key length was specified, prefer the account's default over the server's.
     if ('FromScratch' -eq $PSCmdlet.ParameterSetName -and
         -not $PSBoundParameters.ContainsKey('KeyLength'))
     {
         $server = Get-PAServer
-        if ($server.CertKeyLength) {
+        if ($acct.CertKeyLength) {
+            $KeyLength = $acct.CertKeyLength
+        } elseif ($server.CertKeyLength) {
             $KeyLength = $server.CertKeyLength
         }
     }

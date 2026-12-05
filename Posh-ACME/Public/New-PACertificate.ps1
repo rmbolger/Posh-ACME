@@ -87,13 +87,6 @@ function New-PACertificate {
     {
         $AccountKeyLength = $server.AccountKeyLength
     }
-    if ('FromScratch' -eq $PSCmdlet.ParameterSetName -and
-        'CertKeyLength' -notin $psbKeys -and
-        $server.CertKeyLength)
-    {
-        $CertKeyLength = $server.CertKeyLength
-    }
-
     # Remove the Contact param if necessary
     if ($server.IgnoreContact -and 'Contact' -in $psbKeys) {
         Write-Debug "Ignoring explicit Contact parameter."
@@ -125,6 +118,17 @@ function New-PACertificate {
         Set-PAAccount -ID $acct.id
     }
     Write-Verbose "Using account $($acct.id)"
+
+    # If no CertKeyLength was specified, prefer the account's default over the server's.
+    if ('FromScratch' -eq $PSCmdlet.ParameterSetName -and
+        'CertKeyLength' -notin $psbKeys)
+    {
+        if ($acct.CertKeyLength) {
+            $CertKeyLength = $acct.CertKeyLength
+        } elseif ($server.CertKeyLength) {
+            $CertKeyLength = $server.CertKeyLength
+        }
+    }
 
     # If using a pre-generated CSR, extract the details so we can generate expected parameters
     if ('FromCSR' -eq $PSCmdlet.ParameterSetName) {

@@ -163,7 +163,7 @@ The type and size of private key to use for the certificate.
 For RSA keys, specify a number between 2048-4096 (divisible by 128).
 For ECC keys, specify 'ec-256', 'ec-384', 'or ec-521'.
 NOTE: CAs may not support all key sizes.
-When a new order is created, the current server's `CertKeyLength` preference from `Set-PAServer` is used if this parameter is omitted; otherwise, the default is `3072`.
+When a new order is created and this parameter is omitted, the current account's `CertKeyLength` preference from `Set-PAAccount` is used if set; otherwise, the current server's `CertKeyLength` preference from `Set-PAServer` is used if set. If neither preference is set, the default is `3072`. An explicit value overrides both preferences.
 
 ```yaml
 Type: String

@@ -107,5 +107,33 @@ Describe "New-PACertificate" {
                 $KeyLength -eq '2048'
             }
         }
+
+        It "Prefers the account's certificate key default over the server default" {
+            $fakeAcct | Add-Member 'CertKeyLength' 'ec-384' -Force
+            $fakeServer | Add-Member 'CertKeyLength' '4096' -Force
+            Mock -ModuleName Posh-ACME Get-PAAccount { return $fakeAcct }
+            Mock -ModuleName Posh-ACME Get-PAOrder {}
+            Mock -ModuleName Posh-ACME New-PAOrder { throw 'stop-new-order' }
+
+            { New-PACertificate 'example.net' } | Should -Throw '*stop-new-order*'
+
+            Should -Invoke New-PAOrder -ModuleName Posh-ACME -Times 1 -Exactly -ParameterFilter {
+                $KeyLength -eq 'ec-384'
+            }
+        }
+
+        It "Prefers an explicit certificate key length over the account default" {
+            $fakeAcct | Add-Member 'CertKeyLength' 'ec-384' -Force
+            $fakeServer | Add-Member 'CertKeyLength' '4096' -Force
+            Mock -ModuleName Posh-ACME Get-PAAccount { return $fakeAcct }
+            Mock -ModuleName Posh-ACME Get-PAOrder {}
+            Mock -ModuleName Posh-ACME New-PAOrder { throw 'stop-new-order' }
+
+            { New-PACertificate 'example.net' -CertKeyLength '2048' } | Should -Throw '*stop-new-order*'
+
+            Should -Invoke New-PAOrder -ModuleName Posh-ACME -Times 1 -Exactly -ParameterFilter {
+                $KeyLength -eq '2048'
+            }
+        }
     }
 }

@@ -201,6 +201,7 @@ function New-PAAccount {
         thumbprint = $acctKey.JwkThumbprint
         alg = $alg
         KeyLength = $acctKey.KeyLength
+        CertKeyLength = $null
         # The orders field is supposed to exist according to
         # https://tools.ietf.org/html/rfc8555#section-7.1.2
         # But it's not currently implemented in Boulder. Tracking issue is here:

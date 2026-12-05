@@ -17,6 +17,11 @@ function Set-PAAccount {
         [Parameter(ParameterSetName='Edit')]
         [switch]$Deactivate,
         [Parameter(ParameterSetName='Edit')]
+        [AllowNull()]
+        [AllowEmptyString()]
+        [ValidateScript({[string]::IsNullOrEmpty($_) -or (Test-ValidKeyLength $_ -ThrowOnFail)})]
+        [string]$CertKeyLength,
+        [Parameter(ParameterSetName='Edit')]
         [switch]$Force,
         [Parameter(ParameterSetName='Rollover',Mandatory)]
         [Parameter(ParameterSetName='RolloverImportKey',Mandatory)]
@@ -246,6 +251,19 @@ function Set-PAAccount {
 
             } catch { throw }
 
+        }
+
+        # deal with preference changes
+        if ($PSBoundParameters.ContainsKey('CertKeyLength') -and
+            [string]::IsNullOrEmpty($CertKeyLength))
+        {
+            $CertKeyLength = $null
+        }
+        if ($PSBoundParameters.ContainsKey('CertKeyLength') -and
+            $acct.CertKeyLength -ne $CertKeyLength)
+        {
+            $acct | Add-Member 'CertKeyLength' $CertKeyLength -Force
+            $saveAccount = $true
         }
 
         # Deal with potential name change
