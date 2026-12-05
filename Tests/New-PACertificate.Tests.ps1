@@ -39,4 +39,47 @@ Describe "New-PACertificate" {
             $log | Should -Not -Match 'Hunter2Sentinel'
         }
     }
+
+    Context "Default key lengths" {
+
+        BeforeAll {
+            InModuleScope Posh-ACME { Import-PAConfig }
+            $fakeAcct = Get-Content "$PSScriptRoot\TestFiles\ConfigRoot\srvr1\acct1\acct.json" -Raw | ConvertFrom-Json
+            $fakeAcct.PSObject.TypeNames.Insert(0,'PoshACME.PAAccount')
+            $fakeServer = [pscustomobject]@{
+                location = 'https://acme.test/directory'
+                IgnoreContact = $false
+            }
+            Mock -ModuleName Posh-ACME Get-PAServer { return $fakeServer }
+        }
+
+        It "Uses ec-384 for a newly created account by default" {
+            Mock -ModuleName Posh-ACME Get-PAAccount {
+                if ($List) { return @() }
+                return $fakeAcct
+            }
+            Mock -ModuleName Posh-ACME New-PAAccount { throw 'stop-new-account' }
+
+            $log = InModuleScope Posh-ACME {
+                $DebugPreference = 'Continue'
+                try { New-PACertificate 'example.net' -Verbose }
+                catch { }
+            } 4>&1 | Out-String
+
+            $log | Should -Match 'Creating a new ec-384 account'
+            Should -Invoke New-PAAccount -ModuleName Posh-ACME -Times 1 -Exactly
+        }
+
+        It "Uses a 3072-bit certificate key by default" {
+            Mock -ModuleName Posh-ACME Get-PAAccount { return $fakeAcct }
+            Mock -ModuleName Posh-ACME Get-PAOrder {}
+            Mock -ModuleName Posh-ACME New-PAOrder { throw 'stop-new-order' }
+
+            { New-PACertificate 'example.net' } | Should -Throw '*stop-new-order*'
+
+            Should -Invoke New-PAOrder -ModuleName Posh-ACME -Times 1 -Exactly -ParameterFilter {
+                $KeyLength -eq '3072'
+            }
+        }
+    }
 }

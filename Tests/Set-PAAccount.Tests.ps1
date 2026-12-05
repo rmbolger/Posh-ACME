@@ -7,6 +7,22 @@ Describe "Set-PAAccount" {
         Import-Module (Join-Path $PSScriptRoot '..\Posh-ACME\Posh-ACME.psd1') -Force
     }
 
+    Context "Key rollover" {
+
+        BeforeAll {
+            InModuleScope Posh-ACME { Import-PAConfig }
+            Mock -ModuleName Posh-ACME Invoke-ACME {}
+        }
+
+        It "Uses an ec-384 key by default" {
+            Set-PAAccount -ID 'acct1' -KeyRollover
+
+            $account = Get-PAAccount
+            $account.KeyLength | Should -BeExactly 'ec-384'
+            $account.alg | Should -BeExactly 'ES384'
+        }
+    }
+
     Context "Renaming an account" {
 
         BeforeAll {
