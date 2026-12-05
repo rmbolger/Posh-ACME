@@ -17,6 +17,14 @@ function Set-PAServer {
         [switch]$UseAltAccountRefresh,
         [switch]$DisableARI,
         [switch]$IgnoreContact,
+        [AllowNull()]
+        [AllowEmptyString()]
+        [ValidateScript({[string]::IsNullOrEmpty($_) -or (Test-ValidKeyLength $_ -ThrowOnFail)})]
+        [string]$AccountKeyLength,
+        [AllowNull()]
+        [AllowEmptyString()]
+        [ValidateScript({[string]::IsNullOrEmpty($_) -or (Test-ValidKeyLength $_ -ThrowOnFail)})]
+        [string]$CertKeyLength,
         [switch]$NoRefresh,
         [switch]$NoSwitch
     )
@@ -76,6 +84,8 @@ function Set-PAServer {
                     UseAltAccountRefresh = $UseAltAccountRefresh.IsPresent
                     DisableARI = $DisableARI.IsPresent
                     IgnoreContact = $IgnoreContact.IsPresent
+                    AccountKeyLength = $null
+                    CertKeyLength = $null
                     newAccount = $null
                     newOrder = $null
                     newNonce = $null
@@ -222,6 +232,28 @@ function Set-PAServer {
         {
             Write-Debug "Setting IgnoreContact value to $($IgnoreContact.IsPresent)"
             $newDir | Add-Member 'IgnoreContact' $IgnoreContact.IsPresent -Force
+        }
+        if ($PSBoundParameters.ContainsKey('AccountKeyLength') -and
+            [string]::IsNullOrEmpty($AccountKeyLength))
+        {
+            $AccountKeyLength = $null
+        }
+        if ($PSBoundParameters.ContainsKey('AccountKeyLength') -and
+            $newDir.AccountKeyLength -ne $AccountKeyLength)
+        {
+            Write-Debug "Setting AccountKeyLength value to $AccountKeyLength"
+            $newDir | Add-Member 'AccountKeyLength' $AccountKeyLength -Force
+        }
+        if ($PSBoundParameters.ContainsKey('CertKeyLength') -and
+            [string]::IsNullOrEmpty($CertKeyLength))
+        {
+            $CertKeyLength = $null
+        }
+        if ($PSBoundParameters.ContainsKey('CertKeyLength') -and
+            $newDir.CertKeyLength -ne $CertKeyLength)
+        {
+            Write-Debug "Setting CertKeyLength value to $CertKeyLength"
+            $newDir | Add-Member 'CertKeyLength' $CertKeyLength -Force
         }
 
         # save the object to disk except for the dynamic properties

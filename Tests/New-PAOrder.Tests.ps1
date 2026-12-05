@@ -35,4 +35,24 @@ Describe "New-PAOrder" {
 
         $order.KeyLength | Should -BeExactly '3072'
     }
+
+    It "Uses the server's certificate key default when specified" {
+        InModuleScope Posh-ACME {
+            $script:Dir | Add-Member 'CertKeyLength' '4096' -Force
+        }
+
+        $order = New-PAOrder -Domain 'example.net' -Force
+
+        $order.KeyLength | Should -BeExactly '4096'
+    }
+
+    It "Prefers an explicit key length over the server default" {
+        InModuleScope Posh-ACME {
+            $script:Dir | Add-Member 'CertKeyLength' '4096' -Force
+        }
+
+        $order = New-PAOrder -Domain 'example.net' -KeyLength '2048' -Force
+
+        $order.KeyLength | Should -BeExactly '2048'
+    }
 }

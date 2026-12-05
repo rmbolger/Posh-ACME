@@ -81,8 +81,21 @@ function New-PACertificate {
     $server = Get-PAServer
     Write-Verbose "Using ACME Server $($server.location)"
 
+    # If no AccountKeyLength or CertKeyLength was specified, use the server's default if available.
+    if ('AccountKeyLength' -notin $psbKeys -and
+        $server.AccountKeyLength)
+    {
+        $AccountKeyLength = $server.AccountKeyLength
+    }
+    if ('FromScratch' -eq $PSCmdlet.ParameterSetName -and
+        'CertKeyLength' -notin $psbKeys -and
+        $server.CertKeyLength)
+    {
+        $CertKeyLength = $server.CertKeyLength
+    }
+
     # Remove the Contact param if necessary
-    if ($server.IgnoreContact -and 'Contact' -in $PSBoundParameters.Keys) {
+    if ($server.IgnoreContact -and 'Contact' -in $psbKeys) {
         Write-Debug "Ignoring explicit Contact parameter."
         $null = $PSBoundParameters.Remove('Contact')
         $Contact = $null
@@ -97,8 +110,8 @@ function New-PACertificate {
         List = $true
         Status = 'valid'
     }
-    if ('Contact' -in $PSBoundParameters.Keys) { $acctListParams.Contact = $Contact }
-    if ('AccountKeyLength' -in $PSBoundParameters.Keys) { $acctListParams.KeyLength = $AccountKeyLength }
+    if ('Contact' -in $psbKeys) { $acctListParams.Contact = $Contact }
+    if ('AccountKeyLength' -in $psbKeys) { $acctListParams.KeyLength = $AccountKeyLength }
     $accts = @(Get-PAAccount @acctListParams)
     if (-not $accts -or $accts.Count -eq 0) {
         # no matches for the set of filters, so create new

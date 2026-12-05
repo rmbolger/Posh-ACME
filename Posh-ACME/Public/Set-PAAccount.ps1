@@ -166,6 +166,14 @@ function Set-PAAccount {
         # deal with key rollover
         if ($KeyRollover) {
 
+            # If no key length was specified and the server has a default, use that.
+            if (-not $KeyFile -and
+                -not $PSBoundParameters.ContainsKey('KeyLength') -and
+                $server.AccountKeyLength)
+            {
+                $KeyLength = $server.AccountKeyLength
+            }
+
             # We've been asked to rollover the account key which effectively means replace it
             # with a new one. The spec describes the process in the following link.
             # https://tools.ietf.org/html/rfc8555#section-7.3.5

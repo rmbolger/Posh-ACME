@@ -98,6 +98,7 @@ The type and size of private key to use.
 For RSA keys, specify a number between 2048-4096 (divisible by 128).
 For ECC keys, specify 'ec-256', 'ec-384', 'or ec-521'.
 NOTE: CAs may not support all key sizes.
+When this parameter is omitted, the current server's `AccountKeyLength` preference from `Set-PAServer` is used if configured; otherwise, the default is `ec-384`.
 
 ```yaml
 Type: String

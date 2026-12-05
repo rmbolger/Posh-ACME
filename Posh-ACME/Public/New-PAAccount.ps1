@@ -32,6 +32,14 @@ function New-PAAccount {
         catch { $PSCmdlet.ThrowTerminatingError($_) }
     }
 
+    # If no key length was specified, use the server's default if available
+    if ('Generate' -eq $PSCmdlet.ParameterSetName -and
+        -not $PSBoundParameters.ContainsKey('KeyLength') -and
+        $server.AccountKeyLength)
+    {
+        $KeyLength = $server.AccountKeyLength
+    }
+
     # Remove the Contact param if necessary
     if ($server.IgnoreContact -and 'Contact' -in $PSBoundParameters.Keys) {
         Write-Debug "Ignoring explicit Contact parameter."

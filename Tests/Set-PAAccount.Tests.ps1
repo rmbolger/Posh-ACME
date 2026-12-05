@@ -21,6 +21,30 @@ Describe "Set-PAAccount" {
             $account.KeyLength | Should -BeExactly 'ec-384'
             $account.alg | Should -BeExactly 'ES384'
         }
+
+        It "Uses the server's account key default" {
+            InModuleScope Posh-ACME {
+                $script:Dir | Add-Member 'AccountKeyLength' 'ec-256' -Force
+            }
+
+            Set-PAAccount -ID 'acct1' -KeyRollover
+
+            $account = Get-PAAccount
+            $account.KeyLength | Should -BeExactly 'ec-256'
+            $account.alg | Should -BeExactly 'ES256'
+        }
+
+        It "Prefers an explicit key length over the server default" {
+            InModuleScope Posh-ACME {
+                $script:Dir | Add-Member 'AccountKeyLength' 'ec-256' -Force
+            }
+
+            Set-PAAccount -ID 'acct1' -KeyRollover -KeyLength 'ec-521'
+
+            $account = Get-PAAccount
+            $account.KeyLength | Should -BeExactly 'ec-521'
+            $account.alg | Should -BeExactly 'ES512'
+        }
     }
 
     Context "Renaming an account" {

@@ -68,6 +68,16 @@ function New-PAOrder {
     }
     catch { $PSCmdlet.ThrowTerminatingError($_) }
 
+    # If no key length was specified, use the server's default if available.
+    if ('FromScratch' -eq $PSCmdlet.ParameterSetName -and
+        -not $PSBoundParameters.ContainsKey('KeyLength'))
+    {
+        $server = Get-PAServer
+        if ($server.CertKeyLength) {
+            $KeyLength = $server.CertKeyLength
+        }
+    }
+
     # If using a pre-generated CSR, extract the details so we can generate expected parameters
     if ('FromCSR' -eq $PSCmdlet.ParameterSetName) {
         $csrDetails = Get-CsrDetails $CSRPath
