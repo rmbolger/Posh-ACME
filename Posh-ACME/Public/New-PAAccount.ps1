@@ -211,15 +211,17 @@ function New-PAAccount {
         Folder = Join-Path $server.Folder $ID
     }
 
-    # save it to memory and disk
+    # save it to disk
     $acct.id | Out-File (Join-Path $server.Folder 'current-account.txt') -Force -EA Stop
-    $script:Acct = $acct
     if (-not (Test-Path $acct.Folder -PathType Container)) {
         New-Item -ItemType Directory -Path $acct.Folder -Force -EA Stop | Out-Null
     }
     $acct | Select-Object -Property * -ExcludeProperty id,Folder |
         ConvertTo-Json -Depth 5 |
         Out-File (Join-Path $acct.Folder 'acct.json') -Force -EA Stop
+
+    # reload config from disk
+    Import-PAConfig -Level Account
 
     # add a new AES key if specified
     if ($UseAltPluginEncryption) {
