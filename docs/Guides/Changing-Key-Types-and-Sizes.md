@@ -10,10 +10,27 @@ In its December 3, 2026 [cryptographic algorithm plans and recommendations](http
 
 | Key         | Purpose                                | Current default | Parameter                                                                                       |
 | ---         | ---                                    | ---             | ---                                                                                             |     
-| Account     | Authenticates ACME requests to the CA  | `ec-256`        | `-KeyLength` on `New-PAAccount` and `Set-PAAccount`; `-AccountKeyLength` on `New-PACertificate` |
-| Certificate | Identifies your service to its clients | `2048` (RSA)    | `-CertKeyLength` on `New-PACertificate`; `-KeyLength` on `New-PAOrder`                          |
+| Account     | Authenticates ACME requests to the CA  | `ec-384`        | `-KeyLength` on `New-PAAccount` and `Set-PAAccount`; `-AccountKeyLength` on `New-PACertificate` |
+| Certificate | Identifies your service to its clients | `3072` (RSA)    | `-CertKeyLength` on `New-PACertificate`; `-KeyLength` on `New-PAOrder`                          |
 
-These are the defaults as of December 2026 but the next version will switch to more secure defaults. Specify a key type explicitly when you need predictable behavior across versions. When the defaults change, it will not automatically upgrade any existing account or certificate keys.
+These are the current module defaults. You may also override the module defaults at the server or account level:
+
+```powershell
+# override the account key default for the current server
+Set-PAServer -AccountKeyLength '4096'
+
+# override the certificate key default for the current server
+Set-PAServer -CertKeyLength 'ec-384'
+
+# override the certificate key default for the current account only
+Set-PAAccount -CertKeyLength 'ec-384'
+
+# unset previous overrides
+Set-PAServer -AccountKeyLength $null -CertKeyLength $null
+Set-PAAccount -CertKeyLength $null
+```
+
+Use the overrides or key type explicitly in your commands when you need predictable behavior across versions. When the defaults change, it will not automatically upgrade any existing account or certificate keys.
 
 Posh-ACME accepts `ec-256`, `ec-384`, and `ec-521` for EC curves, and RSA sizes `2048`, `3072`, and `4096`. The CA may accept a smaller subset; for example, [Let's Encrypt supports](https://letsencrypt.org/docs/integration-guide/#supported-key-algorithms) P-256 and P-384 and RSA 2048, 3072, and 4096. Check your CA's current policy and test compatibility with your applications and clients before deploying.
 
