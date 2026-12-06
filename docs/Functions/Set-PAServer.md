@@ -15,8 +15,8 @@ Set the current ACME server and/or its configuration.
 
 ```powershell
 Set-PAServer [[-DirectoryUrl] <String>] [-Name <String>] [-NewName <String>] [-SkipCertificateCheck]
- [-DisableTelemetry] [-UseAltAccountRefresh] [-DisableARI] [-IgnoreContact] [-NoRefresh] [-NoSwitch]
- [<CommonParameters>]
+ [-DisableTelemetry] [-UseAltAccountRefresh] [-DisableARI] [-IgnoreContact] [-AccountKeyLength <String>]
+ [-CertKeyLength <String>] [-NoRefresh] [-NoSwitch] [<CommonParameters>]
 ```
 
 ## Description
@@ -202,6 +202,44 @@ Some ACME servers such as Let's Encrypt have chosen to stop supporting and stori
 
 ```yaml
 Type: SwitchParameter
+Parameter Sets: (All)
+Aliases:
+
+Required: False
+Position: Named
+Default value: None
+Accept pipeline input: False
+Accept wildcard characters: False
+```
+
+### -AccountKeyLength
+Override the default key length for accounts created or rolled over on this server.
+For RSA keys, specify a number between 2048-4096 (divisible by 128).
+For ECC keys, specify 'ec-256', 'ec-384', 'or ec-521'.
+NOTE: CAs may not support all key sizes.
+Pass `$null` (or an empty string) to clear the preference and use the module default. Omitting this parameter leaves the current preference unchanged.
+
+```yaml
+Type: String
+Parameter Sets: (All)
+Aliases:
+
+Required: False
+Position: Named
+Default value: None
+Accept pipeline input: False
+Accept wildcard characters: False
+```
+
+### -CertKeyLength
+Override the default key length for certificates created on this server.
+For RSA keys, specify a number between 2048-4096 (divisible by 128).
+For ECC keys, specify 'ec-256', 'ec-384', 'or ec-521'.
+NOTE: CAs may not support all key sizes.
+Pass `$null` (or an empty string) to clear the preference and use the module default. Omitting this parameter leaves the current preference unchanged.
+
+```yaml
+Type: String
 Parameter Sets: (All)
 Aliases:
 

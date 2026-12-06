@@ -11,7 +11,7 @@ function New-PAOrder {
         [string]$CSRPath,
         [Parameter(ParameterSetName='FromScratch',Position=1)]
         [ValidateScript({Test-ValidKeyLength $_ -ThrowOnFail})]
-        [string]$KeyLength='2048',
+        [string]$KeyLength='3072',
         [Parameter(ParameterSetName='ImportKey',Mandatory)]
         [string]$KeyFile,
         [ValidateScript({Test-ValidFriendlyName $_ -ThrowOnFail})]
@@ -67,6 +67,18 @@ function New-PAOrder {
         }
     }
     catch { $PSCmdlet.ThrowTerminatingError($_) }
+
+    # If no key length was specified, prefer the account's default over the server's.
+    if ('FromScratch' -eq $PSCmdlet.ParameterSetName -and
+        -not $PSBoundParameters.ContainsKey('KeyLength'))
+    {
+        $server = Get-PAServer
+        if ($acct.CertKeyLength) {
+            $KeyLength = $acct.CertKeyLength
+        } elseif ($server.CertKeyLength) {
+            $KeyLength = $server.CertKeyLength
+        }
+    }
 
     # If using a pre-generated CSR, extract the details so we can generate expected parameters
     if ('FromCSR' -eq $PSCmdlet.ParameterSetName) {

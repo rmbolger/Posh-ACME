@@ -26,6 +26,7 @@ Beget | [Beget.com](https://beget.com) | [Usage Guide](Beget.md) | :white_check_
 BlueCat | [BlueCat Address Manager](https://www.bluecatnetworks.com/platform/management/bluecat-address-manager/) | [Usage Guide](BlueCat.md) | :x:
 Bunny | [Bunny.net](https://bunny.net?ref=4lxlzoj50y) | [Usage Guide](Bunny.md) | :white_check_mark:
 Cloudflare | [Cloudflare DNS](https://www.cloudflare.com/dns) | [Usage Guide](Cloudflare.md) | :white_check_mark:
+CloudFloorDNS | [CloudFloorDNS](https://www.cloudfloordns.com) | [Usage Guide](CloudFloorDNS.md) | :white_check_mark:
 ClouDNS | [ClouDNS](https://www.cloudns.net/aff/id/224075/) | [Usage Guide](ClouDNS.md) | :white_check_mark:
 Combell | [Combell](https://www.combell.com/) | [Usage Guide](Combell.md) | :white_check_mark:
 Constellix | [Constellix](https://constellix.com/) | [Usage Guide](Constellix.md) | :white_check_mark:

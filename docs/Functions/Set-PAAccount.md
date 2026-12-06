@@ -16,7 +16,8 @@ Set the current ACME account and/or update account details.
 ### Edit (Default)
 ```powershell
 Set-PAAccount [[-ID] <String>] [[-Contact] <String[]>] [-NewName <String>] [-UseAltPluginEncryption]
- [-ResetAltPluginEncryption] [-Deactivate] [-Force] [-NoSwitch] [-WhatIf] [-Confirm] [<CommonParameters>]
+ [-ResetAltPluginEncryption] [-Deactivate] [-CertKeyLength <String>] [-Force] [-NoSwitch] [-WhatIf] [-Confirm]
+ [<CommonParameters>]
 ```
 
 ### RolloverImportKey
@@ -230,8 +231,9 @@ Accept wildcard characters: False
 ### -KeyLength
 The type and size of private key to use.
 For RSA keys, specify a number between 2048-4096 (divisible by 128).
-For ECC keys, specify either 'ec-256' or 'ec-384'.
-Defaults to 'ec-256'.
+For ECC keys, specify 'ec-256', 'ec-384', 'or ec-521'.
+NOTE: CAs may not support all key sizes.
+During key rollover, the current server's `AccountKeyLength` preference from `Set-PAServer` is used if this parameter is omitted; otherwise, the default is `ec-384`.
 
 ```yaml
 Type: String
@@ -240,7 +242,27 @@ Aliases: AccountKeyLength
 
 Required: False
 Position: Named
-Default value: Ec-256
+Default value: ec-384
+Accept pipeline input: False
+Accept wildcard characters: False
+```
+
+### -CertKeyLength
+The default certificate private key length to use with this account when creating new orders.
+For RSA keys, specify a number between 2048-4096 (divisible by 128).
+For ECC keys, specify 'ec-256', 'ec-384', or 'ec-521'.
+NOTE: CAs may not support all key sizes.
+This account preference takes precedence over the current server's `CertKeyLength` preference and the module default. Explicit `-CertKeyLength` or `-KeyLength` parameters on certificate/order creation commands take precedence over this preference.
+Pass `$null` (or an empty string) to clear the preference and use the next applicable default.
+
+```yaml
+Type: String
+Parameter Sets: Edit
+Aliases:
+
+Required: False
+Position: Named
+Default value: None
 Accept pipeline input: False
 Accept wildcard characters: False
 ```

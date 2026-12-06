@@ -161,8 +161,9 @@ Accept wildcard characters: False
 
 The type and size of private key to use for the certificate.
 For RSA keys, specify a number between 2048-4096 (divisible by 128).
-For ECC keys, specify either 'ec-256' or 'ec-384'.
-Defaults to '2048'.
+For ECC keys, specify 'ec-256', 'ec-384', 'or ec-521'.
+NOTE: CAs may not support all key sizes.
+When a new order is created and this parameter is omitted, the current account's `CertKeyLength` preference from `Set-PAAccount` is used if set; otherwise, the current server's `CertKeyLength` preference from `Set-PAServer` is used if set. If neither preference is set, the default is `3072`. An explicit value overrides both preferences.
 
 ```yaml
 Type: String
@@ -171,7 +172,7 @@ Aliases:
 
 Required: False
 Position: Named
-Default value: 2048
+Default value: 3072
 Accept pipeline input: False
 Accept wildcard characters: False
 ```
@@ -215,8 +216,9 @@ Accept wildcard characters: False
 
 The type and size of private key to use for the account associated with this certificate.
 For RSA keys, specify a number between 2048-4096 (divisible by 128).
-For ECC keys, specify either 'ec-256' or 'ec-384'.
-Defaults to 'ec-256'.
+For ECC keys, specify 'ec-256', 'ec-384', 'or ec-521'.
+NOTE: CAs may not support all key sizes.
+When a new account is created, the current server's `AccountKeyLength` preference from `Set-PAServer` is used if this parameter is omitted; otherwise, the default is `ec-384`.
 
 ```yaml
 Type: String
@@ -225,7 +227,7 @@ Aliases:
 
 Required: False
 Position: Named
-Default value: Ec-256
+Default value: ec-384
 Accept pipeline input: False
 Accept wildcard characters: False
 ```
