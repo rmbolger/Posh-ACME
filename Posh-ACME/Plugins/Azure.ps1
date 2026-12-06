@@ -10,6 +10,7 @@ function Add-DnsTxt {
         [string]$TxtValue,
         [Parameter(Mandatory,Position=2)]
         [string]$AZSubscriptionId,
+        [switch]$AZPrivateDns,
         [Parameter(ParameterSetName='Credential',Mandatory)]
         [Parameter(ParameterSetName='DeprecatedCredentialInsecure',Mandatory)]
         [Parameter(ParameterSetName='CertThumbprint',Mandatory)]
@@ -51,12 +52,13 @@ function Add-DnsTxt {
     Connect-AZTenant @PSBoundParameters
 
     Write-Verbose "Attempting to find hosted zone for $RecordName"
-    if (!($zoneID = Get-AZZoneId $RecordName $AZSubscriptionId)) {
+    if (!($zoneID = Get-AZZoneId -RecordName $RecordName -AZSubscriptionId $AZSubscriptionId -AZPrivateDns:$AZPrivateDns)) {
         throw "Unable to find Azure hosted zone for $RecordName"
     }
 
     # check for an existing record
     $rec = Get-AZTxtRecord $RecordName $zoneID
+    $apiVersion = if ($rec.id -match '/privateDnsZones/') { '2018-09-01' } else { '2018-05-01' }
 
     # add (if necessary) the new TXT value to the list
     if ($rec.etag) {
@@ -77,7 +79,7 @@ function Add-DnsTxt {
     Write-Verbose "Sending updated $($rec.name)"
     Write-Debug $recBody
     try {
-        $response = Invoke-RestMethod "$($script:AZEnvironment.ResourceManagerUrl)$($rec.id)?api-version=2018-05-01" `
+        $response = Invoke-RestMethod "$($script:AZEnvironment.ResourceManagerUrl)$($rec.id)?api-version=$apiVersion" `
             -Method Put -Body $recBody -Headers $script:AZToken.AuthHeader `
             -ContentType 'application/json' @script:UseBasic
         Write-Debug ($response | ConvertTo-Json -Depth 5)
@@ -99,6 +101,9 @@ function Add-DnsTxt {
 
     .PARAMETER AZSubscriptionId
         The Subscription ID of the Azure DNS zone. This can be found on the Properties page of the zone.
+
+    .PARAMETER AZPrivateDns
+        Use Azure Private DNS zones instead of public Azure DNS zones.
 
     .PARAMETER AZTenantId
         The Tenant or Directory ID of the Azure AD instance that controls access to your Azure DNS zone. This can be found on the Properties page of your Azure AD instance.
@@ -180,6 +185,7 @@ function Remove-DnsTxt {
         [string]$TxtValue,
         [Parameter(Mandatory,Position=2)]
         [string]$AZSubscriptionId,
+        [switch]$AZPrivateDns,
         [Parameter(ParameterSetName='Credential',Mandatory)]
         [Parameter(ParameterSetName='DeprecatedCredentialInsecure',Mandatory)]
         [Parameter(ParameterSetName='CertThumbprint',Mandatory)]
@@ -221,12 +227,13 @@ function Remove-DnsTxt {
     Connect-AZTenant @PSBoundParameters
 
     Write-Verbose "Attempting to find hosted zone for $RecordName"
-    if (!($zoneID = Get-AZZoneId $RecordName $AZSubscriptionId)) {
+    if (!($zoneID = Get-AZZoneId -RecordName $RecordName -AZSubscriptionId $AZSubscriptionId -AZPrivateDns:$AZPrivateDns)) {
         throw "Unable to find Azure hosted zone for $RecordName"
     }
 
     # check for an existing record
     $rec = Get-AZTxtRecord $RecordName $zoneID
+    $apiVersion = if ($rec.id -match '/privateDnsZones/') { '2018-09-01' } else { '2018-05-01' }
 
     # if the record has no etag, it means we faked it because it doesn't exist.
     # So just return
@@ -247,7 +254,7 @@ function Remove-DnsTxt {
     if ($txtVals.Count -eq 0) {
         Write-Verbose "Deleting $($rec.name). No values left."
         try {
-            Invoke-RestMethod "$($script:AZEnvironment.ResourceManagerUrl)$($rec.id)?api-version=2018-05-01" `
+            Invoke-RestMethod "$($script:AZEnvironment.ResourceManagerUrl)$($rec.id)?api-version=$apiVersion" `
                 -Method Delete -Headers $script:AZToken.AuthHeader @script:UseBasic | Out-Null
             return
         } catch { throw }
@@ -259,7 +266,7 @@ function Remove-DnsTxt {
     Write-Verbose "Sending updated $($rec.name)"
     Write-Debug $recBody
     try {
-        $response = Invoke-RestMethod "$($script:AZEnvironment.ResourceManagerUrl)$($rec.id)?api-version=2018-05-01" `
+        $response = Invoke-RestMethod "$($script:AZEnvironment.ResourceManagerUrl)$($rec.id)?api-version=$apiVersion" `
             -Method Put -Body $recBody -Headers $script:AZToken.AuthHeader `
             -ContentType 'application/json' @script:UseBasic
         Write-Debug ($response | ConvertTo-Json -Depth 5)
@@ -280,6 +287,9 @@ function Remove-DnsTxt {
 
     .PARAMETER AZSubscriptionId
         The Subscription ID of the Azure DNS zone. This can be found on the Properties page of the zone.
+
+    .PARAMETER AZPrivateDns
+        Use Azure Private DNS zones instead of public Azure DNS zones.
 
     .PARAMETER AZTenantId
         The Tenant or Directory ID of the Azure AD instance that controls access to your Azure DNS zone. This can be found on the Properties page of your Azure AD instance.
@@ -713,16 +723,18 @@ function Get-AZZoneId {
         [Parameter(Mandatory,Position=0)]
         [string]$RecordName,
         [Parameter(Mandatory,Position=1)]
-        [string]$AZSubscriptionId
+        [string]$AZSubscriptionId,
+        [switch]$AZPrivateDns
     )
 
     # setup a module variable to cache the record to zone ID mapping
     # so it's quicker to find later
     if (!$script:AZRecordZones) { $script:AZRecordZones = @{} }
 
-    # check for the record in the cache
-    if ($script:AZRecordZones.ContainsKey($RecordName)) {
-        return $script:AZRecordZones.$RecordName
+    # check for the record in the cache, keeping public and private zones separate
+    $cacheKey = "$RecordName|$($AZPrivateDns.IsPresent)"
+    if ($script:AZRecordZones.ContainsKey($cacheKey)) {
+        return $script:AZRecordZones[$cacheKey]
     }
 
     # https://docs.microsoft.com/en-us/rest/api/dns/zones/list
@@ -731,15 +743,22 @@ function Get-AZZoneId {
     # subscription. There's also no way to filter the list server side and the maximum results
     # per query is 100. So we basically have to keep querying until there's no 'nextLink' in
     # the response.
-    $url = "$($script:AZEnvironment.ResourceManagerUrl)/subscriptions/$($AZSubscriptionId)/providers/Microsoft.Network/dnszones?api-version=2018-05-01"
+    $zoneType = if ($AZPrivateDns) { 'privateDnsZones' } else { 'dnszones' }
+    $apiVersion = if ($AZPrivateDns) { '2018-09-01' } else { '2018-05-01' }
+    $url = "$($script:AZEnvironment.ResourceManagerUrl)/subscriptions/$($AZSubscriptionId)/providers/Microsoft.Network/$zoneType?api-version=$apiVersion"
     $zones = @()
     do {
         Write-Debug "Querying zones list page"
         try {
             $response = Invoke-RestMethod $url -Headers $script:AZToken.AuthHeader @script:UseBasic
         } catch { throw }
-        # grab the public zones from the response
-        $zones += $response.value | Where-Object { $_.properties.zoneType -eq 'Public' }
+        # Public zone listings can include private zones, so filter them out.
+        # Every zone returned by the privateDnsZones endpoint is already private.
+        if ($AZPrivateDns) {
+            $zones += $response.value
+        } else {
+            $zones += $response.value | Where-Object { $_.properties.zoneType -eq 'Public' }
+        }
         $url = $response.nextLink
     } while ($null -ne $url)
     Write-Verbose "$($zones.Count) zone(s) found"
@@ -763,7 +782,7 @@ function Get-AZZoneId {
             # check for duplicate zones
             $zoneMatches = @($zones | Where-Object { $_.name -eq $zoneTest })
             if ($zoneMatches.Count -gt 1) {
-                Write-Verbose "$($zoneMatches.Count) public copies of $zoneTest zone found: `n$(($zoneMatches.id -join "`n"))"
+                Write-Verbose "$($zoneMatches.Count) matching copies of $zoneTest zone found: `n$(($zoneMatches.id -join "`n"))"
 
                 # check for a 'poshacme' tag
                 $taggedMatches = @($zoneMatches | Where-Object { $_.tags.poshacme })
@@ -771,16 +790,16 @@ function Get-AZZoneId {
                     Write-Verbose "Using 'poshacme' tagged copy of the zone."
                     $zoneID = $taggedMatches[0].id
                 } elseif ($taggedMatches.Count -eq 0) {
-                    throw "$($zoneMatches.Count) public copies of $zoneTest zone found. Please use 'poshacme' tag on the live copy. See plugin usage guide for details."
+                    throw "$($zoneMatches.Count) matching copies of $zoneTest zone found. Please use 'poshacme' tag on the live copy. See plugin usage guide for details."
                 } else {
-                    throw "$($taggedMatches.Count) public copies of $zoneTest are tagged with 'poshacme'. Please remove all but one to indicate which copy is live. See plugin usage guide for details."
+                    throw "$($taggedMatches.Count) matching copies of $zoneTest are tagged with 'poshacme'. Please remove all but one to indicate which copy is live. See plugin usage guide for details."
                 }
             } else {
                 # no dupes, first match is the winner
                 $zoneID = $zoneMatches[0].id
             }
 
-            $script:AZRecordZones.$RecordName = $zoneID
+            $script:AZRecordZones[$cacheKey] = $zoneID
             return $zoneID
         }
     }
@@ -807,11 +826,12 @@ function Get-AZTxtRecord {
     Write-Debug "zoneName = $zoneName, relName = $relName"
 
     $recID = "$ZoneID/TXT/$($relName)"
+    $apiVersion = if ($ZoneId -match '/privateDnsZones/') { '2018-09-01' } else { '2018-05-01' }
 
     # query the specific record we're looking to modify
     Write-Verbose "Querying $RecordName"
     try {
-        $rec = Invoke-RestMethod "$($script:AZEnvironment.ResourceManagerUrl)$($recID)?api-version=2018-05-01" `
+        $rec = Invoke-RestMethod "$($script:AZEnvironment.ResourceManagerUrl)$($recID)?api-version=$apiVersion" `
             -Headers $script:AZToken.AuthHeader @script:UseBasic
     } catch {}
 
