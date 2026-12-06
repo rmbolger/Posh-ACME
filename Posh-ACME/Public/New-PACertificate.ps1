@@ -13,12 +13,12 @@ function New-PACertificate {
         [string[]]$Contact,
         [Parameter(ParameterSetName='FromScratch')]
         [ValidateScript({Test-ValidKeyLength $_ -ThrowOnFail})]
-        [string]$CertKeyLength='2048',
+        [string]$CertKeyLength='3072',
         [Parameter(ParameterSetName='FromScratch')]
         [switch]$AlwaysNewKey,
         [switch]$AcceptTOS,
         [ValidateScript({Test-ValidKeyLength $_ -ThrowOnFail})]
-        [string]$AccountKeyLength='ec-256',
+        [string]$AccountKeyLength='ec-384',
         [ValidateScript({Test-ValidDirUrl $_ -ThrowOnFail})]
         [Alias('location')]
         [string]$DirectoryUrl='LE_PROD',
@@ -81,8 +81,14 @@ function New-PACertificate {
     $server = Get-PAServer
     Write-Verbose "Using ACME Server $($server.location)"
 
+    # If no AccountKeyLength or CertKeyLength was specified, use the server's default if available.
+    if ('AccountKeyLength' -notin $psbKeys -and
+        $server.AccountKeyLength)
+    {
+        $AccountKeyLength = $server.AccountKeyLength
+    }
     # Remove the Contact param if necessary
-    if ($server.IgnoreContact -and 'Contact' -in $PSBoundParameters.Keys) {
+    if ($server.IgnoreContact -and 'Contact' -in $psbKeys) {
         Write-Debug "Ignoring explicit Contact parameter."
         $null = $PSBoundParameters.Remove('Contact')
         $Contact = $null
@@ -97,8 +103,8 @@ function New-PACertificate {
         List = $true
         Status = 'valid'
     }
-    if ('Contact' -in $PSBoundParameters.Keys) { $acctListParams.Contact = $Contact }
-    if ('AccountKeyLength' -in $PSBoundParameters.Keys) { $acctListParams.KeyLength = $AccountKeyLength }
+    if ('Contact' -in $psbKeys) { $acctListParams.Contact = $Contact }
+    if ('AccountKeyLength' -in $psbKeys) { $acctListParams.KeyLength = $AccountKeyLength }
     $accts = @(Get-PAAccount @acctListParams)
     if (-not $accts -or $accts.Count -eq 0) {
         # no matches for the set of filters, so create new
@@ -112,6 +118,17 @@ function New-PACertificate {
         Set-PAAccount -ID $acct.id
     }
     Write-Verbose "Using account $($acct.id)"
+
+    # If no CertKeyLength was specified, prefer the account's default over the server's.
+    if ('FromScratch' -eq $PSCmdlet.ParameterSetName -and
+        'CertKeyLength' -notin $psbKeys)
+    {
+        if ($acct.CertKeyLength) {
+            $CertKeyLength = $acct.CertKeyLength
+        } elseif ($server.CertKeyLength) {
+            $CertKeyLength = $server.CertKeyLength
+        }
+    }
 
     # If using a pre-generated CSR, extract the details so we can generate expected parameters
     if ('FromCSR' -eq $PSCmdlet.ParameterSetName) {

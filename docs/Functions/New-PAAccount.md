@@ -15,15 +15,15 @@ Create a new account on the current ACME server.
 
 ### Generate (Default)
 ```powershell
-New-PAAccount [[-Contact] <String[]>] [[-KeyLength] <String>] [-ID <String>] [-AcceptTOS] [-Force]
- [-ExtAcctKID <String>] [-ExtAcctHMACKey <String>] [-ExtAcctAlgorithm <String>] [-UseAltPluginEncryption]
- [-ExtraParams <Object>] [-WhatIf] [-Confirm] [<CommonParameters>]
+New-PAAccount [[-Contact] <String[]>] [[-KeyLength] <String>] [-CertKeyLength <String>] [-ID <String>]
+ [-AcceptTOS] [-Force] [-ExtAcctKID <String>] [-ExtAcctHMACKey <String>] [-ExtAcctAlgorithm <String>]
+ [-UseAltPluginEncryption] [-ExtraParams <Object>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ### ImportKey
 ```powershell
-New-PAAccount [[-Contact] <String[]>] -KeyFile <String> [-ID <String>] [-AcceptTOS] [-OnlyReturnExisting]
- [-Force] [-ExtAcctKID <String>] [-ExtAcctHMACKey <String>] [-ExtAcctAlgorithm <String>]
+New-PAAccount [[-Contact] <String[]>] [-CertKeyLength <String>] -KeyFile <String> [-ID <String>] [-AcceptTOS]
+ [-OnlyReturnExisting] [-Force] [-ExtAcctKID <String>] [-ExtAcctHMACKey <String>] [-ExtAcctAlgorithm <String>]
  [-UseAltPluginEncryption] [-ExtraParams <Object>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
@@ -44,7 +44,7 @@ Create a new account with the specified email and the default key length.
 ### Example 2: No Contact and Alternate KeyLength
 
 ```powershell
-New-PAAccount -KeyLength 'ec-384' -AcceptTOS -Force
+New-PAAccount -KeyLength '4096' -AcceptTOS -Force
 ```
 
 Create a new account with no contact email and an ECC key using P-384 curve that ignores any confirmations.
@@ -96,8 +96,9 @@ Accept wildcard characters: False
 ### -KeyLength
 The type and size of private key to use.
 For RSA keys, specify a number between 2048-4096 (divisible by 128).
-For ECC keys, specify either 'ec-256' or 'ec-384'.
-Defaults to 'ec-256'.
+For ECC keys, specify 'ec-256', 'ec-384', 'or ec-521'.
+NOTE: CAs may not support all key sizes.
+When this parameter is omitted, the current server's `AccountKeyLength` preference from `Set-PAServer` is used if configured; otherwise, the default is `ec-384`.
 
 ```yaml
 Type: String
@@ -106,7 +107,27 @@ Aliases: AccountKeyLength
 
 Required: False
 Position: 2
-Default value: Ec-256
+Default value: ec-384
+Accept pipeline input: False
+Accept wildcard characters: False
+```
+
+### -CertKeyLength
+The default certificate private key length to use with this account when creating new orders.
+For RSA keys, specify a number between 2048-4096 (divisible by 128).
+For ECC keys, specify 'ec-256', 'ec-384', or 'ec-521'.
+NOTE: CAs may not support all key sizes.
+This account preference takes precedence over the current server's `CertKeyLength` preference and the module default. Explicit `-CertKeyLength` or `-KeyLength` parameters on certificate/order creation commands take precedence over this preference.
+Pass `$null` (or an empty string) to leave the account preference unset and use the next applicable default.
+
+```yaml
+Type: String
+Parameter Sets: (All)
+Aliases:
+
+Required: False
+Position: Named
+Default value: None
 Accept pipeline input: False
 Accept wildcard characters: False
 ```
