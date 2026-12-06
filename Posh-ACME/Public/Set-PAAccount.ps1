@@ -17,6 +17,11 @@ function Set-PAAccount {
         [Parameter(ParameterSetName='Edit')]
         [switch]$Deactivate,
         [Parameter(ParameterSetName='Edit')]
+        [AllowNull()]
+        [AllowEmptyString()]
+        [ValidateScript({[string]::IsNullOrEmpty($_) -or (Test-ValidKeyLength $_ -ThrowOnFail)})]
+        [string]$CertKeyLength,
+        [Parameter(ParameterSetName='Edit')]
         [switch]$Force,
         [Parameter(ParameterSetName='Rollover',Mandatory)]
         [Parameter(ParameterSetName='RolloverImportKey',Mandatory)]
@@ -24,7 +29,7 @@ function Set-PAAccount {
         [Parameter(ParameterSetName='Rollover')]
         [ValidateScript({Test-ValidKeyLength $_ -ThrowOnFail})]
         [Alias('AccountKeyLength')]
-        [string]$KeyLength='ec-256',
+        [string]$KeyLength='ec-384',
         [Parameter(ParameterSetName='RolloverImportKey',Mandatory)]
         [string]$KeyFile,
         [switch]$NoSwitch
@@ -166,6 +171,14 @@ function Set-PAAccount {
         # deal with key rollover
         if ($KeyRollover) {
 
+            # If no key length was specified and the server has a default, use that.
+            if (-not $KeyFile -and
+                -not $PSBoundParameters.ContainsKey('KeyLength') -and
+                $server.AccountKeyLength)
+            {
+                $KeyLength = $server.AccountKeyLength
+            }
+
             # We've been asked to rollover the account key which effectively means replace it
             # with a new one. The spec describes the process in the following link.
             # https://tools.ietf.org/html/rfc8555#section-7.3.5
@@ -238,6 +251,19 @@ function Set-PAAccount {
 
             } catch { throw }
 
+        }
+
+        # deal with preference changes
+        if ($PSBoundParameters.ContainsKey('CertKeyLength') -and
+            [string]::IsNullOrEmpty($CertKeyLength))
+        {
+            $CertKeyLength = $null
+        }
+        if ($PSBoundParameters.ContainsKey('CertKeyLength') -and
+            $acct.CertKeyLength -ne $CertKeyLength)
+        {
+            $acct | Add-Member 'CertKeyLength' $CertKeyLength -Force
+            $saveAccount = $true
         }
 
         # Deal with potential name change

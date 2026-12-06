@@ -1,0 +1,80 @@
+Describe "New-PAOrder" {
+
+    BeforeAll {
+        Get-ChildItem "$PSScriptRoot\TestFiles\ConfigRoot\" | Copy-Item -Dest 'TestDrive:\' -Recurse
+        $env:POSHACME_HOME = 'TestDrive:\'
+        Import-Module (Join-Path $PSScriptRoot '..\Posh-ACME\Posh-ACME.psd1') -Force
+        InModuleScope Posh-ACME { Import-PAConfig }
+
+        $fakeAcct = Get-Content "$PSScriptRoot\TestFiles\ConfigRoot\srvr1\acct1\acct.json" -Raw | ConvertFrom-Json
+        $fakeAcct.PSObject.TypeNames.Insert(0,'PoshACME.PAAccount')
+        $fakeAcct | Add-Member -NotePropertyName Folder -NotePropertyValue (Join-Path $TestDrive 'srvr1\acct1')
+        Mock -ModuleName Posh-ACME Get-PAAccount { return $fakeAcct }
+        Mock -ModuleName Posh-ACME Get-PAOrder {}
+        Mock -ModuleName Posh-ACME Invoke-ACME {
+            [pscustomobject]@{
+                Content = @{
+                    status = 'pending'
+                    expires = '2050-01-01T00:00:00Z'
+                    identifiers = @()
+                    authorizations = @('https://acme.test/acme/authz/1')
+                } | ConvertTo-Json -Depth 5
+                Headers = @{ Location = 'https://acme.test/acme/order/1' }
+            }
+        }
+        Mock -ModuleName Posh-ACME Get-PAAuthorization {
+            [pscustomobject]@{
+                fqdn = 'example.net'
+                location = 'https://acme.test/acme/authz/1'
+            }
+        }
+    }
+
+    It "Uses a 3072-bit key by default" {
+        $order = New-PAOrder -Domain 'example.net' -Force
+
+        $order.KeyLength | Should -BeExactly '3072'
+    }
+
+    It "Uses the server's certificate key default when specified" {
+        InModuleScope Posh-ACME {
+            $script:Dir | Add-Member 'CertKeyLength' '4096' -Force
+        }
+
+        $order = New-PAOrder -Domain 'example.net' -Force
+
+        $order.KeyLength | Should -BeExactly '4096'
+    }
+
+    It "Prefers an explicit key length over the server default" {
+        InModuleScope Posh-ACME {
+            $script:Dir | Add-Member 'CertKeyLength' '4096' -Force
+        }
+
+        $order = New-PAOrder -Domain 'example.net' -KeyLength '2048' -Force
+
+        $order.KeyLength | Should -BeExactly '2048'
+    }
+
+    It "Prefers the account default over the server default" {
+        InModuleScope Posh-ACME {
+            $script:Dir | Add-Member 'CertKeyLength' '4096' -Force
+        }
+        $fakeAcct | Add-Member 'CertKeyLength' 'ec-384' -Force
+
+        $order = New-PAOrder -Domain 'example.net' -Force
+
+        $order.KeyLength | Should -BeExactly 'ec-384'
+    }
+
+    It "Prefers an explicit key length over the account default" {
+        InModuleScope Posh-ACME {
+            $script:Dir | Add-Member 'CertKeyLength' '4096' -Force
+        }
+        $fakeAcct | Add-Member 'CertKeyLength' 'ec-384' -Force
+
+        $order = New-PAOrder -Domain 'example.net' -KeyLength '2048' -Force
+
+        $order.KeyLength | Should -BeExactly '2048'
+    }
+}

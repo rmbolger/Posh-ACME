@@ -7,7 +7,11 @@ function New-PAAccount {
         [Parameter(ParameterSetName='Generate',Position=1)]
         [ValidateScript({Test-ValidKeyLength $_ -ThrowOnFail})]
         [Alias('AccountKeyLength')]
-        [string]$KeyLength='ec-256',
+        [string]$KeyLength='ec-384',
+        [AllowNull()]
+        [AllowEmptyString()]
+        [ValidateScript({[string]::IsNullOrEmpty($_) -or (Test-ValidKeyLength $_ -ThrowOnFail)})]
+        [string]$CertKeyLength,
         [Parameter(ParameterSetName='ImportKey',Mandatory)]
         [string]$KeyFile,
         [ValidateScript({Test-ValidFriendlyName $_ -ThrowOnFail})]
@@ -30,6 +34,19 @@ function New-PAAccount {
     if (-not ($server = Get-PAServer)) {
         try { throw "No ACME server configured. Run Set-PAServer first." }
         catch { $PSCmdlet.ThrowTerminatingError($_) }
+    }
+
+    # If no key length was specified, use the server's default if available
+    if ('Generate' -eq $PSCmdlet.ParameterSetName -and
+        -not $PSBoundParameters.ContainsKey('KeyLength') -and
+        $server.AccountKeyLength)
+    {
+        $KeyLength = $server.AccountKeyLength
+    }
+
+    # Normalize the certificate key length to $null if it's empty or not specified
+    if ([string]::IsNullOrEmpty($CertKeyLength)) {
+        $CertKeyLength = $null
     }
 
     # Remove the Contact param if necessary
@@ -193,6 +210,7 @@ function New-PAAccount {
         thumbprint = $acctKey.JwkThumbprint
         alg = $alg
         KeyLength = $acctKey.KeyLength
+        CertKeyLength = $CertKeyLength
         # The orders field is supposed to exist according to
         # https://tools.ietf.org/html/rfc8555#section-7.1.2
         # But it's not currently implemented in Boulder. Tracking issue is here:
@@ -202,15 +220,17 @@ function New-PAAccount {
         Folder = Join-Path $server.Folder $ID
     }
 
-    # save it to memory and disk
+    # save it to disk
     $acct.id | Out-File (Join-Path $server.Folder 'current-account.txt') -Force -EA Stop
-    $script:Acct = $acct
     if (-not (Test-Path $acct.Folder -PathType Container)) {
         New-Item -ItemType Directory -Path $acct.Folder -Force -EA Stop | Out-Null
     }
     $acct | Select-Object -Property * -ExcludeProperty id,Folder |
         ConvertTo-Json -Depth 5 |
         Out-File (Join-Path $acct.Folder 'acct.json') -Force -EA Stop
+
+    # reload config from disk
+    Import-PAConfig -Level Account
 
     # add a new AES key if specified
     if ($UseAltPluginEncryption) {
