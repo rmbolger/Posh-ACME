@@ -12,11 +12,13 @@ public sealed class LoadContext : AssemblyLoadContext
     private readonly Assembly _thisAssembly = typeof(LoadContext).Assembly;
     private readonly Assembly _moduleAssembly;
     private readonly AssemblyDependencyResolver _resolver;
+    private readonly string _assemblyDir;
 
     private LoadContext(string modulePath) : base("CryptoHelper", isCollectible: false)
     {
         _resolver = new AssemblyDependencyResolver(modulePath);
         _moduleAssembly = LoadFromAssemblyPath(modulePath);
+        _assemblyDir = Path.GetDirectoryName(modulePath) ?? "";
     }
 
     protected override Assembly? Load(AssemblyName assemblyName)
@@ -32,6 +34,18 @@ public sealed class LoadContext : AssemblyLoadContext
         // Returning null will fallback to the default loading behaviour.
         string? asmPath = _resolver.ResolveAssemblyToPath(assemblyName);
         return asmPath is null ? null : LoadFromAssemblyPath(asmPath);
+
+        // There is a known bug with the AssemblyDependencyResolver when running
+        // inside a WinRM based PSSession (PowerShell 7 target). 5.1 targets on WinRM
+        // or even 7 through SSH are unaffected. The method below works around
+        // the bug by manually constructing the path to the assembly in the same directory
+        // as the module. But it can fail loading native dependencies or complicated
+        // dependency chains. So we're going to leave it here commented out for now.
+        //
+        // string asmPath = Path.Join(_assemblyDir, $"{assemblyName.Name}.dll");
+        // if (File.Exists(asmPath))
+        //     return LoadFromAssemblyPath(asmPath);
+        // return null;
     }
 
     protected override IntPtr LoadUnmanagedDll(string unmanagedDllName)

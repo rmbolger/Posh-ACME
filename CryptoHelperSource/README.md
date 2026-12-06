@@ -1,16 +1,16 @@
 # CryptoHelper
 
-Posh-ACME uses BouncyCastle for cryptographic operations that are not available through the .NET APIs it supports. Loading BouncyCastle as an ordinary dependency can cause version conflicts when another module loads a different version into the same PowerShell process.
+Posh-ACME uses BouncyCastle for cryptographic operations that are not available through the .NET APIs it supports. Loading BouncyCastle as a direct dependency can cause version conflicts when another module loads a different version into the same PowerShell process.
 
 CryptoHelper keeps BouncyCastle-dependent operations behind a small interface that exchanges standard .NET values rather than BouncyCastle objects. On PowerShell 7.2 and later, its private Assembly Load Context (ALC) loads the
 helper and its BouncyCastle dependency separately from the default context. This is dependency isolation, not a security boundary. Windows PowerShell 5.1 does not support ALCs, so its helper build loads without that isolation.
 
 ## Making Changes
 
-Most Posh-ACME development remains PowerShell-only. The built CryptoHelper module is bundled under `Posh-ACME/Posh-ACME/CryptoHelper`, so you do not need the .NET SDK or need to rebuild CryptoHelper when changing Posh-ACME PowerShell code. Only changes to CryptoHelper's C# source, package references, or target frameworks require installing a .NET SDK and re-building the projects. From the workspace root, run:
+While CryptoHelper is compiled, most Posh-ACME development remains PowerShell-only. The built CryptoHelper module is bundled under `Posh-ACME/Posh-ACME/CryptoHelper`, so you do not need the .NET SDK or need to rebuild CryptoHelper when changing Posh-ACME PowerShell code. Only changes to CryptoHelper's C# source, package references, or target frameworks require installing a .NET SDK and re-building the projects. From the workspace root, run:
 
 ```powershell
-./Posh-ACME/CryptoHelperSource/build.ps1
+./CryptoHelperSource/build.ps1
 ```
 
 ### SDK Setup
