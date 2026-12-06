@@ -16,7 +16,7 @@ function Add-DnsTxt {
 
     # find the zone and its records
     $headers = Get-CFDnsHeaders -Credential $CFDnsCredential
-    $zoneName,$recs = Find-CFDnsZone -RecordName $RecordName -Headers $headers -ApiRoot $CFDnsApiRoot
+    $zoneName,$zonePath,$recs = Find-CFDnsZone -RecordName $RecordName -Headers $headers -ApiRoot $CFDnsApiRoot
 
     # grab the relative portion of the fqdn
     $recShort = $RecordName -ireplace "\.?$([regex]::Escape($zoneName.TrimEnd('.')))$",''
@@ -39,13 +39,9 @@ function Add-DnsTxt {
         return
     }
 
-    # construct the request the new TXT record
-    $queryParams = @{
-        Uri = "$CFDnsApiRoot/dns/zone2/$zoneName/record"
-        Method = 'POST'
-        Headers = $headers
-        ContentType = 'application/json'
-        Body = @{
+    # construct new TXT record for the appropriate zone
+    if ($zonePath -like '/dns/zone2/*') {
+        $Body = @{
             records = @(
                 @{
                     name     = $recShort
@@ -56,7 +52,25 @@ function Add-DnsTxt {
                     comment  = 'Posh-ACME'
                 }
             )
-        } | ConvertTo-Json -Compress
+        }
+    } else {
+        # revert apex '@' to empty string for zone 1
+        if ($recShort -eq '@') { $recShort = '' }
+        $Body = @{
+            name     = $recShort
+            type     = 'TXT'
+            data     = $TxtValue.Trim('"')
+            aux      = '0'
+            ttl      = 60
+            active   = 'Y'
+        }
+    }
+    $queryParams = @{
+        Uri = '{0}{1}/record' -f $CFDnsApiRoot,$zonePath
+        Method = 'POST'
+        Headers = $headers
+        Body = ($Body | ConvertTo-Json -Compress)
+        ContentType = 'application/json'
         Verbose = $false
         Debug = $false
         ErrorAction = 'Stop'
@@ -100,7 +114,7 @@ function Remove-DnsTxt {
 
     # find the zone and its records
     $headers = Get-CFDnsHeaders -Credential $CFDnsCredential
-    $zoneName,$recs = Find-CFDnsZone -RecordName $RecordName -Headers $headers -ApiRoot $CFDnsApiRoot
+    $zoneName,$zonePath,$recs = Find-CFDnsZone -RecordName $RecordName -Headers $headers -ApiRoot $CFDnsApiRoot
 
     # grab the relative portion of the fqdn
     $recShort = $RecordName -ireplace "\.?$([regex]::Escape($zoneName.TrimEnd('.')))$",''
@@ -123,24 +137,34 @@ function Remove-DnsTxt {
         return
     }
 
-    # construct the request the new TXT record
-    $queryParams = @{
-        Uri = "$CFDnsApiRoot/dns/zone2/$zoneName/delete_record"
-        Method = 'PATCH'
-        Headers = $headers
-        ContentType = 'application/json'
-        Body = @{
-            name     = $recShort
-            type     = 'TXT'
-            content  = $TxtValue
-        } | ConvertTo-Json -Compress
-        Verbose = $false
-        Debug = $false
-        ErrorAction = 'Stop'
-    } + $script:UseBasic
-
+    # delete the record using the zone specific API endpoint
+    if ($zonePath -like '/dns/zone2/*') {
+        $queryParams = @{
+            Uri = '{0}{1}/delete_record' -f $CFDnsApiRoot,$zonePath
+            Method = 'PATCH'
+            Headers = $headers
+            ContentType = 'application/json'
+            Body = @{
+                name     = $recShort
+                type     = 'TXT'
+                content  = $TxtValue
+            } | ConvertTo-Json -Compress
+            Verbose = $false
+            Debug = $false
+            ErrorAction = 'Stop'
+        } + $script:UseBasic
+    } else {
+        $queryParams = @{
+            Uri = '{0}{1}/record/{2}' -f $CFDnsApiRoot,$zonePath,$rec.id
+            Method = 'DELETE'
+            Headers = $headers
+            Verbose = $false
+            Debug = $false
+            ErrorAction = 'Stop'
+        } + $script:UseBasic
+    }
     Write-Verbose "Removing $RecordName with value $TxtValue"
-    Write-Debug "PATCH $($queryParams.Uri)`n$($queryParams.Body)"
+    Write-Debug "$($queryParams.Method) $($queryParams.Uri)`n$($queryParams.Body)"
     $null = Invoke-RestMethod @queryParams
 
     <#
@@ -210,43 +234,86 @@ function Find-CFDnsZone {
 
     # check for the record in the cache
     if ($script:CFDnsRecordZones.ContainsKey($RecordName)) {
-        $foundZone = $script:CFDnsRecordZones[$RecordName]
+        $cachedPath = $script:CFDnsRecordZones[$RecordName]
     }
 
     Write-Verbose "Attempting to find hosted zone for $RecordName"
 
-    # We need to find the zone ID for the closest/deepest sub-zone that would
-    # contain the record.
-    $pieces = $RecordName.Split('.')
-    for ($i=0; $i -lt ($pieces.Count-1); $i++) {
-
-        $zoneTest = $pieces[$i..($pieces.Count-1)] -join '.'
-        if ($foundZone -and $foundZone -ne $zoneTest) {
-            # If we have a cached zone and it doesn't match the current test, skip it.
-            continue
-        }
-        Write-Debug "Checking $zoneTest"
-
+    if (-not $cachedPath) {
+        # Cloudfloor has two different zone hosting areas (1 and 2) but the root /dns endpoint
+        # will list all of them across both areas. So grab that first.
         $queryParams = @{
-            Uri = "$ApiRoot/dns/zone2/$zoneTest/record"
+            Uri = "$ApiRoot/dns"
             Headers = $headers
             ErrorAction = 'Stop'
             Verbose = $false
             Debug = $false
-        }
-        $resp = $null
-
-        try {
-            Write-Debug "GET $($queryParams.Uri)"
-            $resp = Invoke-RestMethod @queryParams
-            Write-Debug "Response: $($resp | ConvertTo-Json -Depth 5)"
-            $script:CFDnsRecordZones[$RecordName] = $zoneTest
-            return $zoneTest,$resp.data.records
-        }
-        catch {
-            if ($_.Exception.Response.StatusCode.value__ -ne 404) {
-                throw
+        } + $script:UseBasic
+        Write-Debug "GET $($queryParams.Uri)"
+        $resp = Invoke-RestMethod @queryParams
+        Write-Debug "Response: $($resp.data | ConvertTo-Json -Depth 5)"
+        $zoneData = $resp.data | Select-Object -Property domainname, zone, @{
+            Name = 'path'
+            Expression = {
+                $area = ''
+                if ($_.zone -eq 2) { $area = '2' }
+                '/dns/zone{0}/{1}' -f $area, $_.domainname
             }
+        }
+
+        # We need to find the zone for the closest/deepest sub-zone that would
+        # contain the record.
+        $pieces = $RecordName.Split('.')
+        for ($i=0; $i -lt ($pieces.Count-1); $i++) {
+            $zoneTest = $pieces[$i..($pieces.Count-1)] -join '.'
+
+            $match = $zoneData | Where-Object { $_.domainname -eq $zoneTest }
+            if ($match) {
+                $cachedPath = $match.path
+                $script:CFDnsRecordZones[$RecordName] = $cachedPath
+                $zoneName = $match.domainname
+                break
+            }
+        }
+    }
+    else {
+        Write-Debug "Using cached path for $($RecordName): $cachedPath"
+        $zoneName = $cachedPath.Split('/')[-1]
+    }
+
+    # get a fresh copy of the records for the zone
+    $queryParams = @{
+        Uri = '{0}{1}/record' -f $ApiRoot, $cachedPath
+        Headers = $headers
+        ErrorAction = 'Stop'
+        Verbose = $false
+        Debug = $false
+    } + $script:UseBasic
+    try {
+        Write-Debug "GET $($queryParams.Uri)"
+        $resp = Invoke-RestMethod @queryParams
+        Write-Debug "Response: $($resp | ConvertTo-Json -Depth 5)"
+
+        # normalize zone 1 data to look like zone 2 so callers can check
+        # existence the same way.
+        if ($cachedPath -like '/dns/zone/*') {
+            # zone 1 puts record data directly under 'data'
+            $recs = $resp.data | Select-Object @{
+                # zone 2 uses '@' for the apex record
+                L='name';E={if (-not $_.name) { '@' } else { $_.name }}
+            },type,@{
+                # zone 2 wraps TXT values in double quotes
+                L='content';E={'"{0}"' -f $_.data}
+            },id
+            return $zoneName,$cachedPath,$recs
+        } else {
+            # zone 2 puts record data under a 'records' property
+            return $zoneName,$cachedPath,$resp.data.records
+        }
+    }
+    catch {
+        if ($_.Exception.Response.StatusCode.value__ -ne 404) {
+            throw
         }
     }
 
