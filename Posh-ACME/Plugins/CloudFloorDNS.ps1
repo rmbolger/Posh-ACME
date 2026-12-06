@@ -201,6 +201,13 @@ function Save-DnsTxt {
     #>
 }
 
+############################
+# Helper Functions
+############################
+
+# API Docs:
+# https://apiv3.mtgsy.net/docs/v1
+
 function Get-CFDnsHeaders {
     param(
         [Parameter(Mandatory)]
