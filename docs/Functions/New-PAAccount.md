@@ -15,15 +15,15 @@ Create a new account on the current ACME server.
 
 ### Generate (Default)
 ```powershell
-New-PAAccount [[-Contact] <String[]>] [[-KeyLength] <String>] [-ID <String>] [-AcceptTOS] [-Force]
- [-ExtAcctKID <String>] [-ExtAcctHMACKey <String>] [-ExtAcctAlgorithm <String>] [-UseAltPluginEncryption]
- [-ExtraParams <Object>] [-WhatIf] [-Confirm] [<CommonParameters>]
+New-PAAccount [[-Contact] <String[]>] [[-KeyLength] <String>] [-CertKeyLength <String>] [-ID <String>]
+ [-AcceptTOS] [-Force] [-ExtAcctKID <String>] [-ExtAcctHMACKey <String>] [-ExtAcctAlgorithm <String>]
+ [-UseAltPluginEncryption] [-ExtraParams <Object>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ### ImportKey
 ```powershell
-New-PAAccount [[-Contact] <String[]>] -KeyFile <String> [-ID <String>] [-AcceptTOS] [-OnlyReturnExisting]
- [-Force] [-ExtAcctKID <String>] [-ExtAcctHMACKey <String>] [-ExtAcctAlgorithm <String>]
+New-PAAccount [[-Contact] <String[]>] [-CertKeyLength <String>] -KeyFile <String> [-ID <String>] [-AcceptTOS]
+ [-OnlyReturnExisting] [-Force] [-ExtAcctKID <String>] [-ExtAcctHMACKey <String>] [-ExtAcctAlgorithm <String>]
  [-UseAltPluginEncryption] [-ExtraParams <Object>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
@@ -108,6 +108,26 @@ Aliases: AccountKeyLength
 Required: False
 Position: 2
 Default value: ec-384
+Accept pipeline input: False
+Accept wildcard characters: False
+```
+
+### -CertKeyLength
+The default certificate private key length to use with this account when creating new orders.
+For RSA keys, specify a number between 2048-4096 (divisible by 128).
+For ECC keys, specify 'ec-256', 'ec-384', or 'ec-521'.
+NOTE: CAs may not support all key sizes.
+This account preference takes precedence over the current server's `CertKeyLength` preference and the module default. Explicit `-CertKeyLength` or `-KeyLength` parameters on certificate/order creation commands take precedence over this preference.
+Pass `$null` (or an empty string) to leave the account preference unset and use the next applicable default.
+
+```yaml
+Type: String
+Parameter Sets: (All)
+Aliases:
+
+Required: False
+Position: Named
+Default value: None
 Accept pipeline input: False
 Accept wildcard characters: False
 ```

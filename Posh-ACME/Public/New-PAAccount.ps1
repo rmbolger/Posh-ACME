@@ -8,6 +8,10 @@ function New-PAAccount {
         [ValidateScript({Test-ValidKeyLength $_ -ThrowOnFail})]
         [Alias('AccountKeyLength')]
         [string]$KeyLength='ec-384',
+        [AllowNull()]
+        [AllowEmptyString()]
+        [ValidateScript({[string]::IsNullOrEmpty($_) -or (Test-ValidKeyLength $_ -ThrowOnFail)})]
+        [string]$CertKeyLength,
         [Parameter(ParameterSetName='ImportKey',Mandatory)]
         [string]$KeyFile,
         [ValidateScript({Test-ValidFriendlyName $_ -ThrowOnFail})]
@@ -38,6 +42,11 @@ function New-PAAccount {
         $server.AccountKeyLength)
     {
         $KeyLength = $server.AccountKeyLength
+    }
+
+    # Normalize the certificate key length to $null if it's empty or not specified
+    if ([string]::IsNullOrEmpty($CertKeyLength)) {
+        $CertKeyLength = $null
     }
 
     # Remove the Contact param if necessary
@@ -201,7 +210,7 @@ function New-PAAccount {
         thumbprint = $acctKey.JwkThumbprint
         alg = $alg
         KeyLength = $acctKey.KeyLength
-        CertKeyLength = $null
+        CertKeyLength = $CertKeyLength
         # The orders field is supposed to exist according to
         # https://tools.ietf.org/html/rfc8555#section-7.1.2
         # But it's not currently implemented in Boulder. Tracking issue is here:

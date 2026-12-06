@@ -21,6 +21,7 @@ Describe "New-PAAccount" {
         $account.KeyLength | Should -BeExactly 'ec-384'
         $account.alg | Should -BeExactly 'ES384'
         $account.key.crv | Should -BeExactly 'P-384'
+        $account.CertKeyLength | Should -BeNullOrEmpty
     }
 
     It "Uses the server's account key default when specified" {
@@ -57,5 +58,30 @@ Describe "New-PAAccount" {
 
         $account.id | Should -BeExactly '33333'
         Get-PAOrder | Should -BeNullOrEmpty
+    }
+
+    It "Persists the certificate key preference and accepts null" {
+        $account = New-PAAccount -Force -CertKeyLength 'ec-384'
+        $acctFile = Join-Path $TestDrive 'srvr1\33333\acct.json'
+
+        $account.CertKeyLength | Should -BeExactly 'ec-384'
+        (Get-PAAccount -ID '33333').CertKeyLength | Should -BeExactly 'ec-384'
+        (Get-Content $acctFile -Raw | ConvertFrom-Json).CertKeyLength | Should -BeExactly 'ec-384'
+
+        $account = New-PAAccount -Force -CertKeyLength $null
+
+        $account.CertKeyLength | Should -BeNullOrEmpty
+        (Get-PAAccount -ID '33333').CertKeyLength | Should -BeNullOrEmpty
+        (Get-Content $acctFile -Raw | ConvertFrom-Json).CertKeyLength | Should -BeNullOrEmpty
+
+        $account = New-PAAccount -Force -CertKeyLength ''
+
+        $account.CertKeyLength | Should -BeNullOrEmpty
+        (Get-PAAccount -ID '33333').CertKeyLength | Should -BeNullOrEmpty
+    }
+
+    It "Rejects invalid certificate key preferences" {
+        { New-PAAccount -Force -CertKeyLength 'ec-128' } | Should -Throw
+        { New-PAAccount -Force -CertKeyLength '3000' } | Should -Throw
     }
 }

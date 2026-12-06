@@ -2629,6 +2629,18 @@ Invoke-HttpChallengeListener -ListenerPrefixes $prefixes</dev:code>
           </dev:type>
           <dev:defaultValue>ec-384</dev:defaultValue>
         </command:parameter>
+        <command:parameter required="false" variableLength="true" globbing="false" pipelineInput="False" position="named" aliases="none">
+          <maml:name>CertKeyLength</maml:name>
+          <maml:description>
+            <maml:para>The default certificate private key length to use with this account when creating new orders. For RSA keys, specify a number between 2048-4096 (divisible by 128). For ECC keys, specify 'ec-256', 'ec-384', or 'ec-521'. NOTE: CAs may not support all key sizes. This account preference takes precedence over the current server's `CertKeyLength` preference and the module default. Explicit `-CertKeyLength` or `-KeyLength` parameters on certificate/order creation commands take precedence over this preference. Pass `$null` (or an empty string) to leave the account preference unset and use the next applicable default.</maml:para>
+          </maml:description>
+          <command:parameterValue required="true" variableLength="false">String</command:parameterValue>
+          <dev:type>
+            <maml:name>String</maml:name>
+            <maml:uri />
+          </dev:type>
+          <dev:defaultValue>None</dev:defaultValue>
+        </command:parameter>
         <command:parameter required="false" variableLength="true" globbing="false" pipelineInput="False" position="named" aliases="Name">
           <maml:name>ID</maml:name>
           <maml:description>
@@ -2755,6 +2767,18 @@ Invoke-HttpChallengeListener -ListenerPrefixes $prefixes</dev:code>
           <command:parameterValue required="true" variableLength="false">String[]</command:parameterValue>
           <dev:type>
             <maml:name>String[]</maml:name>
+            <maml:uri />
+          </dev:type>
+          <dev:defaultValue>None</dev:defaultValue>
+        </command:parameter>
+        <command:parameter required="false" variableLength="true" globbing="false" pipelineInput="False" position="named" aliases="none">
+          <maml:name>CertKeyLength</maml:name>
+          <maml:description>
+            <maml:para>The default certificate private key length to use with this account when creating new orders. For RSA keys, specify a number between 2048-4096 (divisible by 128). For ECC keys, specify 'ec-256', 'ec-384', or 'ec-521'. NOTE: CAs may not support all key sizes. This account preference takes precedence over the current server's `CertKeyLength` preference and the module default. Explicit `-CertKeyLength` or `-KeyLength` parameters on certificate/order creation commands take precedence over this preference. Pass `$null` (or an empty string) to leave the account preference unset and use the next applicable default.</maml:para>
+          </maml:description>
+          <command:parameterValue required="true" variableLength="false">String</command:parameterValue>
+          <dev:type>
+            <maml:name>String</maml:name>
             <maml:uri />
           </dev:type>
           <dev:defaultValue>None</dev:defaultValue>
@@ -2923,6 +2947,18 @@ Invoke-HttpChallengeListener -ListenerPrefixes $prefixes</dev:code>
           <maml:uri />
         </dev:type>
         <dev:defaultValue>ec-384</dev:defaultValue>
+      </command:parameter>
+      <command:parameter required="false" variableLength="true" globbing="false" pipelineInput="False" position="named" aliases="none">
+        <maml:name>CertKeyLength</maml:name>
+        <maml:description>
+          <maml:para>The default certificate private key length to use with this account when creating new orders. For RSA keys, specify a number between 2048-4096 (divisible by 128). For ECC keys, specify 'ec-256', 'ec-384', or 'ec-521'. NOTE: CAs may not support all key sizes. This account preference takes precedence over the current server's `CertKeyLength` preference and the module default. Explicit `-CertKeyLength` or `-KeyLength` parameters on certificate/order creation commands take precedence over this preference. Pass `$null` (or an empty string) to leave the account preference unset and use the next applicable default.</maml:para>
+        </maml:description>
+        <command:parameterValue required="true" variableLength="false">String</command:parameterValue>
+        <dev:type>
+          <maml:name>String</maml:name>
+          <maml:uri />
+        </dev:type>
+        <dev:defaultValue>None</dev:defaultValue>
       </command:parameter>
       <command:parameter required="true" variableLength="true" globbing="false" pipelineInput="False" position="named" aliases="none">
         <maml:name>KeyFile</maml:name>
