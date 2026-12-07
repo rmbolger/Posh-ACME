@@ -168,4 +168,42 @@ Describe "ConvertFrom-PemPrivateKey" {
             $netKey.Dispose()
         }
     }
+
+    It 'Rejects encrypted legacy PEM instead of treating its contents as a plain key' -TestCases @(
+        @{ jwk = $ec256jwk }
+    ) {
+        InModuleScope Posh-ACME -Parameters @{ JWK = $jwk } {
+            param($JWK)
+            $pem = ConvertTo-PemPrivateKey -Jwk $JWK -LegacyFormat
+            $pem = $pem.Replace(
+                "-----BEGIN EC PRIVATE KEY-----`n",
+                "-----BEGIN EC PRIVATE KEY-----`nProc-Type: 4,ENCRYPTED`n`n")
+            { ConvertFrom-PemPrivateKey -Pem $pem } | Should -Throw '*Encrypted PEM private keys are not supported*'
+        }
+    }
+
+    It 'Imports SEC1 EC keys without an optional public point and rejects invalid points' -TestCases @(
+        @{ jwk = $ec256jwk }
+    ) {
+        InModuleScope Posh-ACME -Parameters @{ JWK = $jwk } {
+            param($JWK)
+            # SEC1 sequence: version, private scalar, and P-256 curve parameters.
+            $content = [byte[]](@(0x02, 0x01, 0x01, 0x04, 0x20) +
+                (ConvertFrom-Base64Url $JWK.d -AsByteArray) +
+                @(0xa0, 0x0a, 0x06, 0x08, 0x2a, 0x86, 0x48, 0xce, 0x3d, 0x03, 0x01, 0x07))
+            $der = [byte[]](@(0x30, $content.Length) + $content)
+            $pem = "-----BEGIN EC PRIVATE KEY-----`n$([Convert]::ToBase64String($der))`n-----END EC PRIVATE KEY-----"
+            $key = ConvertFrom-PemPrivateKey $pem
+            try {
+                $parameters = $key.ExportParameters($true)
+                $parameters.Q.X | Should -Be (ConvertFrom-Base64Url $JWK.x -AsByteArray)
+                $parameters.Q.Y | Should -Be (ConvertFrom-Base64Url $JWK.y -AsByteArray)
+            } finally { $key.Dispose() }
+
+            $content = [byte[]]($content + @(0xa1, 0x04, 0x03, 0x02, 0x00, 0x04))
+            $der = [byte[]](@(0x30, $content.Length) + $content)
+            $pem = "-----BEGIN EC PRIVATE KEY-----`n$([Convert]::ToBase64String($der))`n-----END EC PRIVATE KEY-----"
+            { ConvertFrom-PemPrivateKey $pem } | Should -Throw
+        }
+    }
 }

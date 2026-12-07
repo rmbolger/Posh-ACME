@@ -36,6 +36,11 @@ Describe 'CryptoHelper with an earlier 2.x BouncyCastle.Cryptography already loa
         'abc' | Get-Sha3Hash | Should -BeExactly '3a985da74fe225b2045c172d6bd390bd855f086e3e9d525b46bfe24511431532'
         $request = New-Csr -KeyLength '2048' -Subject 'CN=interop.example'
         $request.RequestPem | Should -Match '-----BEGIN CERTIFICATE REQUEST-----'
+        $key = New-MLDsaKey -Algorithm 'ML-DSA-44'
+        $key.GetType().Assembly | Should -Not -Be $olderAssembly
+        $signature = Get-MLDsaSignature -Jwk $key -Data ([byte[]]@(1, 2, 3))
+        ($signature -is [byte[]]) | Should -BeTrue
+        $signature.Length | Should -Be 2420
 
         $assemblies = @([AppDomain]::CurrentDomain.GetAssemblies() | Where-Object {
             $_.GetName().Name -eq 'BouncyCastle.Cryptography'

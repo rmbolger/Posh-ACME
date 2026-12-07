@@ -6,6 +6,7 @@ using Org.BouncyCastle.Asn1;
 using Org.BouncyCastle.Asn1.Nist;
 using Org.BouncyCastle.Crypto.Parameters;
 using Org.BouncyCastle.Math;
+using Org.BouncyCastle.Pkcs;
 
 namespace CryptoHelper;
 
@@ -57,6 +58,13 @@ public sealed class ConvertToPemPrivateKeyCommand : PSCmdlet
                 ? CryptoEncoding.EncodeEcLegacyPrivateKey(privateKey, publicKey)
                 : CryptoEncoding.EncodeEcPrivateKey(privateKey);
             pemLabel = LegacyFormat ? "EC PRIVATE KEY" : "PRIVATE KEY";
+        }
+        else if (keyType == "AKP")
+        {
+            if (LegacyFormat)
+                WriteWarning("ML-DSA keys do not support a legacy PEM format. Exporting PKCS#8 instead.");
+            encodedKey = PrivateKeyInfoFactory.CreatePrivateKeyInfo(MLDsaKey.GetPrivateKey(Jwk)).GetDerEncoded();
+            pemLabel = "PRIVATE KEY";
         }
         else
         {

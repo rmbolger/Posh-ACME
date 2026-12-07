@@ -11,12 +11,15 @@
     FunctionsToExport = @()
     CmdletsToExport = @(
         'ConvertFrom-PemPrivateKey'
+        'ConvertTo-MLDsaKey'
         'ConvertTo-PemPrivateKey'
         'Get-CertDetail'
-        'Get-PfxEncodingDetail'
         'Get-CsrDetail'
+        'Get-MLDsaSignature'
+        'Get-PfxEncodingDetail'
         'Get-Sha3Hash'
         'New-Csr'
+        'New-MLDsaKey'
         'New-Pfx'
     )
     VariablesToExport = @()

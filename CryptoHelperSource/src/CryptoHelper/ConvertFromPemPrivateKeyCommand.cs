@@ -1,15 +1,22 @@
 using System;
+using System.Collections;
+using System.IO;
 using System.Management.Automation;
 using System.Security.Cryptography;
-using Org.BouncyCastle.Crypto;
+using Org.BouncyCastle.Asn1.Nist;
+using Org.BouncyCastle.Asn1.Pkcs;
+using Org.BouncyCastle.Asn1.Sec;
+using Org.BouncyCastle.Asn1.X509;
+using Org.BouncyCastle.Asn1.X9;
 using Org.BouncyCastle.Crypto.Parameters;
 using Org.BouncyCastle.Math.EC.Multiplier;
 using Org.BouncyCastle.Security;
+using Org.BouncyCastle.Utilities.IO.Pem;
 
 namespace CryptoHelper;
 
 [Cmdlet(VerbsData.ConvertFrom, "PemPrivateKey")]
-[OutputType(typeof(AsymmetricAlgorithm))]
+[OutputType(typeof(AsymmetricAlgorithm), typeof(IDictionary))]
 public sealed class ConvertFromPemPrivateKeyCommand : PSCmdlet
 {
     [Parameter(Mandatory = true, Position = 0, ValueFromPipeline = true)]
@@ -17,22 +24,64 @@ public sealed class ConvertFromPemPrivateKeyCommand : PSCmdlet
 
     protected override void ProcessRecord()
     {
-        object? parsed;
-        using (var input = new System.IO.StringReader(Pem))
+        // PemReader will parse the PKCS#8 (RSA, EC, ML-DSA), PKCS#1 (RSA),
+        // and SEC1 (EC) private keys that we want to support.
+        using var reader = new PemReader(new StringReader(Pem));
+        PemObject? pem = reader.ReadPemObject();
+        if (pem is null)
+            throw new ArgumentException("The PEM input must contain a supported RSA, EC, or ML-DSA private key.", nameof(Pem));
+
+        // Reject encrypted keys
+        foreach (PemHeader header in pem.Headers)
         {
-            var reader = new Org.BouncyCastle.OpenSsl.PemReader(input);
-            parsed = reader.ReadObject();
+            if (header.Name == "Proc-Type" && header.Value == "4,ENCRYPTED")
+                throw new ArgumentException("Encrypted PEM private keys are not supported.", nameof(Pem));
         }
 
-        AsymmetricAlgorithm key = parsed switch
+        PrivateKeyInfo info;
+        if (pem.Type == "PRIVATE KEY")
         {
-            // PKCS1 or SEC1
-            AsymmetricCipherKeyPair keyPair => ConvertKeyPair(keyPair),
-            // PKCS8 RSA
+            // Check for ML-DSA keys by their OID
+            info = PrivateKeyInfo.GetInstance(pem.Content);
+            var oid = info.PrivateKeyAlgorithm.Algorithm;
+            if (oid.Equals(NistObjectIdentifiers.id_ml_dsa_44) ||
+                oid.Equals(NistObjectIdentifiers.id_ml_dsa_65) ||
+                oid.Equals(NistObjectIdentifiers.id_ml_dsa_87))
+            {
+                // Return the JWK dictionary representation of the key
+                WriteObject(MLDsaKey.FromPrivateKeyInfo(info));
+                return;
+            }
+        }
+        else if (pem.Type == "RSA PRIVATE KEY")
+        {
+            // Prepare the RSA key info for the PrivateKeyFactory
+            var rsa = RsaPrivateKeyStructure.GetInstance(pem.Content);
+            info = new PrivateKeyInfo(new AlgorithmIdentifier(PkcsObjectIdentifiers.RsaEncryption), rsa);
+        }
+        else if (pem.Type == "EC PRIVATE KEY")
+        {
+            // Prepare the EC key info for the PrivateKeyFactory
+            var ec = ECPrivateKeyStructure.GetInstance(pem.Content);
+            var algorithm = new AlgorithmIdentifier(X9ObjectIdentifiers.IdECPublicKey, ec.Parameters);
+            if (ec.PublicKey is not null)
+            {
+                // Match the OpenSSL PEM reader's validation of a supplied public point.
+                PublicKeyFactory.CreateKey(new SubjectPublicKeyInfo(algorithm, ec.PublicKey));
+            }
+            info = new PrivateKeyInfo(algorithm, ec);
+        }
+        else
+        {
+            throw new ArgumentException("The PEM input must contain a supported RSA, EC, or ML-DSA private key.", nameof(Pem));
+        }
+
+        // Create and return .NET native RSA/EC key objects
+        AsymmetricAlgorithm key = PrivateKeyFactory.CreateKey(info) switch
+        {
             RsaPrivateCrtKeyParameters rsaPrivate => ConvertRsa(rsaPrivate),
-            // PKCS8 EC
             ECPrivateKeyParameters ecPrivate => ConvertEc(ecPrivate),
-            _ => throw new ArgumentException("The PEM input must contain a supported RSA or EC private key.", nameof(Pem))
+            _ => throw new ArgumentException("The PEM input must contain a supported RSA, EC, or ML-DSA private key.", nameof(Pem))
         };
 
         WriteObject(key);
@@ -78,16 +127,6 @@ public sealed class ConvertFromPemPrivateKeyCommand : PSCmdlet
         ECDsa ecdsa = ECDsa.Create();
         ecdsa.ImportParameters(parameters);
         return ecdsa;
-    }
-
-    private static AsymmetricAlgorithm ConvertKeyPair(AsymmetricCipherKeyPair keyPair)
-    {
-        return keyPair.Private switch
-        {
-            RsaPrivateCrtKeyParameters rsaPrivate => ConvertRsa(rsaPrivate),
-            ECPrivateKeyParameters ecPrivate => ConvertEc(ecPrivate),
-            _ => throw new ArgumentException("The PEM input must contain a supported RSA or EC private key.", nameof(keyPair))
-        };
     }
 
     private static ECCurve GetCurve(int fieldSize)
