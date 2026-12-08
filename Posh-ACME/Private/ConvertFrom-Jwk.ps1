@@ -1,6 +1,6 @@
 function ConvertFrom-Jwk {
     [CmdletBinding(DefaultParameterSetName='JSON')]
-    [OutputType('System.Security.Cryptography.AsymmetricAlgorithm')]
+    [OutputType('System.Security.Cryptography.AsymmetricAlgorithm','System.Collections.IDictionary')]
     param(
         [Parameter(ParameterSetName='JSON',Mandatory,Position=0,ValueFromPipeline)]
         [string]$JwkJson,
@@ -14,8 +14,7 @@ function ConvertFrom-Jwk {
     # Support enough of a subset of RFC 7515 to implement the ACME protocol (RFC 8555).
     # https://tools.ietf.org/html/rfc8555
 
-    # This basically includes RSA keys 2048-4096 bits and EC keys utilizing
-    # P-256, P-384, or P-521 curves.
+    # This includes RSA 2048-4096, EC P-256/384/521, and ML-DSA-44/65/87.
 
     Process {
 
@@ -28,8 +27,21 @@ function ConvertFrom-Jwk {
         if ([String]::IsNullOrWhiteSpace($Jwk.kty)) {
             throw "Invalid JWK. Missing 'kty' parameter."
         }
-        if ($Jwk.kty -notin 'RSA','EC') {
+        if ($Jwk.kty -notin 'RSA','EC','AKP') {
             throw "Invalid JWK. Unsupported 'kty' element found."
+        }
+
+        if ('AKP' -eq $Jwk.kty) {
+            # ConvertFrom-Json produces a PSCustomObject; CryptoHelper accepts dictionaries.
+            if ($Jwk -is [System.Collections.IDictionary]) {
+                $jwkData = $Jwk
+            } else {
+                $jwkData = @{}
+                foreach ($property in $Jwk.PSObject.Properties) {
+                    $jwkData[$property.Name] = $property.Value
+                }
+            }
+            return (ConvertTo-MLDsaKey -Jwk $jwkData)
         }
 
         # validate RSA parameters
