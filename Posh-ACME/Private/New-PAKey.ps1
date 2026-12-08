@@ -12,7 +12,7 @@ function New-PAKey {
     if ('Generate' -eq $PSCmdlet.ParameterSetName) {
 
         # KeyLength should have already been validated which means it should be a parseable
-        # [int] that may have an "ec-" prefix
+        # [int] that may have an "ec-" or "ml-dsa-" prefix
         if ($KeyLength -like 'ec-*') {
             $KeyType = 'EC'
             $KeySize = [int]::Parse($KeyLength.Substring(3))
@@ -29,6 +29,10 @@ function New-PAKey {
 
             $newKey = [Security.Cryptography.ECDsa]::Create($Curve)
 
+        } elseif ($KeyLength -like 'ml-dsa-*') {
+            Write-Debug "Creating new $KeyLength key"
+
+            $newKey = New-MLDsaKey -Algorithm $KeyLength.ToUpperInvariant()
         } else {
             $KeyType = 'RSA'
             $KeySize = [int]::Parse($KeyLength)
@@ -37,7 +41,11 @@ function New-PAKey {
             $newKey = [Security.Cryptography.RSACryptoServiceProvider]::new($KeySize)
         }
 
-        $outputKeyLength = $KeyLength
+        $outputKeyLength = if ($newKey -is [System.Collections.IDictionary]) {
+            $newKey.alg.ToLowerInvariant()
+        } else {
+            $KeyLength
+        }
 
     } else {
 
@@ -54,9 +62,13 @@ function New-PAKey {
         }
 
         # Determine the KeyLength value based on the imported key's properties.
-        $outputKeyLength = $newKey.KeySize.ToString()
-        if ($newKey -is [Security.Cryptography.ECDsa]) {
-            $outputKeyLength = "ec-$outputKeyLength"
+        if ($newKey -is [System.Collections.IDictionary]) {
+            $outputKeyLength = $newKey.alg.ToLowerInvariant()
+        } else {
+            $outputKeyLength = $newKey.KeySize.ToString()
+            if ($newKey -is [Security.Cryptography.ECDsa]) {
+                $outputKeyLength = "ec-$outputKeyLength"
+            }
         }
         Write-Debug "KeyLength parsed as $outputKeyLength"
 

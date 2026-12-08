@@ -22,6 +22,8 @@ Export-PAAccountKey [[-ID] <String>] -OutputFile <String> [-Force] [-LegacyForma
 
 The account key is saved as an unencrypted Base64 encoded PEM file in PKCS#8 format by default. Use `-LegacyFormat` to export RSA keys in PKCS#1 format or EC keys in SEC1 format instead.
 
+ML-DSA keys are exported as seed-only PKCS#8. Expanded-only ML-DSA keys cannot be imported because their seed cannot be recovered.
+
 ## Examples
 
 ### Example 1: Export the current account key
@@ -102,6 +104,7 @@ Accept wildcard characters: False
 
 ### -LegacyFormat
 Export the key in an algorithm-specific format: PKCS#1 for RSA keys or SEC1 for EC keys, rather than PKCS#8.
+For ML-DSA, warns and exports PKCS#8 instead.
 
 ```yaml
 Type: SwitchParameter

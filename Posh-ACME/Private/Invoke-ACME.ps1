@@ -9,8 +9,8 @@ function Invoke-ACME {
         [Parameter(ParameterSetName='Account',Mandatory,Position=2)]
         [PSTypeName('PoshACME.PAAccount')]$Account,
         [Parameter(ParameterSetName='RawKey',Mandatory,Position=2)]
-        [ValidateScript({Test-ValidKey $_ -ThrowOnFail})]
-        [Security.Cryptography.AsymmetricAlgorithm]$Key,
+        [ValidateScript({Test-ValidKey $_ -PrivateOnly -ThrowOnFail})]
+        [object]$Key,
         [switch]$NoRetry
     )
 
@@ -192,7 +192,8 @@ function Invoke-ACME {
         An existing ACME account object such as the output from Get-PAAccount.
 
     .PARAMETER Key
-        A raw RSA or EC key object. This is usually only necessary when creating a new ACME account.
+        A raw RSA or EC key object, or an ML-DSA key dictionary. This is usually only necessary when creating a new ACME account.
+        For providers without a public-only indicator, private key parameters must be exportable for validation.
 
     .PARAMETER NoRetry
         If specified, don't retry on bad nonce errors. Occasionally, the nonce provided in an ACME message will be rejected. By default, this function requests a new nonce once and tries to send the message again before giving up.

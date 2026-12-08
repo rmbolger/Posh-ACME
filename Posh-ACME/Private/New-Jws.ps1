@@ -6,6 +6,8 @@ function New-Jws {
         [Security.Cryptography.AsymmetricAlgorithm]$Key,
         [Parameter(Mandatory, ParameterSetName='HMAC', Position=0)]
         [Security.Cryptography.HMAC]$HMAC,
+        [Parameter(Mandatory, ParameterSetName='MLDsa', Position=0)]
+        [System.Collections.IDictionary]$MLDsaKey,
         [Parameter(Mandatory, Position=1)]
         [System.Collections.IDictionary]$Header,
         [Parameter(Mandatory, Position=2)]
@@ -23,10 +25,15 @@ function New-Jws {
     # cater to making JWS messages for the ACME protocol.
     # https://tools.ietf.org/html/rfc8555
 
-    if ('Asymmetric' -eq $PSCmdlet.ParameterSetName) {
+    if ($PSCmdlet.ParameterSetName -in 'Asymmetric','MLDsa') {
 
         # validate the key type
-        if ($Key -is [Security.Cryptography.RSA]) {
+        if ('MLDsa' -eq $PSCmdlet.ParameterSetName) {
+            $MLDsaKey = ConvertTo-MLDsaKey -Jwk $MLDsaKey
+            if (-not $MLDsaKey.Contains('priv')) {
+                throw "Supplied Key has no private key portion."
+            }
+        } elseif ($Key -is [Security.Cryptography.RSA]) {
 
             try {
                 $KeySize = $Key.KeySize
@@ -64,14 +71,18 @@ function New-Jws {
             catch { throw "Supplied Key has no private key portion." }
 
         } else {
-            throw "Unsupported Key type. Must be RSA or ECDsa"
+            throw "Unsupported Key type. Must be RSA, ECDsa, or ML-DSA"
         }
 
         # validate the headers
         if (-not $NoHeaderValidation) {
 
-            if ('alg' -notin $Header.Keys -or $Header.alg -notin 'RS256','ES256','ES384','ES512') {
+            if ('alg' -notin $Header.Keys -or $Header.alg -notin 'RS256','ES256','ES384','ES512','ML-DSA-44','ML-DSA-65','ML-DSA-87') {
                 throw "Missing or invalid 'alg' in supplied Header"
+            }
+
+            if ($MLDsaKey -and $Header.alg -cne $MLDsaKey.alg) {
+                throw "Supplied ML-DSA Key does not match 'alg' ($($Header.alg)) in supplied Header."
             }
 
             # Make sure header 'alg' matches key type.
@@ -146,6 +157,10 @@ function New-Jws {
         # create the signature
         Write-Debug "Signing message using EC with $HashAlgo"
         $SignedBytes = $Key.SignData($MessageBytes, $HashAlgo)
+    }
+    elseif ($MLDsaKey) {
+        Write-Debug "Signing message using $($MLDsaKey.alg)"
+        $SignedBytes = Get-MLDsaSignature -Jwk $MLDsaKey -Data $MessageBytes
     }
     else {
         # we must be using the passed in HMAC

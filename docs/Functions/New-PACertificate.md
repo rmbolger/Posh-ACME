@@ -217,6 +217,7 @@ Accept wildcard characters: False
 The type and size of private key to use for the account associated with this certificate.
 For RSA keys, specify a number between 2048-4096 (divisible by 128).
 For ECC keys, specify 'ec-256', 'ec-384', 'or ec-521'.
+For ML-DSA keys, specify 'ml-dsa-44', 'ml-dsa-65', or 'ml-dsa-87'.
 NOTE: CAs may not support all key sizes.
 When a new account is created, the current server's `AccountKeyLength` preference from `Set-PAServer` is used if this parameter is omitted; otherwise, the default is `ec-384`.
 

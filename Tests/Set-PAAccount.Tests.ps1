@@ -29,6 +29,7 @@ Describe "Set-PAAccount" {
         It "Rejects invalid preference values" {
             { Set-PAAccount -ID 'acct1' -NoSwitch -CertKeyLength 'ec-128' } | Should -Throw
             { Set-PAAccount -ID 'acct1' -NoSwitch -CertKeyLength '3000' } | Should -Throw
+            { Set-PAAccount -ID 'acct1' -NoSwitch -CertKeyLength 'ml-dsa-65' } | Should -Throw '*account keys only*'
         }
 
         It "Does not allow the preference with key rollover" {

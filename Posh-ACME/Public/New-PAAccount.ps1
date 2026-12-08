@@ -10,7 +10,7 @@ function New-PAAccount {
         [string]$KeyLength='ec-384',
         [AllowNull()]
         [AllowEmptyString()]
-        [ValidateScript({[string]::IsNullOrEmpty($_) -or (Test-ValidKeyLength $_ -ThrowOnFail)})]
+        [ValidateScript({[string]::IsNullOrEmpty($_) -or (Test-ValidKeyLength $_ -ForCertificate -ThrowOnFail)})]
         [string]$CertKeyLength,
         [Parameter(ParameterSetName='ImportKey',Mandatory)]
         [string]$KeyFile,
@@ -117,6 +117,7 @@ function New-PAAccount {
     if     ($acctKey.KeyLength -eq 'ec-256') { $alg = 'ES256' }
     elseif ($acctKey.KeyLength -eq 'ec-384') { $alg = 'ES384' }
     elseif ($acctKey.KeyLength -eq 'ec-521') { $alg = 'ES512' }
+    elseif ($acctKey.KeyLength -like 'ml-dsa-*') { $alg = $acctKey.Key.alg }
 
     # build the protected header for the request
     $header = @{

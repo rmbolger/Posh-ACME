@@ -75,6 +75,46 @@ Describe "New-PAKey" {
             }
         }
 
+        Context 'ML-DSA' {
+            It 'Completes ML-DSA lengths for accounts but not certificates' -TestCases @(
+                @{ Command = 'New-PAAccount -KeyLength ml-dsa'; Expected = $true }
+                @{ Command = 'New-PACertificate -AccountKeyLength ml-dsa'; Expected = $true }
+                @{ Command = 'New-PAOrder -KeyLength ml-dsa'; Expected = $false }
+                @{ Command = 'New-PACertificate -CertKeyLength ml-dsa'; Expected = $false }
+            ) {
+                $matches = [Management.Automation.CommandCompletion]::CompleteInput(
+                    $Command, $Command.Length, $null).CompletionMatches.CompletionText
+                if ($Expected) {
+                    $matches | Should -BeExactly @('ml-dsa-44', 'ml-dsa-65', 'ml-dsa-87')
+                } else {
+                    $matches | Should -BeNullOrEmpty
+                }
+            }
+
+            It 'Generates and imports <KeyLength> account keys' -TestCases @(
+                @{ KeyLength = 'ml-dsa-44' }
+                @{ KeyLength = 'ML-DSA-65' }
+                @{ KeyLength = 'ml-dsa-87' }
+            ) {
+                InModuleScope Posh-ACME -Parameters @{ KeyLength = $KeyLength } {
+                    param($KeyLength)
+                    $result = New-PAKey $KeyLength
+                    $result.Key | Should -BeOfType 'System.Collections.IDictionary'
+                    $result.KeyLength | Should -BeExactly $KeyLength.ToLowerInvariant()
+                    $result.JwkKey.alg | Should -BeExactly $KeyLength.ToUpperInvariant()
+                    $result.JwkPubKey.PSObject.Properties.Name | Should -BeExactly @('alg', 'kty', 'pub')
+
+                    $path = Join-Path $TestDrive "$KeyLength.pem"
+                    ConvertTo-PemPrivateKey -Jwk $result.Key | Set-Content $path -NoNewline
+                    $imported = New-PAKey -KeyFile $path
+                    $imported.KeyLength | Should -BeExactly $result.KeyLength
+                    $imported.JwkKey.priv | Should -BeExactly $result.JwkKey.priv
+                    $imported.JwkPubKey.pub | Should -BeExactly $result.JwkPubKey.pub
+                    $imported.JwkThumbprint | Should -BeExactly $result.JwkThumbprint
+                }
+            }
+        }
+
         It "Generates ec-384 key" {
             InModuleScope Posh-ACME {
                 $result = New-PAKey 'ec-384'

@@ -232,6 +232,7 @@ Accept wildcard characters: False
 The type and size of private key to use.
 For RSA keys, specify a number between 2048-4096 (divisible by 128).
 For ECC keys, specify 'ec-256', 'ec-384', 'or ec-521'.
+For ML-DSA keys, specify 'ml-dsa-44', 'ml-dsa-65', or 'ml-dsa-87'.
 NOTE: CAs may not support all key sizes.
 During key rollover, the current server's `AccountKeyLength` preference from `Set-PAServer` is used if this parameter is omitted; otherwise, the default is `ec-384`.
 
@@ -268,7 +269,7 @@ Accept wildcard characters: False
 ```
 
 ### -KeyFile
-The path to an existing EC or RSA private key file.
+The path to an existing EC, RSA, or ML-DSA private key PEM file. ML-DSA keys must contain the seed.
 This will attempt to use the specified key as the new ACME account key.
 
 ```yaml

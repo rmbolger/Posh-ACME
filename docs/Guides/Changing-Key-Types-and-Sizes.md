@@ -34,6 +34,8 @@ Use the overrides or key type explicitly in your commands when you need predicta
 
 Posh-ACME accepts `ec-256`, `ec-384`, and `ec-521` for EC curves, and RSA sizes `2048`, `3072`, and `4096`. The CA may accept a smaller subset; for example, [Let's Encrypt supports](https://letsencrypt.org/docs/integration-guide/#supported-key-algorithms) P-256 and P-384 and RSA 2048, 3072, and 4096. Check your CA's current policy and test compatibility with your applications and clients before deploying.
 
+For account keys, Posh-ACME also accepts `ml-dsa-44`, `ml-dsa-65`, and `ml-dsa-87` when the ACME server supports the corresponding ML-DSA algorithm. ML-DSA certificate keys are not currently supported.
+
 ## Find your current keys
 
 Run these commands under the same OS user and Posh-ACME configuration used for issuance and renewal. Select the appropriate ACME server first, then inspect its accounts:

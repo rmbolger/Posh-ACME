@@ -19,7 +19,7 @@ function Set-PAAccount {
         [Parameter(ParameterSetName='Edit')]
         [AllowNull()]
         [AllowEmptyString()]
-        [ValidateScript({[string]::IsNullOrEmpty($_) -or (Test-ValidKeyLength $_ -ThrowOnFail)})]
+        [ValidateScript({[string]::IsNullOrEmpty($_) -or (Test-ValidKeyLength $_ -ForCertificate -ThrowOnFail)})]
         [string]$CertKeyLength,
         [Parameter(ParameterSetName='Edit')]
         [switch]$Force,
@@ -202,6 +202,7 @@ function Set-PAAccount {
             } else {
                 # generate a new account key
                 $newKey = New-PAKey $KeyLength
+                $KeyLength = $newKey.KeyLength
             }
 
             # create the algorithm identifier as described by
@@ -213,6 +214,7 @@ function Set-PAAccount {
             if     ($KeyLength -eq 'ec-256') { $alg = 'ES256' }
             elseif ($KeyLength -eq 'ec-384') { $alg = 'ES384' }
             elseif ($KeyLength -eq 'ec-521') { $alg = 'ES512' }
+            elseif ($KeyLength -like 'ml-dsa-*') { $alg = $newKey.Key.alg }
 
             # build the inner header
             $innerHead = @{

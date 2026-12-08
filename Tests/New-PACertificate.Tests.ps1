@@ -50,7 +50,12 @@ Describe "New-PACertificate" {
                 location = 'https://acme.test/directory'
                 IgnoreContact = $false
             }
+
             Mock -ModuleName Posh-ACME Get-PAServer { return $fakeServer }
+        }
+
+        It 'Rejects ML-DSA certificate key lengths' {
+            { New-PACertificate 'example.net' -CertKeyLength 'ml-dsa-44' } | Should -Throw '*account keys only*'
         }
 
         It "Uses ec-384 for a newly created account by default" {

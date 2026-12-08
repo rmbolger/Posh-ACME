@@ -83,5 +83,6 @@ Describe "New-PAAccount" {
     It "Rejects invalid certificate key preferences" {
         { New-PAAccount -Force -CertKeyLength 'ec-128' } | Should -Throw
         { New-PAAccount -Force -CertKeyLength '3000' } | Should -Throw
+        { New-PAAccount -Force -CertKeyLength 'ml-dsa-44' } | Should -Throw '*account keys only*'
     }
 }

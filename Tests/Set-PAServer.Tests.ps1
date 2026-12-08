@@ -151,6 +151,7 @@ Describe "Set-PAServer" {
         It "Rejects invalid key length preferences" {
             { Set-PAServer -Name 'srvr1' -NoRefresh -AccountKeyLength 'ec-128' } | Should -Throw
             { Set-PAServer -Name 'srvr1' -NoRefresh -CertKeyLength '3000' } | Should -Throw
+            { Set-PAServer -Name 'srvr1' -NoRefresh -CertKeyLength 'ml-dsa-87' } | Should -Throw '*account keys only*'
         }
     }
 }
