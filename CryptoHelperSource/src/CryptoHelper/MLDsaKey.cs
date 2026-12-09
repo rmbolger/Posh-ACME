@@ -26,15 +26,19 @@ internal static class MLDsaKey
     }
 
     internal static IDictionary FromPrivateKeyInfo(PrivateKeyInfo info)
+        => FromPrivateKey(ReadPrivateKeyInfo(info));
+
+    internal static MLDsaPrivateKeyParameters ReadPrivateKeyInfo(PrivateKeyInfo info)
     {
         if (info.PrivateKeyAlgorithm.Parameters is not null)
             throw new ArgumentException("ML-DSA private key algorithm parameters must be absent.");
 
         var key = (MLDsaPrivateKeyParameters)PrivateKeyFactory.CreateKey(info);
-        IDictionary jwk = FromPrivateKey(key);
+        if (key.GetSeed() is null)
+            throw new ArgumentException("ML-DSA private key must contain the 32-byte seed; expanded-only keys are not supported.");
         if (info.HasPublicKey && !Arrays.FixedTimeEquals(info.PublicKey.GetOctets(), key.GetPublicKeyEncoded()))
             throw new ArgumentException("ML-DSA private key contains a mismatched public key.");
-        return jwk;
+        return key;
     }
 
     internal static IDictionary CreateJwk(string algorithm, byte[] publicKey, byte[]? seed)

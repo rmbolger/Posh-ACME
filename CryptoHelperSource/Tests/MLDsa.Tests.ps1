@@ -138,6 +138,8 @@ Describe 'CryptoHelper ML-DSA' {
         $seed = ConvertFrom-TestBase64Url $key.priv
         $pem = New-TestMLDsaPem (New-TestDer 0x80 $seed) (ConvertFrom-TestBase64Url $other.pub)
         { ConvertFrom-PemPrivateKey $pem } | Should -Throw '*mismatched public key*'
+        { New-Csr -KeyLength 'ml-dsa-44' -Subject '' -PrivateKeyPem $pem } |
+            Should -Throw '*mismatched public key*'
     }
 
     It 'Accepts consistent seed-and-expanded PKCS#8 and rejects expanded-only or inconsistent keys' -Skip:(-not ('System.Security.Cryptography.MLDsa' -as [type])) {
@@ -150,10 +152,17 @@ Describe 'CryptoHelper ML-DSA' {
         $imported = ConvertFrom-PemPrivateKey (New-TestMLDsaPem $both $null)
         $imported.pub | Should -BeExactly $key.pub
         $imported.priv | Should -BeExactly $key.priv
+        $request = New-Csr -KeyLength 'ml-dsa-44' -Subject 'CN=example.com' `
+            -PrivateKeyPem (New-TestMLDsaPem $both $null)
+        (Get-CsrDetail $request.RequestPem).KeyLength | Should -BeExactly 'ml-dsa-44'
         $expandedOnly = New-TestMLDsaPem (New-TestDer 0x04 $expanded) $null
         { ConvertFrom-PemPrivateKey $expandedOnly } | Should -Throw '*expanded-only*'
+        { New-Csr -KeyLength 'ml-dsa-44' -Subject '' -PrivateKeyPem $expandedOnly } |
+            Should -Throw '*expanded-only*'
         $expanded[0] = $expanded[0] -bxor 1
         $both = New-TestDer 0x30 ([byte[]]((New-TestDer 0x04 $seed) + (New-TestDer 0x04 $expanded)))
         { ConvertFrom-PemPrivateKey (New-TestMLDsaPem $both $null) } | Should -Throw
+        { New-Csr -KeyLength 'ml-dsa-44' -Subject '' -PrivateKeyPem (New-TestMLDsaPem $both $null) } |
+            Should -Throw
     }
 }

@@ -9,6 +9,41 @@ Describe 'New-Pfx' {
         $chainPem = [regex]::Matches((Get-Content (Join-Path $fixtureRoot 'chain0.cer') -Raw),
             '-----BEGIN CERTIFICATE-----.*?-----END CERTIFICATE-----',
             [Text.RegularExpressions.RegexOptions]::Singleline)
+        $mldsaType = 'System.Security.Cryptography.MLDsa' -as [type]
+        $hasNativeMLDsa = $null -ne $mldsaType -and $mldsaType::IsSupported
+    }
+
+    It 'Packages an ML-DSA certificate and matching private key' -Skip:(-not ('System.Security.Cryptography.MLDsa' -as [type])) {
+        if (-not $hasNativeMLDsa) { Set-ItResult -Skipped -Because 'Native ML-DSA is unavailable'; return }
+        $key = New-MLDsaKey 'ML-DSA-44'
+        $keyPem = ConvertTo-PemPrivateKey -Jwk $key
+        $native = $mldsaType::ImportFromPem($keyPem)
+        $cert = $null
+        $imported = $null
+        $importedKey = $null
+        try {
+            $request = [Security.Cryptography.X509Certificates.CertificateRequest]::new('CN=example.com', $native)
+            $san = [Security.Cryptography.X509Certificates.SubjectAlternativeNameBuilder]::new()
+            $san.AddDnsName('example.com')
+            $request.CertificateExtensions.Add($san.Build())
+            $cert = $request.CreateSelfSigned([DateTimeOffset]::UtcNow.AddDays(-1), [DateTimeOffset]::UtcNow.AddDays(1))
+            $certPem = $cert.ExportCertificatePem()
+            $details = Get-CertDetail $certPem
+            $details.Subject | Should -BeExactly 'CN=example.com'
+            $details.AllSANs | Should -BeExactly 'example.com'
+
+            $pfx = New-Pfx -CertificatePem $certPem -PrivateKeyPem $keyPem -Password 'test-password'
+            $imported = [Security.Cryptography.X509Certificates.X509CertificateLoader]::LoadPkcs12($pfx, 'test-password')
+            $importedKey = $imported.GetMLDsaPrivateKey()
+            $publicKey = [Convert]::ToBase64String($importedKey.ExportMLDsaPublicKey()).
+                TrimEnd('=').Replace('+', '-').Replace('/', '_')
+            $publicKey | Should -BeExactly $key.pub
+        } finally {
+            if ($importedKey) { $importedKey.Dispose() }
+            if ($imported) { $imported.Dispose() }
+            if ($cert) { $cert.Dispose() }
+            $native.Dispose()
+        }
     }
 
     It 'Preserves leaf-first certificate order in the PFX' -Skip:(!$IsCoreCLR) {

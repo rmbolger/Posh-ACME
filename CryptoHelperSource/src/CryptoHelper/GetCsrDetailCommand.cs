@@ -127,6 +127,11 @@ public sealed class GetCsrDetailCommand : PSCmdlet
             return rsaKey.Modulus.BitLength.ToString();
         }
 
+        if (publicKey is MLDsaPublicKeyParameters mlDsaKey)
+        {
+            return mlDsaKey.Parameters.Name.ToLowerInvariant();
+        }
+
         if (publicKey is ECPublicKeyParameters ecKey)
         {
             var supportedCurves = new[]

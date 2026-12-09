@@ -13,6 +13,8 @@ using Org.BouncyCastle.Crypto.Parameters;
 using Org.BouncyCastle.Math.EC.Multiplier;
 using Org.BouncyCastle.Pkcs;
 using Org.BouncyCastle.Security;
+using Org.BouncyCastle.Utilities.IO.Pem;
+using OpenSslPemReader = Org.BouncyCastle.OpenSsl.PemReader;
 
 namespace CryptoHelper;
 
@@ -49,6 +51,15 @@ public sealed class NewCsrCommand : PSCmdlet
         {
             keyPair = ReadKeyPair(PrivateKeyPem);
             signatureAlgorithm = GetSignatureAlgorithm(KeyLength);
+            if (keyPair.Private is MLDsaPrivateKeyParameters mlDsaPrivate)
+            {
+                if (!string.Equals(mlDsaPrivate.Parameters.Name, KeyLength, StringComparison.OrdinalIgnoreCase))
+                    throw new ArgumentException("ML-DSA private key does not match the requested key length.", nameof(KeyLength));
+            }
+            else if (KeyLength.StartsWith("ml-dsa-", StringComparison.OrdinalIgnoreCase))
+            {
+                throw new ArgumentException("Private key does not match the requested ML-DSA key length.", nameof(KeyLength));
+            }
         }
         else
         {
@@ -65,14 +76,13 @@ public sealed class NewCsrCommand : PSCmdlet
         // prep the extensions
         var extensions = new Dictionary<DerObjectIdentifier, X509Extension>
         {
-            // Key usage: DigitalSignature and optionally KeyEncipherment for non-EC keys
+            // ML-DSA and EC keys are signing-only; RSA keys may also encipher.
             [X509Extensions.KeyUsage] = new X509Extension(
                 true,
                 new DerOctetString(new KeyUsage(
                     KeyUsage.DigitalSignature |
-                    (KeyLength.StartsWith("ec-", StringComparison.OrdinalIgnoreCase)
-                        ? 0
-                        : KeyUsage.KeyEncipherment))))
+                    (KeyLength.StartsWith("ec-", StringComparison.OrdinalIgnoreCase) ||
+                     keyPair.Public is MLDsaPublicKeyParameters ? 0 : KeyUsage.KeyEncipherment))))
         };
 
         // build the SAN list
@@ -137,6 +147,16 @@ public sealed class NewCsrCommand : PSCmdlet
     private static (AsymmetricCipherKeyPair KeyPair, string SignatureAlgorithm) GenerateKeyPair(string keyLength)
     {
         var random = new SecureRandom();
+        if (keyLength.StartsWith("ml-dsa-", StringComparison.OrdinalIgnoreCase))
+        {
+            string algorithm = keyLength.ToUpperInvariant();
+            MLDsaParameters parameters = MLDsaKey.GetParameters(algorithm);
+            byte[] seed = new byte[32];
+            random.NextBytes(seed);
+            var privateKey = MLDsaPrivateKeyParameters.FromSeed(parameters, seed);
+            return (new AsymmetricCipherKeyPair(privateKey.GetPublicKey(), privateKey), algorithm);
+        }
+
         if (keyLength.StartsWith("ec-", StringComparison.OrdinalIgnoreCase))
         {
             if (!int.TryParse(keyLength.Substring(3), out int keySize))
@@ -173,6 +193,11 @@ public sealed class NewCsrCommand : PSCmdlet
             "ec-256" => "SHA256WITHECDSA",
             "ec-384" => "SHA384WITHECDSA",
             "ec-521" => "SHA512WITHECDSA",
+            "ml-dsa-44" => "ML-DSA-44",
+            "ml-dsa-65" => "ML-DSA-65",
+            "ml-dsa-87" => "ML-DSA-87",
+            _ when keyLength.StartsWith("ml-dsa-", StringComparison.OrdinalIgnoreCase) =>
+                throw new ArgumentException($"Unsupported ML-DSA key size: {keyLength}", nameof(keyLength)),
             _ when keyLength.StartsWith("ec-", StringComparison.OrdinalIgnoreCase) =>
                 throw new ArgumentException($"Unsupported EC key size: {keyLength}", nameof(keyLength)),
             _ => "SHA256WITHRSA"
@@ -181,8 +206,23 @@ public sealed class NewCsrCommand : PSCmdlet
 
     private static AsymmetricCipherKeyPair ReadKeyPair(string pem)
     {
-        using var input = new StringReader(pem);
-        var reader = new Org.BouncyCastle.OpenSsl.PemReader(input);
+        // Inspect PKCS#8 before using OpenSSL's reader, which ignores its optional public key.
+        using var rawReader = new Org.BouncyCastle.Utilities.IO.Pem.PemReader(new StringReader(pem));
+        PemObject? pemObject = rawReader.ReadPemObject();
+        if (pemObject?.Type == "PRIVATE KEY")
+        {
+            PrivateKeyInfo info = PrivateKeyInfo.GetInstance(pemObject.Content);
+            var oid = info.PrivateKeyAlgorithm.Algorithm;
+            if (oid.Equals(NistObjectIdentifiers.id_ml_dsa_44) ||
+                oid.Equals(NistObjectIdentifiers.id_ml_dsa_65) ||
+                oid.Equals(NistObjectIdentifiers.id_ml_dsa_87))
+            {
+                var privateKey = MLDsaKey.ReadPrivateKeyInfo(info);
+                return new AsymmetricCipherKeyPair(privateKey.GetPublicKey(), privateKey);
+            }
+        }
+
+        using var reader = new OpenSslPemReader(new StringReader(pem));
         object? parsed = reader.ReadObject();
         if (parsed is AsymmetricCipherKeyPair keyPair)
         {
@@ -203,7 +243,7 @@ public sealed class NewCsrCommand : PSCmdlet
             return new AsymmetricCipherKeyPair(publicKey, ecPrivate);
         }
 
-        throw new ArgumentException("The PEM input must contain a supported RSA or EC private key.", nameof(pem));
+        throw new ArgumentException("The PEM input must contain a supported RSA, EC, or ML-DSA private key.", nameof(pem));
     }
 
     private static string ExportPrivateKey(AsymmetricCipherKeyPair keyPair)
@@ -216,6 +256,11 @@ public sealed class NewCsrCommand : PSCmdlet
         if (keyPair.Private is RsaPrivateCrtKeyParameters rsaPrivate)
         {
             return CryptoEncoding.ToPem("PRIVATE KEY", CryptoEncoding.EncodeRsaPrivateKey(rsaPrivate));
+        }
+
+        if (keyPair.Private is MLDsaPrivateKeyParameters mlDsaPrivate)
+        {
+            return CryptoEncoding.ToPem("PRIVATE KEY", CryptoEncoding.EncodeMldsaPrivateKey(mlDsaPrivate));
         }
 
         throw new ArgumentException("Unsupported private key type.", nameof(keyPair));

@@ -59,6 +59,12 @@ internal static class CryptoEncoding
         return privateKeyInfo.GetDerEncoded();
     }
 
+    internal static byte[] EncodeMldsaPrivateKey(MLDsaPrivateKeyParameters privateKey)
+    {
+        // Encode the ML-DSA private key using the PKCS#8 format
+        return PrivateKeyInfoFactory.CreatePrivateKeyInfo(privateKey).GetDerEncoded();
+    }
+
     internal static string ToPem(string label, byte[] encoded)
     {
         // Encode the given byte array into a PEM-formatted string with the
