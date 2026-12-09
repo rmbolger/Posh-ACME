@@ -148,10 +148,12 @@ Describe "Set-PAServer" {
             $server.CertKeyLength | Should -BeExactly '4096'
         }
 
-        It "Rejects invalid key length preferences" {
+        It "Rejects invalid preferences and accepts ML-DSA certificate keys" {
             { Set-PAServer -Name 'srvr1' -NoRefresh -AccountKeyLength 'ec-128' } | Should -Throw
             { Set-PAServer -Name 'srvr1' -NoRefresh -CertKeyLength '3000' } | Should -Throw
-            { Set-PAServer -Name 'srvr1' -NoRefresh -CertKeyLength 'ml-dsa-87' } | Should -Throw '*account keys only*'
+
+            Set-PAServer -Name 'srvr1' -NoRefresh -CertKeyLength 'ml-dsa-87'
+            (Get-PAServer).CertKeyLength | Should -BeExactly 'ml-dsa-87'
         }
     }
 }

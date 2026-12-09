@@ -36,22 +36,27 @@ Describe "New-PAOrder" {
         $order.KeyLength | Should -BeExactly '3072'
     }
 
-    It 'Rejects ML-DSA certificate keys by length or PEM import' {
-        { New-PAOrder -Domain 'example.net' -KeyLength 'ml-dsa-44' -Force } | Should -Throw '*account keys only*'
+    It 'Accepts ML-DSA certificate keys by length or PEM import' {
+        $order = New-PAOrder -Domain 'example.net' -KeyLength 'ml-dsa-44' -Force
+        $order.KeyLength | Should -BeExactly 'ml-dsa-44'
+
         $keyFile = Join-Path $TestDrive 'mldsa-cert-key.pem'
         InModuleScope Posh-ACME -Parameters @{ KeyFile = $keyFile } {
             param($KeyFile)
             $key = New-MLDsaKey -Algorithm 'ML-DSA-44'
             ConvertTo-PemPrivateKey -Jwk $key | Set-Content $KeyFile -NoNewline
         }
-        { New-PAOrder -Domain 'example.net' -KeyFile $keyFile -Force } | Should -Throw '*account keys only*'
+        $order = New-PAOrder -Domain 'example.net' -KeyFile $keyFile -Force
+        $order.KeyLength | Should -BeExactly 'ml-dsa-44'
+        Test-Path (Join-Path $order.Folder 'cert.key') | Should -BeTrue
     }
 
-    It 'Rejects an unsupported certificate key default before creating an order' {
+    It 'Uses an ML-DSA certificate key default' {
         $oldLength = $fakeAcct.CertKeyLength
         try {
             $fakeAcct | Add-Member 'CertKeyLength' 'ml-dsa-44' -Force
-            { New-PAOrder -Domain 'example.net' -Force } | Should -Throw '*account keys only*'
+            $order = New-PAOrder -Domain 'example.net' -Force
+            $order.KeyLength | Should -BeExactly 'ml-dsa-44'
         } finally {
             $fakeAcct | Add-Member 'CertKeyLength' $oldLength -Force
         }

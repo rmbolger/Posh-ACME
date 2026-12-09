@@ -132,9 +132,12 @@ function Revoke-PACertificate {
         if ($certKey) {
             Write-Debug "Attempting to use cert key"
 
-            # determine the alg from the key
+            # ML-DSA keys are represented as JWK dictionaries; RSA and EC keys
+            # remain native .NET objects.
             $alg = 'RS256'
-            if ($certKey -is [Security.Cryptography.ECDsa]) {
+            if ($certKey -is [System.Collections.IDictionary]) {
+                $alg = $certKey.alg
+            } elseif ($certKey -is [Security.Cryptography.ECDsa]) {
                 if     ($certKey.KeySize -eq 256) { $alg = 'ES256' }
                 elseif ($certKey.KeySize -eq 384) { $alg = 'ES384' }
                 elseif ($certKey.KeySize -eq 521) { $alg = 'ES512' }

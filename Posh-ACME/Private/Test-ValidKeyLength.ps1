@@ -3,8 +3,7 @@ function Test-ValidKeyLength {
     param(
         [Parameter(Mandatory)]
         [string]$KeyLength,
-        [switch]$ThrowOnFail,
-        [switch]$ForCertificate
+        [switch]$ThrowOnFail
     )
 
     # For RSA keys, Windows supports a huge range of key sizes. But LE's current Boulder server only supports
@@ -17,16 +16,10 @@ function Test-ValidKeyLength {
     # For EC keys, LE's current Boulder server only supports P-256 and P-384, but we'll
     # also allow P-521 for other CAs or when Boulder supports it eventually.
 
-    # For ML-DSA, we're going to support all 3 key sizes described in FIPS 204:
-    # ml-dsa-44, ml-dsa-65, ml-dsa-87
-    # https://www.rfc-editor.org/info/rfc9964/
-
+    # Accept the standardized ML-DSA parameter sets for account and certificate keys.
+    # https://www.rfc-editor.org/rfc/rfc9881.html
     if ($KeyLength -in 'ml-dsa-44','ml-dsa-65','ml-dsa-87') {
-        if (-not $ForCertificate) { return $true }
-        if ($ThrowOnFail) {
-            throw [Management.Automation.ValidationMetadataException] "ML-DSA is supported for account keys only."
-        }
-        return $false
+        return $true
     }
 
     # short circuit supported EC keys and common RSA keys
@@ -34,10 +27,7 @@ function Test-ValidKeyLength {
         return $true
     }
 
-    $errorMessage = "Must be 'ec-256','ec-384','ec-521' for EC keys or between 2048-4096 (divisible by 128) for RSA keys"
-    if (-not $ForCertificate) {
-        $errorMessage += " or 'ml-dsa-44','ml-dsa-65','ml-dsa-87' for ML-DSA account keys"
-    }
+    $errorMessage = "Must be 'ec-256','ec-384','ec-521' for EC keys or between 2048-4096 (divisible by 128) for RSA keys or 'ml-dsa-44','ml-dsa-65','ml-dsa-87' for ML-DSA keys"
 
     # everything else should at least be a parseable integer
     try { $len = [int]::Parse($KeyLength) }

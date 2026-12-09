@@ -117,6 +117,7 @@ Accept wildcard characters: False
 The default certificate private key length to use with this account when creating new orders.
 For RSA keys, specify a number between 2048-4096 (divisible by 128).
 For ECC keys, specify 'ec-256', 'ec-384', or 'ec-521'.
+For ML-DSA keys, specify 'ml-dsa-44', 'ml-dsa-65', or 'ml-dsa-87'.
 NOTE: CAs may not support all key sizes.
 This account preference takes precedence over the current server's `CertKeyLength` preference and the module default. Explicit `-CertKeyLength` or `-KeyLength` parameters on certificate/order creation commands take precedence over this preference.
 Pass `$null` (or an empty string) to leave the account preference unset and use the next applicable default.

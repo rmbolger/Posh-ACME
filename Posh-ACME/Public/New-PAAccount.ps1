@@ -10,7 +10,7 @@ function New-PAAccount {
         [string]$KeyLength='ec-384',
         [AllowNull()]
         [AllowEmptyString()]
-        [ValidateScript({[string]::IsNullOrEmpty($_) -or (Test-ValidKeyLength $_ -ForCertificate -ThrowOnFail)})]
+        [ValidateScript({[string]::IsNullOrEmpty($_) -or (Test-ValidKeyLength $_ -ThrowOnFail)})]
         [string]$CertKeyLength,
         [Parameter(ParameterSetName='ImportKey',Mandatory)]
         [string]$KeyFile,

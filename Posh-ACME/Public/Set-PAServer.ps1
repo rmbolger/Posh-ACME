@@ -23,7 +23,7 @@ function Set-PAServer {
         [string]$AccountKeyLength,
         [AllowNull()]
         [AllowEmptyString()]
-        [ValidateScript({[string]::IsNullOrEmpty($_) -or (Test-ValidKeyLength $_ -ForCertificate -ThrowOnFail)})]
+        [ValidateScript({[string]::IsNullOrEmpty($_) -or (Test-ValidKeyLength $_ -ThrowOnFail)})]
         [string]$CertKeyLength,
         [switch]$NoRefresh,
         [switch]$NoSwitch

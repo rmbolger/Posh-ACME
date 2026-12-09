@@ -10,7 +10,7 @@ function New-PAOrder {
         [Alias('CSRString')]
         [string]$CSRPath,
         [Parameter(ParameterSetName='FromScratch',Position=1)]
-        [ValidateScript({Test-ValidKeyLength $_ -ForCertificate -ThrowOnFail})]
+        [ValidateScript({Test-ValidKeyLength $_ -ThrowOnFail})]
         [string]$KeyLength='3072',
         [Parameter(ParameterSetName='ImportKey',Mandatory)]
         [string]$KeyFile,
@@ -79,7 +79,7 @@ function New-PAOrder {
             $server.CertKeyLength
         }
         if ($preferredKeyLength) {
-            Test-ValidKeyLength $preferredKeyLength -ForCertificate -ThrowOnFail | Out-Null
+            Test-ValidKeyLength $preferredKeyLength -ThrowOnFail | Out-Null
             $KeyLength = $preferredKeyLength
         }
     }
@@ -106,7 +106,7 @@ function New-PAOrder {
         try {
             # we don't actually care about the key object, just the parsed length
             $keyObj = New-PAKey -KeyFile $KeyFile
-            Test-ValidKeyLength $keyObj.KeyLength -ForCertificate -ThrowOnFail | Out-Null
+            Test-ValidKeyLength $keyObj.KeyLength -ThrowOnFail | Out-Null
             $KeyLength = $keyObj.KeyLength
         }
         catch { $PSCmdlet.ThrowTerminatingError($_) }

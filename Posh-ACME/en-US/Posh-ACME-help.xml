@@ -2656,7 +2656,7 @@ Invoke-HttpChallengeListener -ListenerPrefixes $prefixes</dev:code>
         <command:parameter required="false" variableLength="true" globbing="false" pipelineInput="False" position="named" aliases="none">
           <maml:name>CertKeyLength</maml:name>
           <maml:description>
-            <maml:para>The default certificate private key length to use with this account when creating new orders. For RSA keys, specify a number between 2048-4096 (divisible by 128). For ECC keys, specify 'ec-256', 'ec-384', or 'ec-521'. NOTE: CAs may not support all key sizes. This account preference takes precedence over the current server's `CertKeyLength` preference and the module default. Explicit `-CertKeyLength` or `-KeyLength` parameters on certificate/order creation commands take precedence over this preference. Pass `$null` (or an empty string) to leave the account preference unset and use the next applicable default.</maml:para>
+            <maml:para>The default certificate private key length to use with this account when creating new orders. For RSA keys, specify a number between 2048-4096 (divisible by 128). For ECC keys, specify 'ec-256', 'ec-384', or 'ec-521'. For ML-DSA keys, specify 'ml-dsa-44', 'ml-dsa-65', or 'ml-dsa-87'. NOTE: CAs may not support all key sizes. This account preference takes precedence over the current server's `CertKeyLength` preference and the module default. Explicit `-CertKeyLength` or `-KeyLength` parameters on certificate/order creation commands take precedence over this preference. Pass `$null` (or an empty string) to leave the account preference unset and use the next applicable default.</maml:para>
           </maml:description>
           <command:parameterValue required="true" variableLength="false">String</command:parameterValue>
           <dev:type>
@@ -2798,7 +2798,7 @@ Invoke-HttpChallengeListener -ListenerPrefixes $prefixes</dev:code>
         <command:parameter required="false" variableLength="true" globbing="false" pipelineInput="False" position="named" aliases="none">
           <maml:name>CertKeyLength</maml:name>
           <maml:description>
-            <maml:para>The default certificate private key length to use with this account when creating new orders. For RSA keys, specify a number between 2048-4096 (divisible by 128). For ECC keys, specify 'ec-256', 'ec-384', or 'ec-521'. NOTE: CAs may not support all key sizes. This account preference takes precedence over the current server's `CertKeyLength` preference and the module default. Explicit `-CertKeyLength` or `-KeyLength` parameters on certificate/order creation commands take precedence over this preference. Pass `$null` (or an empty string) to leave the account preference unset and use the next applicable default.</maml:para>
+            <maml:para>The default certificate private key length to use with this account when creating new orders. For RSA keys, specify a number between 2048-4096 (divisible by 128). For ECC keys, specify 'ec-256', 'ec-384', or 'ec-521'. For ML-DSA keys, specify 'ml-dsa-44', 'ml-dsa-65', or 'ml-dsa-87'. NOTE: CAs may not support all key sizes. This account preference takes precedence over the current server's `CertKeyLength` preference and the module default. Explicit `-CertKeyLength` or `-KeyLength` parameters on certificate/order creation commands take precedence over this preference. Pass `$null` (or an empty string) to leave the account preference unset and use the next applicable default.</maml:para>
           </maml:description>
           <command:parameterValue required="true" variableLength="false">String</command:parameterValue>
           <dev:type>
@@ -2975,7 +2975,7 @@ Invoke-HttpChallengeListener -ListenerPrefixes $prefixes</dev:code>
       <command:parameter required="false" variableLength="true" globbing="false" pipelineInput="False" position="named" aliases="none">
         <maml:name>CertKeyLength</maml:name>
         <maml:description>
-          <maml:para>The default certificate private key length to use with this account when creating new orders. For RSA keys, specify a number between 2048-4096 (divisible by 128). For ECC keys, specify 'ec-256', 'ec-384', or 'ec-521'. NOTE: CAs may not support all key sizes. This account preference takes precedence over the current server's `CertKeyLength` preference and the module default. Explicit `-CertKeyLength` or `-KeyLength` parameters on certificate/order creation commands take precedence over this preference. Pass `$null` (or an empty string) to leave the account preference unset and use the next applicable default.</maml:para>
+          <maml:para>The default certificate private key length to use with this account when creating new orders. For RSA keys, specify a number between 2048-4096 (divisible by 128). For ECC keys, specify 'ec-256', 'ec-384', or 'ec-521'. For ML-DSA keys, specify 'ml-dsa-44', 'ml-dsa-65', or 'ml-dsa-87'. NOTE: CAs may not support all key sizes. This account preference takes precedence over the current server's `CertKeyLength` preference and the module default. Explicit `-CertKeyLength` or `-KeyLength` parameters on certificate/order creation commands take precedence over this preference. Pass `$null` (or an empty string) to leave the account preference unset and use the next applicable default.</maml:para>
         </maml:description>
         <command:parameterValue required="true" variableLength="false">String</command:parameterValue>
         <dev:type>
@@ -3380,7 +3380,7 @@ New-PAAccount -ExtAcctKID $eabKID -ExtAcctHMACKey $eabHMAC -Contact 'me@example.
         <command:parameter required="false" variableLength="true" globbing="false" pipelineInput="False" position="named" aliases="none">
           <maml:name>CertKeyLength</maml:name>
           <maml:description>
-            <maml:para>The type and size of private key to use for the certificate. For RSA keys, specify a number between 2048-4096 (divisible by 128). For ECC keys, specify 'ec-256', 'ec-384', 'or ec-521'. NOTE: CAs may not support all key sizes. When a new order is created and this parameter is omitted, the current account's `CertKeyLength` preference from `Set-PAAccount` is used if set; otherwise, the current server's `CertKeyLength` preference from `Set-PAServer` is used if set. If neither preference is set, the default is `3072`. An explicit value overrides both preferences.</maml:para>
+            <maml:para>The type and size of private key to use for the certificate. For RSA keys, specify a number between 2048-4096 (divisible by 128). For ECC keys, specify 'ec-256', 'ec-384', 'or ec-521'. For ML-DSA keys, specify 'ml-dsa-44', 'ml-dsa-65', or 'ml-dsa-87'. NOTE: CAs may not support all key sizes. When a new order is created and this parameter is omitted, the current account's `CertKeyLength` preference from `Set-PAAccount` is used if set; otherwise, the current server's `CertKeyLength` preference from `Set-PAServer` is used if set. If neither preference is set, the default is `3072`. An explicit value overrides both preferences.</maml:para>
           </maml:description>
           <command:parameterValue required="true" variableLength="false">String</command:parameterValue>
           <dev:type>
@@ -3663,7 +3663,7 @@ New-PAAccount -ExtAcctKID $eabKID -ExtAcctHMACKey $eabHMAC -Contact 'me@example.
         <command:parameter required="true" variableLength="true" globbing="false" pipelineInput="False" position="1" aliases="CSRString">
           <maml:name>CSRPath</maml:name>
           <maml:description>
-            <maml:para>Either the filesystem path to a certificate request (CSR) file in PEM (Base64) format or the raw string contents of such a file. If using the string version, the PEM header and footer must be separated by line breaks from the Base64 content just like they would be in a normal file. This is useful for appliances that need to generate their own keys and cert requests or when the private key is otherwise unavailable.</maml:para>
+            <maml:para>Either the filesystem path to a certificate request (CSR) file in PEM (Base64) format or the raw string contents of such a file. RSA, EC, and ML-DSA public keys are supported. If using the string version, the PEM header and footer must be separated by line breaks from the Base64 content just like they would be in a normal file. This is useful for appliances that need to generate their own keys and cert requests or when the private key is otherwise unavailable.</maml:para>
           </maml:description>
           <command:parameterValue required="true" variableLength="false">String</command:parameterValue>
           <dev:type>
@@ -3879,7 +3879,7 @@ New-PAAccount -ExtAcctKID $eabKID -ExtAcctHMACKey $eabHMAC -Contact 'me@example.
       <command:parameter required="true" variableLength="true" globbing="false" pipelineInput="False" position="1" aliases="CSRString">
         <maml:name>CSRPath</maml:name>
         <maml:description>
-          <maml:para>Either the filesystem path to a certificate request (CSR) file in PEM (Base64) format or the raw string contents of such a file. If using the string version, the PEM header and footer must be separated by line breaks from the Base64 content just like they would be in a normal file. This is useful for appliances that need to generate their own keys and cert requests or when the private key is otherwise unavailable.</maml:para>
+          <maml:para>Either the filesystem path to a certificate request (CSR) file in PEM (Base64) format or the raw string contents of such a file. RSA, EC, and ML-DSA public keys are supported. If using the string version, the PEM header and footer must be separated by line breaks from the Base64 content just like they would be in a normal file. This is useful for appliances that need to generate their own keys and cert requests or when the private key is otherwise unavailable.</maml:para>
         </maml:description>
         <command:parameterValue required="true" variableLength="false">String</command:parameterValue>
         <dev:type>
@@ -3915,7 +3915,7 @@ New-PAAccount -ExtAcctKID $eabKID -ExtAcctHMACKey $eabHMAC -Contact 'me@example.
       <command:parameter required="false" variableLength="true" globbing="false" pipelineInput="False" position="named" aliases="none">
         <maml:name>CertKeyLength</maml:name>
         <maml:description>
-          <maml:para>The type and size of private key to use for the certificate. For RSA keys, specify a number between 2048-4096 (divisible by 128). For ECC keys, specify 'ec-256', 'ec-384', 'or ec-521'. NOTE: CAs may not support all key sizes. When a new order is created and this parameter is omitted, the current account's `CertKeyLength` preference from `Set-PAAccount` is used if set; otherwise, the current server's `CertKeyLength` preference from `Set-PAServer` is used if set. If neither preference is set, the default is `3072`. An explicit value overrides both preferences.</maml:para>
+          <maml:para>The type and size of private key to use for the certificate. For RSA keys, specify a number between 2048-4096 (divisible by 128). For ECC keys, specify 'ec-256', 'ec-384', 'or ec-521'. For ML-DSA keys, specify 'ml-dsa-44', 'ml-dsa-65', or 'ml-dsa-87'. NOTE: CAs may not support all key sizes. When a new order is created and this parameter is omitted, the current account's `CertKeyLength` preference from `Set-PAAccount` is used if set; otherwise, the current server's `CertKeyLength` preference from `Set-PAServer` is used if set. If neither preference is set, the default is `3072`. An explicit value overrides both preferences.</maml:para>
         </maml:description>
         <command:parameterValue required="true" variableLength="false">String</command:parameterValue>
         <dev:type>
@@ -4314,7 +4314,7 @@ New-PACertificate 'example.com' -Plugin FakeDNS -PluginArgs $pArgs -DnsAlias 'ac
         <command:parameter required="false" variableLength="true" globbing="false" pipelineInput="False" position="2" aliases="none">
           <maml:name>KeyLength</maml:name>
           <maml:description>
-            <maml:para>The type and size of private key to use. For RSA keys, specify a number between 2048-4096 (divisible by 128). For ECC keys, specify 'ec-256', 'ec-384', 'or ec-521'. NOTE: CAs may not support all key sizes. When creating an order from scratch and this parameter is omitted, the current account's `CertKeyLength` preference from `Set-PAAccount` is used if set; otherwise, the current server's `CertKeyLength` preference from `Set-PAServer` is used if set. If neither preference is set, the default is `3072`. An explicit value overrides both preferences.</maml:para>
+            <maml:para>The type and size of private key to use. For RSA keys, specify a number between 2048-4096 (divisible by 128). For ECC keys, specify 'ec-256', 'ec-384', 'or ec-521'. For ML-DSA keys, specify 'ml-dsa-44', 'ml-dsa-65', or 'ml-dsa-87'. NOTE: CAs may not support all key sizes. When creating an order from scratch and this parameter is omitted, the current account's `CertKeyLength` preference from `Set-PAAccount` is used if set; otherwise, the current server's `CertKeyLength` preference from `Set-PAServer` is used if set. If neither preference is set, the default is `3072`. An explicit value overrides both preferences.</maml:para>
           </maml:description>
           <command:parameterValue required="true" variableLength="false">String</command:parameterValue>
           <dev:type>
@@ -4621,7 +4621,7 @@ New-PACertificate 'example.com' -Plugin FakeDNS -PluginArgs $pArgs -DnsAlias 'ac
         <command:parameter required="true" variableLength="true" globbing="false" pipelineInput="False" position="named" aliases="none">
           <maml:name>KeyFile</maml:name>
           <maml:description>
-            <maml:para>The path to an existing EC or RSA private key file. This will attempt to create the order using the specified key as the certificate's private key.</maml:para>
+            <maml:para>The path to an existing EC, RSA, or ML-DSA private key file. ML-DSA keys must contain the seed. This will attempt to create the order using the specified key as the certificate's private key.</maml:para>
           </maml:description>
           <command:parameterValue required="true" variableLength="false">String</command:parameterValue>
           <dev:type>
@@ -4916,7 +4916,7 @@ New-PACertificate 'example.com' -Plugin FakeDNS -PluginArgs $pArgs -DnsAlias 'ac
         <command:parameter required="true" variableLength="true" globbing="false" pipelineInput="False" position="1" aliases="CSRString">
           <maml:name>CSRPath</maml:name>
           <maml:description>
-            <maml:para>Either the filesystem path to a certificate request (CSR) file in PEM (Base64) format or the raw string contents of such a file. If using the string version, the PEM header and footer must be separated by line breaks from the Base64 content just like they would be in a normal file. This is useful for appliances that need to generate their own keys and cert requests or when the private key is otherwise unavailable.</maml:para>
+            <maml:para>Either the filesystem path to a certificate request (CSR) file in PEM (Base64) format or the raw string contents of such a file. RSA, EC, and ML-DSA public keys are supported. If using the string version, the PEM header and footer must be separated by line breaks from the Base64 content just like they would be in a normal file. This is useful for appliances that need to generate their own keys and cert requests or when the private key is otherwise unavailable.</maml:para>
           </maml:description>
           <command:parameterValue required="true" variableLength="false">String</command:parameterValue>
           <dev:type>
@@ -5120,7 +5120,7 @@ New-PACertificate 'example.com' -Plugin FakeDNS -PluginArgs $pArgs -DnsAlias 'ac
       <command:parameter required="true" variableLength="true" globbing="false" pipelineInput="False" position="1" aliases="CSRString">
         <maml:name>CSRPath</maml:name>
         <maml:description>
-          <maml:para>Either the filesystem path to a certificate request (CSR) file in PEM (Base64) format or the raw string contents of such a file. If using the string version, the PEM header and footer must be separated by line breaks from the Base64 content just like they would be in a normal file. This is useful for appliances that need to generate their own keys and cert requests or when the private key is otherwise unavailable.</maml:para>
+          <maml:para>Either the filesystem path to a certificate request (CSR) file in PEM (Base64) format or the raw string contents of such a file. RSA, EC, and ML-DSA public keys are supported. If using the string version, the PEM header and footer must be separated by line breaks from the Base64 content just like they would be in a normal file. This is useful for appliances that need to generate their own keys and cert requests or when the private key is otherwise unavailable.</maml:para>
         </maml:description>
         <command:parameterValue required="true" variableLength="false">String</command:parameterValue>
         <dev:type>
@@ -5132,7 +5132,7 @@ New-PACertificate 'example.com' -Plugin FakeDNS -PluginArgs $pArgs -DnsAlias 'ac
       <command:parameter required="false" variableLength="true" globbing="false" pipelineInput="False" position="2" aliases="none">
         <maml:name>KeyLength</maml:name>
         <maml:description>
-          <maml:para>The type and size of private key to use. For RSA keys, specify a number between 2048-4096 (divisible by 128). For ECC keys, specify 'ec-256', 'ec-384', 'or ec-521'. NOTE: CAs may not support all key sizes. When creating an order from scratch and this parameter is omitted, the current account's `CertKeyLength` preference from `Set-PAAccount` is used if set; otherwise, the current server's `CertKeyLength` preference from `Set-PAServer` is used if set. If neither preference is set, the default is `3072`. An explicit value overrides both preferences.</maml:para>
+          <maml:para>The type and size of private key to use. For RSA keys, specify a number between 2048-4096 (divisible by 128). For ECC keys, specify 'ec-256', 'ec-384', 'or ec-521'. For ML-DSA keys, specify 'ml-dsa-44', 'ml-dsa-65', or 'ml-dsa-87'. NOTE: CAs may not support all key sizes. When creating an order from scratch and this parameter is omitted, the current account's `CertKeyLength` preference from `Set-PAAccount` is used if set; otherwise, the current server's `CertKeyLength` preference from `Set-PAServer` is used if set. If neither preference is set, the default is `3072`. An explicit value overrides both preferences.</maml:para>
         </maml:description>
         <command:parameterValue required="true" variableLength="false">String</command:parameterValue>
         <dev:type>
@@ -5144,7 +5144,7 @@ New-PACertificate 'example.com' -Plugin FakeDNS -PluginArgs $pArgs -DnsAlias 'ac
       <command:parameter required="true" variableLength="true" globbing="false" pipelineInput="False" position="named" aliases="none">
         <maml:name>KeyFile</maml:name>
         <maml:description>
-          <maml:para>The path to an existing EC or RSA private key file. This will attempt to create the order using the specified key as the certificate's private key.</maml:para>
+          <maml:para>The path to an existing EC, RSA, or ML-DSA private key file. ML-DSA keys must contain the seed. This will attempt to create the order using the specified key as the certificate's private key.</maml:para>
         </maml:description>
         <command:parameterValue required="true" variableLength="false">String</command:parameterValue>
         <dev:type>
@@ -7360,7 +7360,7 @@ Publish-DnsPersistChallenge @pubParams</dev:code>
         <command:parameter required="false" variableLength="true" globbing="false" pipelineInput="True (ByPropertyName)" position="named" aliases="none">
           <maml:name>KeyFile</maml:name>
           <maml:description>
-            <maml:para>The PEM-encoded private key associated with CertFile. If not specified, the current ACME account will be used to sign the request.</maml:para>
+            <maml:para>The PEM-encoded RSA, EC, or ML-DSA private key associated with CertFile. ML-DSA keys must contain the seed. If not specified, the current ACME account will be used to sign the request.</maml:para>
           </maml:description>
           <command:parameterValue required="true" variableLength="false">String</command:parameterValue>
           <dev:type>
@@ -7467,7 +7467,7 @@ Publish-DnsPersistChallenge @pubParams</dev:code>
       <command:parameter required="false" variableLength="true" globbing="false" pipelineInput="True (ByPropertyName)" position="named" aliases="none">
         <maml:name>KeyFile</maml:name>
         <maml:description>
-          <maml:para>The PEM-encoded private key associated with CertFile. If not specified, the current ACME account will be used to sign the request.</maml:para>
+          <maml:para>The PEM-encoded RSA, EC, or ML-DSA private key associated with CertFile. ML-DSA keys must contain the seed. If not specified, the current ACME account will be used to sign the request.</maml:para>
         </maml:description>
         <command:parameterValue required="true" variableLength="false">String</command:parameterValue>
         <dev:type>
@@ -7909,7 +7909,7 @@ $httpUrls | Send-ChallengeAck</dev:code>
         <command:parameter required="false" variableLength="true" globbing="false" pipelineInput="False" position="named" aliases="none">
           <maml:name>CertKeyLength</maml:name>
           <maml:description>
-            <maml:para>The default certificate private key length to use with this account when creating new orders. For RSA keys, specify a number between 2048-4096 (divisible by 128). For ECC keys, specify 'ec-256', 'ec-384', or 'ec-521'. NOTE: CAs may not support all key sizes. This account preference takes precedence over the current server's `CertKeyLength` preference and the module default. Explicit `-CertKeyLength` or `-KeyLength` parameters on certificate/order creation commands take precedence over this preference. Pass `$null` (or an empty string) to clear the preference and use the next applicable default.</maml:para>
+            <maml:para>The default certificate private key length to use with this account when creating new orders. For RSA keys, specify a number between 2048-4096 (divisible by 128). For ECC keys, specify 'ec-256', 'ec-384', or 'ec-521'. For ML-DSA keys, specify 'ml-dsa-44', 'ml-dsa-65', or 'ml-dsa-87'. NOTE: CAs may not support all key sizes. This account preference takes precedence over the current server's `CertKeyLength` preference and the module default. Explicit `-CertKeyLength` or `-KeyLength` parameters on certificate/order creation commands take precedence over this preference. Pass `$null` (or an empty string) to clear the preference and use the next applicable default.</maml:para>
           </maml:description>
           <command:parameterValue required="true" variableLength="false">String</command:parameterValue>
           <dev:type>
@@ -8207,7 +8207,7 @@ $httpUrls | Send-ChallengeAck</dev:code>
       <command:parameter required="false" variableLength="true" globbing="false" pipelineInput="False" position="named" aliases="none">
         <maml:name>CertKeyLength</maml:name>
         <maml:description>
-          <maml:para>The default certificate private key length to use with this account when creating new orders. For RSA keys, specify a number between 2048-4096 (divisible by 128). For ECC keys, specify 'ec-256', 'ec-384', or 'ec-521'. NOTE: CAs may not support all key sizes. This account preference takes precedence over the current server's `CertKeyLength` preference and the module default. Explicit `-CertKeyLength` or `-KeyLength` parameters on certificate/order creation commands take precedence over this preference. Pass `$null` (or an empty string) to clear the preference and use the next applicable default.</maml:para>
+          <maml:para>The default certificate private key length to use with this account when creating new orders. For RSA keys, specify a number between 2048-4096 (divisible by 128). For ECC keys, specify 'ec-256', 'ec-384', or 'ec-521'. For ML-DSA keys, specify 'ml-dsa-44', 'ml-dsa-65', or 'ml-dsa-87'. NOTE: CAs may not support all key sizes. This account preference takes precedence over the current server's `CertKeyLength` preference and the module default. Explicit `-CertKeyLength` or `-KeyLength` parameters on certificate/order creation commands take precedence over this preference. Pass `$null` (or an empty string) to clear the preference and use the next applicable default.</maml:para>
         </maml:description>
         <command:parameterValue required="true" variableLength="false">String</command:parameterValue>
         <dev:type>
@@ -9280,7 +9280,7 @@ Set-PAOrder example.com -Plugin FakeDNS -PluginArgs $pArgs</dev:code>
         <command:parameter required="false" variableLength="true" globbing="false" pipelineInput="False" position="named" aliases="none">
           <maml:name>CertKeyLength</maml:name>
           <maml:description>
-            <maml:para>Override the default key length for certificates created on this server. For RSA keys, specify a number between 2048-4096 (divisible by 128). For ECC keys, specify 'ec-256', 'ec-384', 'or ec-521'. NOTE: CAs may not support all key sizes. Pass `$null` (or an empty string) to clear the preference and use the module default. Omitting this parameter leaves the current preference unchanged.</maml:para>
+            <maml:para>Override the default key length for certificates created on this server. For RSA keys, specify a number between 2048-4096 (divisible by 128). For ECC keys, specify 'ec-256', 'ec-384', 'or ec-521'. For ML-DSA keys, specify 'ml-dsa-44', 'ml-dsa-65', or 'ml-dsa-87'. NOTE: CAs may not support all key sizes. Pass `$null` (or an empty string) to clear the preference and use the module default. Omitting this parameter leaves the current preference unchanged.</maml:para>
           </maml:description>
           <command:parameterValue required="true" variableLength="false">String</command:parameterValue>
           <dev:type>
@@ -9427,7 +9427,7 @@ Set-PAOrder example.com -Plugin FakeDNS -PluginArgs $pArgs</dev:code>
       <command:parameter required="false" variableLength="true" globbing="false" pipelineInput="False" position="named" aliases="none">
         <maml:name>CertKeyLength</maml:name>
         <maml:description>
-          <maml:para>Override the default key length for certificates created on this server. For RSA keys, specify a number between 2048-4096 (divisible by 128). For ECC keys, specify 'ec-256', 'ec-384', 'or ec-521'. NOTE: CAs may not support all key sizes. Pass `$null` (or an empty string) to clear the preference and use the module default. Omitting this parameter leaves the current preference unchanged.</maml:para>
+          <maml:para>Override the default key length for certificates created on this server. For RSA keys, specify a number between 2048-4096 (divisible by 128). For ECC keys, specify 'ec-256', 'ec-384', 'or ec-521'. For ML-DSA keys, specify 'ml-dsa-44', 'ml-dsa-65', or 'ml-dsa-87'. NOTE: CAs may not support all key sizes. Pass `$null` (or an empty string) to clear the preference and use the module default. Omitting this parameter leaves the current preference unchanged.</maml:para>
         </maml:description>
         <command:parameterValue required="true" variableLength="false">String</command:parameterValue>
         <dev:type>

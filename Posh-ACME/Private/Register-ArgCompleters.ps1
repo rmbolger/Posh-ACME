@@ -37,11 +37,8 @@ function Register-ArgCompleters {
     $KeyLengthCompleter = {
         param($commandName, $parameterName, $wordToComplete, $commandAst, $fakeBoundParameter)
 
-        $commonLengths = '2048','3072','4096','ec-256','ec-384','ec-521'
-        if ($parameterName -eq 'AccountKeyLength' -or
-            ($parameterName -eq 'KeyLength' -and $commandName -ne 'New-PAOrder')) {
-            $commonLengths += 'ml-dsa-44','ml-dsa-65','ml-dsa-87'
-        }
+        # Account and certificate keys share the same supported algorithm choices.
+        $commonLengths = '2048','3072','4096','ec-256','ec-384','ec-521','ml-dsa-44','ml-dsa-65','ml-dsa-87'
         $commonLengths | Where-Object { $_ -like "$wordToComplete*" } | ForEach-Object {
             [Management.Automation.CompletionResult]::new($_, $_, 'ParameterValue', $_)
         }

@@ -63,6 +63,18 @@ Describe "Get-CsrDetails" {
         }
     }
 
+    Context "ML-DSA CSR" {
+        It "Reads an ML-DSA CSR and returns its algorithm key length" {
+            InModuleScope Posh-ACME {
+                $request = New-Csr -KeyLength 'ml-dsa-44' -Subject 'CN=example.com' `
+                    -Identifiers @(@{ type = 'dns'; value = 'example.com' })
+                $result = Get-CsrDetails -CSRPath $request.RequestPem
+                $result.KeyLength | Should -BeExactly 'ml-dsa-44'
+                $result.Domain | Should -BeExactly @('example.com')
+            }
+        }
+    }
+
     Context "RSA 2048 CSR" {
         It "Reads properly from File" {
             Copy-Item "$PSScriptRoot\TestFiles\rsa-2048-noCN-singleSAN.csr" 'TestDrive:\test.csr'

@@ -37,9 +37,9 @@ function Get-CsrDetails {
 
     Write-Debug "Attempting to parse CSR pem"
     $csrDetails = Get-CsrDetail -Pem $csrPem
-    # The helper won't throw on unsupported RSA KeyLengths, so we need to check manually.
-    if ($csrDetails.KeyLength -notlike 'ec-*' -and -not (Test-ValidKeyLength $csrDetails.KeyLength)) {
-        throw "RSA key length from CSR is out of the supported range. ($($csrDetails.KeyLength))"
+    # Apply the same key policy to generated and externally supplied CSRs.
+    if (-not (Test-ValidKeyLength $csrDetails.KeyLength)) {
+        throw "Key length from CSR is not supported. ($($csrDetails.KeyLength))"
     }
 
     return @{

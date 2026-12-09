@@ -12,7 +12,7 @@ function New-PACertificate {
         [string]$Name,
         [string[]]$Contact,
         [Parameter(ParameterSetName='FromScratch')]
-        [ValidateScript({Test-ValidKeyLength $_ -ForCertificate -ThrowOnFail})]
+        [ValidateScript({Test-ValidKeyLength $_ -ThrowOnFail})]
         [string]$CertKeyLength='3072',
         [Parameter(ParameterSetName='FromScratch')]
         [switch]$AlwaysNewKey,

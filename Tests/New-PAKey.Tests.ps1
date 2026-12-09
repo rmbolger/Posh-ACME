@@ -76,11 +76,11 @@ Describe "New-PAKey" {
         }
 
         Context 'ML-DSA' {
-            It 'Completes ML-DSA lengths for accounts but not certificates' -TestCases @(
+            It 'Completes ML-DSA lengths for account and certificate keys' -TestCases @(
                 @{ Command = 'New-PAAccount -KeyLength ml-dsa'; Expected = $true }
                 @{ Command = 'New-PACertificate -AccountKeyLength ml-dsa'; Expected = $true }
-                @{ Command = 'New-PAOrder -KeyLength ml-dsa'; Expected = $false }
-                @{ Command = 'New-PACertificate -CertKeyLength ml-dsa'; Expected = $false }
+                @{ Command = 'New-PAOrder -KeyLength ml-dsa'; Expected = $true }
+                @{ Command = 'New-PACertificate -CertKeyLength ml-dsa'; Expected = $true }
             ) {
                 $matches = [Management.Automation.CommandCompletion]::CompleteInput(
                     $Command, $Command.Length, $null).CompletionMatches.CompletionText

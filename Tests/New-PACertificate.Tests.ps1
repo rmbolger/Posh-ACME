@@ -54,8 +54,16 @@ Describe "New-PACertificate" {
             Mock -ModuleName Posh-ACME Get-PAServer { return $fakeServer }
         }
 
-        It 'Rejects ML-DSA certificate key lengths' {
-            { New-PACertificate 'example.net' -CertKeyLength 'ml-dsa-44' } | Should -Throw '*account keys only*'
+        It 'Passes an ML-DSA certificate key length to the new order' {
+            Mock -ModuleName Posh-ACME Get-PAAccount { return $fakeAcct }
+            Mock -ModuleName Posh-ACME Get-PAOrder {}
+            Mock -ModuleName Posh-ACME New-PAOrder { throw 'stop-new-order' }
+
+            { New-PACertificate 'example.net' -CertKeyLength 'ml-dsa-44' } |
+                Should -Throw '*stop-new-order*'
+            Should -Invoke New-PAOrder -ModuleName Posh-ACME -Times 1 -Exactly -ParameterFilter {
+                $KeyLength -eq 'ml-dsa-44'
+            }
         }
 
         It "Uses ec-384 for a newly created account by default" {

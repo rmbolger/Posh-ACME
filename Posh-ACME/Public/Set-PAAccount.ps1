@@ -19,7 +19,7 @@ function Set-PAAccount {
         [Parameter(ParameterSetName='Edit')]
         [AllowNull()]
         [AllowEmptyString()]
-        [ValidateScript({[string]::IsNullOrEmpty($_) -or (Test-ValidKeyLength $_ -ForCertificate -ThrowOnFail)})]
+        [ValidateScript({[string]::IsNullOrEmpty($_) -or (Test-ValidKeyLength $_ -ThrowOnFail)})]
         [string]$CertKeyLength,
         [Parameter(ParameterSetName='Edit')]
         [switch]$Force,

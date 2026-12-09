@@ -115,7 +115,7 @@ Accept wildcard characters: False
 ```
 
 ### -CSRPath
-Either the filesystem path to a certificate request (CSR) file in PEM (Base64) format or the raw string contents of such a file. If using the string version, the PEM header and footer must be separated by line breaks from the Base64 content just like they would be in a normal file. This is useful for appliances that need to generate their own keys and cert requests or when the private key is otherwise unavailable.
+Either the filesystem path to a certificate request (CSR) file in PEM (Base64) format or the raw string contents of such a file. RSA, EC, and ML-DSA public keys are supported. If using the string version, the PEM header and footer must be separated by line breaks from the Base64 content just like they would be in a normal file. This is useful for appliances that need to generate their own keys and cert requests or when the private key is otherwise unavailable.
 
 ```yaml
 Type: String
@@ -133,6 +133,7 @@ Accept wildcard characters: False
 The type and size of private key to use.
 For RSA keys, specify a number between 2048-4096 (divisible by 128).
 For ECC keys, specify 'ec-256', 'ec-384', 'or ec-521'.
+For ML-DSA keys, specify 'ml-dsa-44', 'ml-dsa-65', or 'ml-dsa-87'.
 NOTE: CAs may not support all key sizes.
 When creating an order from scratch and this parameter is omitted, the current account's `CertKeyLength` preference from `Set-PAAccount` is used if set; otherwise, the current server's `CertKeyLength` preference from `Set-PAServer` is used if set. If neither preference is set, the default is `3072`. An explicit value overrides both preferences.
 
@@ -149,7 +150,7 @@ Accept wildcard characters: False
 ```
 
 ### -KeyFile
-The path to an existing EC or RSA private key file.
+The path to an existing EC, RSA, or ML-DSA private key file. ML-DSA keys must contain the seed.
 This will attempt to create the order using the specified key as the certificate's private key.
 
 ```yaml
