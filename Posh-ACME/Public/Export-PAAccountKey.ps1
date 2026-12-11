@@ -7,7 +7,8 @@ function Export-PAAccountKey {
         [string]$ID,
         [Parameter(Mandatory)]
         [string]$OutputFile,
-        [switch]$Force
+        [switch]$Force,
+        [switch]$LegacyFormat
     )
 
     Begin {
@@ -48,11 +49,19 @@ function Export-PAAccountKey {
 
         Write-Verbose "Exporting account $($acct.id) ($($acct.KeyLength)) to $OutputFile"
 
-        # convert the JWK to a BC keypair
-        $keypair = $acct.key | ConvertFrom-Jwk -AsBC
+        $jwk = @{}
+        if ($acct.key -is [System.Collections.IDictionary]) {
+            foreach ($name in $acct.key.Keys) {
+                $jwk[$name] = $acct.key[$name]
+            }
+        } else {
+            foreach ($property in $acct.key.PSObject.Properties) {
+                $jwk[$property.Name] = $property.Value
+            }
+        }
 
-        # export it
-        Export-Pem $keypair $OutputFile
+        $keyPem = ConvertTo-PemPrivateKey -Jwk $jwk -LegacyFormat:$LegacyFormat
+        Export-Pem $keyPem $OutputFile
 
     }
 }

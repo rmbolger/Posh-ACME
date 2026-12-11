@@ -216,5 +216,32 @@ Describe "Import-PAConfig" {
         }
     }
 
+    Context 'ML-DSA account migration' {
+        It 'Adds the public JWK and RFC thumbprint to an account' {
+            InModuleScope Posh-ACME {
+                $folder = Join-Path $TestDrive 'mldsa-migration'
+                $accountFolder = Join-Path $folder 'account'
+                New-Item -ItemType Directory -Path $accountFolder -Force | Out-Null
+                $accountFile = Join-Path $accountFolder 'acct.json'
+                $key = New-MLDsaKey -Algorithm 'ML-DSA-44' -Seed ([byte[]]::new(32))
+                @{ key = ($key | ConvertTo-Jwk) } | ConvertTo-Json -Depth 5 |
+                    Out-File $accountFile -Force
+
+                $oldDir = $script:Dir
+                try {
+                    $script:Dir = [pscustomobject]@{ Folder = $folder }
+                    Import-PAConfig -Level Account
+                    $account = Get-Content $accountFile -Raw | ConvertFrom-Json
+                    $account.pubkey.PSObject.Properties.Name | Should -BeExactly @('alg', 'kty', 'pub')
+                    $account.pubkey.pub | Should -BeExactly $key.pub
+                    $account.thumbprint | Should -BeExactly 'T4xl70S7MT6Zeq6r9V9fPJGVn76wfnXJ21-gyo0Gu6o'
+                    $account.key.priv | Should -BeExactly $key.priv
+                } finally {
+                    $script:Dir = $oldDir
+                }
+            }
+        }
+    }
+
 
 }

@@ -30,8 +30,8 @@ function Get-ChainIssuers {
             }
             if ($inCert -and '-----END CERTIFICATE-----' -eq $lines[$i].Trim()) {
                 $certString = $lines[$iBegin..$i] -join [Environment]::NewLine
-                $cert = Import-Pem -InputString $certString
-                $issuerCN = $cert.IssuerDN.GetValueList([Org.BouncyCastle.Asn1.X509.X509Name]::CN)
+                $certDetails = Get-CertDetail -Pem $certString
+                $issuerCN = @($certDetails.IssuerCNs)
                 Write-Debug "Found issuer, $issuerCN, in $filePath"
                 [pscustomobject]@{
                     issuer = $issuerCN

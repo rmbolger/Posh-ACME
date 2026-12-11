@@ -26,9 +26,12 @@ Describe "Set-PAAccount" {
             (Get-Content $acctFile -Raw | ConvertFrom-Json).CertKeyLength | Should -BeNullOrEmpty
         }
 
-        It "Rejects invalid preference values" {
+        It "Rejects invalid preferences and accepts ML-DSA" {
             { Set-PAAccount -ID 'acct1' -NoSwitch -CertKeyLength 'ec-128' } | Should -Throw
             { Set-PAAccount -ID 'acct1' -NoSwitch -CertKeyLength '3000' } | Should -Throw
+
+            Set-PAAccount -ID 'acct1' -NoSwitch -CertKeyLength 'ml-dsa-65'
+            (Get-PAAccount -ID 'acct1').CertKeyLength | Should -BeExactly 'ml-dsa-65'
         }
 
         It "Does not allow the preference with key rollover" {

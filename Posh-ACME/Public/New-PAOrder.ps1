@@ -73,10 +73,14 @@ function New-PAOrder {
         -not $PSBoundParameters.ContainsKey('KeyLength'))
     {
         $server = Get-PAServer
-        if ($acct.CertKeyLength) {
-            $KeyLength = $acct.CertKeyLength
+        $preferredKeyLength = if ($acct.CertKeyLength) {
+            $acct.CertKeyLength
         } elseif ($server.CertKeyLength) {
-            $KeyLength = $server.CertKeyLength
+            $server.CertKeyLength
+        }
+        if ($preferredKeyLength) {
+            Test-ValidKeyLength $preferredKeyLength -ThrowOnFail | Out-Null
+            $KeyLength = $preferredKeyLength
         }
     }
 
@@ -102,6 +106,7 @@ function New-PAOrder {
         try {
             # we don't actually care about the key object, just the parsed length
             $keyObj = New-PAKey -KeyFile $KeyFile
+            Test-ValidKeyLength $keyObj.KeyLength -ThrowOnFail | Out-Null
             $KeyLength = $keyObj.KeyLength
         }
         catch { $PSCmdlet.ThrowTerminatingError($_) }
@@ -388,7 +393,7 @@ function New-PAOrder {
     # Make a local copy of the specified CSR
     if ('FromCSR' -eq $PSCmdlet.ParameterSetName) {
         $csrDest = Join-Path $order.Folder 'request.csr'
-        Export-Pem $csrDetails.PemLines $csrDest
+        Export-Pem $csrDetails.Pem $csrDest
     }
 
     # Determine whether to remove the old private key. This is necessary if it exists

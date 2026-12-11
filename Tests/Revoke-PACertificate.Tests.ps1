@@ -31,4 +31,26 @@ Describe "Revoke-PACertificate" {
             }
         }
     }
+
+    It 'Uses an ML-DSA certificate key to sign the revocation request' {
+        $orderDir = Join-Path (Join-Path (Join-Path $TestDrive 'srvr1') 'acct1') 'example.com'
+        $certFile = Join-Path $orderDir 'cert.cer'
+        $keyFile = Join-Path $TestDrive 'mldsa-revoke-key.pem'
+        InModuleScope Posh-ACME -Parameters @{ KeyFile = $keyFile } {
+            param($KeyFile)
+            $key = New-MLDsaKey -Algorithm 'ML-DSA-44'
+            ConvertTo-PemPrivateKey -Jwk $key | Set-Content $KeyFile -NoNewline
+        }
+        Mock -ModuleName Posh-ACME Invoke-ACME {}
+
+        Revoke-PACertificate -CertFile $certFile -KeyFile $keyFile -Force -Confirm:$false
+
+        Should -Invoke Invoke-ACME -ModuleName Posh-ACME -Times 1 -Exactly -ParameterFilter {
+            $Key -is [System.Collections.IDictionary] -and
+            $Key.alg -eq 'ML-DSA-44' -and
+            $Header.alg -eq 'ML-DSA-44' -and
+            $Header.jwk.kty -eq 'AKP' -and
+            'priv' -notin $Header.jwk.PSObject.Properties.Name
+        }
+    }
 }

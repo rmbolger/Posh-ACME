@@ -117,6 +117,7 @@ function New-PAAccount {
     if     ($acctKey.KeyLength -eq 'ec-256') { $alg = 'ES256' }
     elseif ($acctKey.KeyLength -eq 'ec-384') { $alg = 'ES384' }
     elseif ($acctKey.KeyLength -eq 'ec-521') { $alg = 'ES512' }
+    elseif ($acctKey.KeyLength -like 'ml-dsa-*') { $alg = $acctKey.Key.alg }
 
     # build the protected header for the request
     $header = @{

@@ -80,8 +80,12 @@ Describe "New-PAAccount" {
         (Get-PAAccount -ID '33333').CertKeyLength | Should -BeNullOrEmpty
     }
 
-    It "Rejects invalid certificate key preferences" {
+    It "Rejects invalid and accepts ML-DSA certificate key preferences" {
         { New-PAAccount -Force -CertKeyLength 'ec-128' } | Should -Throw
         { New-PAAccount -Force -CertKeyLength '3000' } | Should -Throw
+
+        $account = New-PAAccount -Force -CertKeyLength 'ml-dsa-44'
+        $account.CertKeyLength | Should -BeExactly 'ml-dsa-44'
+        (Get-PAAccount -ID '33333').CertKeyLength | Should -BeExactly 'ml-dsa-44'
     }
 }

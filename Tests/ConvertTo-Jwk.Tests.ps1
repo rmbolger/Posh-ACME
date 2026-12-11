@@ -23,6 +23,48 @@ Describe "ConvertTo-Jwk" {
         }
     }
 
+    Context 'ML-DSA' {
+        It 'Converts <Algorithm> keys and produces the RFC thumbprint' -TestCases @(
+            @{ Algorithm = 'ML-DSA-44'; Thumbprint = 'T4xl70S7MT6Zeq6r9V9fPJGVn76wfnXJ21-gyo0Gu6o' }
+            @{ Algorithm = 'ML-DSA-65'; Thumbprint = 'Suiu29qbfuaBaR4Ats-c6XQBePB_OpAxAwcTR_0KXVM' }
+            @{ Algorithm = 'ML-DSA-87'; Thumbprint = 'tRn1JNIkgMsABVQBlXeDHxAIcclh-2IX0UdDEzPt5XU' }
+        ) {
+            InModuleScope Posh-ACME -Parameters @{ Algorithm = $Algorithm; Thumbprint = $Thumbprint } {
+                param($Algorithm, $Thumbprint)
+                $key = New-MLDsaKey -Algorithm $Algorithm -Seed ([byte[]]::new(32))
+                $private = $key | ConvertTo-Jwk
+                $private.PSObject.Properties.Name | Should -BeExactly @('alg', 'kty', 'priv', 'pub')
+                $private.priv | Should -BeExactly $key.priv
+                $private.pub | Should -BeExactly $key.pub
+
+                $public = $key | ConvertTo-Jwk -PublicOnly
+                $public.PSObject.Properties.Name | Should -BeExactly @('alg', 'kty', 'pub')
+                $public.pub | Should -BeExactly $key.pub
+                $json = $key | ConvertTo-Jwk -PublicOnly -AsJson
+                $sha256 = [Security.Cryptography.SHA256]::Create()
+                try {
+                    $hash = $sha256.ComputeHash([Text.Encoding]::UTF8.GetBytes($json))
+                    ConvertTo-Base64Url $hash | Should -BeExactly $Thumbprint
+                } finally { $sha256.Dispose() }
+
+                $pretty = $key | ConvertTo-Jwk -AsPrettyJson
+                $pretty | Should -Match '\r?\n'
+                ($pretty | ConvertFrom-Json).priv | Should -BeExactly $key.priv
+                $publicKey = ConvertTo-MLDsaKey $key -PublicOnly
+                ($publicKey | ConvertTo-Jwk).PSObject.Properties.Name | Should -BeExactly @('alg', 'kty', 'pub')
+            }
+        }
+
+        It 'Rejects invalid ML-DSA dictionaries, including for public-only output' {
+            InModuleScope Posh-ACME {
+                $key = New-MLDsaKey -Algorithm 'ML-DSA-44'
+                $key.priv = 'invalid'
+                { $key | ConvertTo-Jwk } | Should -Throw
+                { $key | ConvertTo-Jwk -PublicOnly } | Should -Throw
+            }
+        }
+    }
+
     Context "RSA 2048 Pub/Priv" {
 
         BeforeAll {

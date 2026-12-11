@@ -32,7 +32,13 @@ Set-PAAccount -CertKeyLength $null
 
 Use the overrides or key type explicitly in your commands when you need predictable behavior across versions. When the defaults change, it will not automatically upgrade any existing account or certificate keys.
 
-Posh-ACME accepts `ec-256`, `ec-384`, and `ec-521` for EC curves, and RSA sizes `2048`, `3072`, and `4096`. The CA may accept a smaller subset; for example, [Let's Encrypt supports](https://letsencrypt.org/docs/integration-guide/#supported-key-algorithms) P-256 and P-384 and RSA 2048, 3072, and 4096. Check your CA's current policy and test compatibility with your applications and clients before deploying.
+Posh-ACME accepts the following key sizes:
+
+- RSA sizes `2048`-`4096` in increments divisible by 128
+- EC curves `ec-256` (P-256/prime256v1), `ec-384` (P-384/secp384r1), and `ec-521` (P-521/secp521r1)
+- ML-DSA sizes `ml-dsa-44`, `ml-dsa-65`, and `ml-dsa-87`
+
+The CA may accept a smaller subset; for example, [Let's Encrypt supports](https://letsencrypt.org/docs/integration-guide/#supported-key-algorithms) P-256 and P-384 and RSA 2048, 3072, and 4096 only. Check your CA's current policy and test compatibility with your applications and clients before deploying.
 
 ## Find your current keys
 

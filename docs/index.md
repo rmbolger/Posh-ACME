@@ -14,7 +14,7 @@ A [PowerShell](#requirements-and-platform-support) module and [ACME](https://too
 - IP Address certificates ([RFC 8738](https://tools.ietf.org/html/rfc8738)) *(Requires ACME CA support)*
 - All-in-one command for new certs, `New-PACertificate`
 - Easy renewals with `Submit-Renewal`
-- RSA and ECDSA keys supported for accounts and certificates
+- RSA, ECDSA, and ML-DSA keys supported for accounts and certificates
 - Built-in validation plugins for [DNS and HTTP](Plugins/index.md) based challenges. (pull requests welcome)
 - Support for pre-created certificate requests (CSR)
 - PEM and PFX output files

@@ -1,8 +1,18 @@
-Describe "Get-PACertificate ARI ID" {
+Describe 'Get-PACertificate' {
 
     BeforeAll {
-        $env:POSHACME_HOME = 'TestDrive:\'
-        Import-Module (Join-Path $PSScriptRoot '..\Posh-ACME\Posh-ACME.psd1') -Force
+        $previousHome = $env:POSHACME_HOME
+        $configRoot = 'TestDrive:\PACertificateConfig'
+        New-Item -Path $configRoot -ItemType Directory | Out-Null
+        Get-ChildItem (Join-Path $PSScriptRoot 'TestFiles/ConfigRoot') |
+            Copy-Item -Destination $configRoot -Recurse
+        $env:POSHACME_HOME = $configRoot
+        Import-Module (Join-Path $PSScriptRoot '../Posh-ACME/Posh-ACME.psd1') -Force
+    }
+
+    AfterAll {
+        Remove-Module Posh-ACME -ErrorAction Ignore
+        $env:POSHACME_HOME = $previousHome
     }
 
     It "Matches the RFC 9773 Appendix A certificate identifier" {
@@ -33,5 +43,13 @@ yNQwCgYIKoZIzj0EAwIDRwAwRAIge09+S5TZAlw5tgtiVvuERV6cT4mfutXIlwTb
             $cert = Get-PACertificate -Name 'example.com'
             $cert.ARIId | Should -BeExactly 'aYhba4dGQEHhs3uEe6CuLN4ByNQ.AIdlQyE'
         }
+    }
+    It 'Builds certificate details using CryptoHelper' {
+        $certificate = Get-PACertificate -MainDomain 'example.com'
+        $certificate.Subject | Should -BeExactly 'CN=example.com'
+        $certificate.Thumbprint | Should -BeExactly '47D51C8D00859491824D57F50BB35DEE07D2E029'
+        $certificate.ARIId | Should -BeExactly 'zLv6VMSCAzhtm2UPIvh5pkMrGZM.HLlxoKGfUSg'
+        $certificate.Serial | Should -BeExactly '2069810438473732392'
+        $certificate.AllSANs | Should -BeExactly @('example.com')
     }
 }

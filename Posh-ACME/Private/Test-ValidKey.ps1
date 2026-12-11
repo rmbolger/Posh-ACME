@@ -2,11 +2,29 @@ function Test-ValidKey {
     [CmdletBinding()]
     param(
         [Parameter(Mandatory,Position=0)]
-        [Security.Cryptography.AsymmetricAlgorithm]$Key,
-        [switch]$ThrowOnFail
+        [object]$Key,
+        [switch]$ThrowOnFail,
+        [switch]$PrivateOnly
     )
 
-    # Key must be RSA or ECDsa type
+    if ($Key -is [System.Collections.IDictionary]) {
+        try {
+            $validKey = ConvertTo-MLDsaKey -Jwk $Key -ErrorAction Stop
+        } catch [ArgumentException], [FormatException] {
+            if ($ThrowOnFail) { throw }
+            return $false
+        }
+
+        if ($PrivateOnly -and -not $validKey.Contains('priv')) {
+            if ($ThrowOnFail) {
+                throw [Management.Automation.ValidationMetadataException] "Supplied Key has no private key portion."
+            }
+            return $false
+        }
+        return $true
+    }
+
+    # Native keys must be RSA or ECDsa.
 
     if ($Key -isnot [Security.Cryptography.RSA] -and $Key -isnot [Security.Cryptography.ECDsa]) {
         if ($ThrowOnFail) {
@@ -36,6 +54,28 @@ function Test-ValidKey {
             throw [Management.Automation.ValidationMetadataException] "EC curve out of range. Must be P-256, P-384, or P-521."
         }
         return $false
+    }
+
+    if ($PrivateOnly) {
+        if ($Key -is [Security.Cryptography.RSACryptoServiceProvider]) {
+            if ($Key.PublicOnly) {
+                if ($ThrowOnFail) {
+                    throw [Management.Automation.ValidationMetadataException] "Supplied Key has no private key portion."
+                }
+                return $false
+            }
+        } else {
+            # Other RSA and ECDsa providers do not expose a common PublicOnly property.
+            try {
+                $Key.ExportParameters($true) | Out-Null
+            } catch [Security.Cryptography.CryptographicException] {
+                if ($ThrowOnFail) {
+                    throw [Management.Automation.ValidationMetadataException]::new(
+                        "Private key is missing or cannot be exported.", $_.Exception)
+                }
+                return $false
+            }
+        }
     }
 
     return $true

@@ -1,8 +1,8 @@
-Describe "ConvertFrom-BCKey.Tests.ps1" {
+Describe "ConvertFrom-PemPrivateKey" {
 
     BeforeAll {
         $env:POSHACME_HOME = 'TestDrive:\'
-        Import-Module (Join-Path $PSScriptRoot '..\Posh-ACME\Posh-ACME.psd1') -Force
+        Import-Module (Join-Path $PSScriptRoot '../../Posh-ACME/Posh-ACME.psd1') -Force
     }
 
     # build some known good sample JWKs
@@ -84,11 +84,11 @@ Describe "ConvertFrom-BCKey.Tests.ps1" {
         InModuleScope Posh-ACME -Parameters @{JWK = $jwk} {
             param($JWK)
 
-            # create a bouncy castle key from the jwk
-            $bckey = $JWK | ConvertFrom-Jwk -AsBC
+            # serialize a known JWK to PEM, then import it through CryptoHelper
+            $pem = ConvertTo-PemPrivateKey -Jwk $JWK
 
-            { $bcKey | ConvertFrom-BCKey } | Should -Not -Throw
-            $netkey = $bcKey | ConvertFrom-BCKey
+            { $pem | ConvertFrom-PemPrivateKey } | Should -Not -Throw
+            $netkey = $pem | ConvertFrom-PemPrivateKey
 
             $netkey | Should -BeOfType 'System.Security.Cryptography.AsymmetricAlgorithm'
             { $netKey.ExportParameters($true) } | Should -Not -Throw
@@ -96,12 +96,22 @@ Describe "ConvertFrom-BCKey.Tests.ps1" {
 
             $netParam.Modulus  | Should -Be (ConvertFrom-Base64Url $JWK.n -AsByteArray)
             $netParam.Exponent | Should -Be (ConvertFrom-Base64Url $JWK.e -AsByteArray)
-            $netParam.D        | Should -Be (ConvertFrom-Base64Url $JWK.d -AsByteArray)
-            $netParam.P        | Should -Be (ConvertFrom-Base64Url $JWK.p -AsByteArray)
-            $netParam.Q        | Should -Be (ConvertFrom-Base64Url $JWK.q -AsByteArray)
-            $netParam.DP       | Should -Be (ConvertFrom-Base64Url $JWK.dp -AsByteArray)
-            $netParam.DQ       | Should -Be (ConvertFrom-Base64Url $JWK.dq -AsByteArray)
-            $netParam.InverseQ | Should -Be (ConvertFrom-Base64Url $JWK.qi -AsByteArray)
+
+            $publicKey = [Security.Cryptography.RSA]::Create()
+            $publicKey.ImportParameters([Security.Cryptography.RSAParameters]@{
+                Modulus = ConvertFrom-Base64Url $JWK.n -AsByteArray
+                Exponent = ConvertFrom-Base64Url $JWK.e -AsByteArray
+            })
+            $data = [Text.Encoding]::UTF8.GetBytes('key conversion test')
+            $signature = $netKey.SignData(
+                $data,
+                [Security.Cryptography.HashAlgorithmName]::SHA256,
+                [Security.Cryptography.RSASignaturePadding]::Pkcs1)
+            $publicKey.VerifyData(
+                $data,
+                $signature,
+                [Security.Cryptography.HashAlgorithmName]::SHA256,
+                [Security.Cryptography.RSASignaturePadding]::Pkcs1) | Should -BeTrue
         }
     }
 
@@ -113,11 +123,11 @@ Describe "ConvertFrom-BCKey.Tests.ps1" {
         InModuleScope Posh-ACME -Parameters @{JWK = $jwk} {
             param($JWK)
 
-            # create a bouncy castle key from the jwk
-            $bckey = $JWK | ConvertFrom-Jwk -AsBC
+            # serialize a known JWK to PEM, then import it through CryptoHelper
+            $pem = ConvertTo-PemPrivateKey -Jwk $JWK
 
-            { $bcKey | ConvertFrom-BCKey } | Should -Not -Throw
-            $netkey = $bcKey | ConvertFrom-BCKey
+            { $pem | ConvertFrom-PemPrivateKey } | Should -Not -Throw
+            $netkey = $pem | ConvertFrom-PemPrivateKey
 
             $netkey | Should -BeOfType 'System.Security.Cryptography.AsymmetricAlgorithm'
             { $netKey.ExportParameters($true) } | Should -Not -Throw
@@ -134,6 +144,66 @@ Describe "ConvertFrom-BCKey.Tests.ps1" {
             $netParam.Q.X      | Should -Be (ConvertFrom-Base64Url $JWK.x -AsByteArray)
             $netParam.Q.Y      | Should -Be (ConvertFrom-Base64Url $JWK.y -AsByteArray)
             $netParam.D        | Should -Be (ConvertFrom-Base64Url $JWK.d -AsByteArray)
+        }
+    }
+
+    It 'Exports <keyType> as <format> PEM' -TestCases @(
+        @{ jwk = $rsa2048jwk; keyType = 'RSA'; format = 'PKCS8'; label = 'PRIVATE KEY'; legacy = $false }
+        @{ jwk = $rsa2048jwk; keyType = 'RSA'; format = 'PKCS1'; label = 'RSA PRIVATE KEY'; legacy = $true }
+        @{ jwk = $ec256jwk; keyType = 'EC'; format = 'PKCS8'; label = 'PRIVATE KEY'; legacy = $false }
+        @{ jwk = $ec256jwk; keyType = 'EC'; format = 'SEC1'; label = 'EC PRIVATE KEY'; legacy = $true }
+    ) {
+        InModuleScope Posh-ACME -Parameters @{ JWK = $jwk; Label = $label; Legacy = $legacy } {
+            param($JWK, $Label, $Legacy)
+
+            $pem = if ($Legacy) {
+                ConvertTo-PemPrivateKey -Jwk $JWK -LegacyFormat
+            } else {
+                ConvertTo-PemPrivateKey -Jwk $JWK
+            }
+            $pem | Should -Match "^-----BEGIN $Label-----"
+            $pem | Should -Match "-----END $Label-----`n\z"
+            $netKey = $pem | ConvertFrom-PemPrivateKey
+            $netKey | Should -BeOfType 'System.Security.Cryptography.AsymmetricAlgorithm'
+            $netKey.Dispose()
+        }
+    }
+
+    It 'Rejects encrypted legacy PEM instead of treating its contents as a plain key' -TestCases @(
+        @{ jwk = $ec256jwk }
+    ) {
+        InModuleScope Posh-ACME -Parameters @{ JWK = $jwk } {
+            param($JWK)
+            $pem = ConvertTo-PemPrivateKey -Jwk $JWK -LegacyFormat
+            $pem = $pem.Replace(
+                "-----BEGIN EC PRIVATE KEY-----`n",
+                "-----BEGIN EC PRIVATE KEY-----`nProc-Type: 4,ENCRYPTED`n`n")
+            { ConvertFrom-PemPrivateKey -Pem $pem } | Should -Throw '*Encrypted PEM private keys are not supported*'
+        }
+    }
+
+    It 'Imports SEC1 EC keys without an optional public point and rejects invalid points' -TestCases @(
+        @{ jwk = $ec256jwk }
+    ) {
+        InModuleScope Posh-ACME -Parameters @{ JWK = $jwk } {
+            param($JWK)
+            # SEC1 sequence: version, private scalar, and P-256 curve parameters.
+            $content = [byte[]](@(0x02, 0x01, 0x01, 0x04, 0x20) +
+                (ConvertFrom-Base64Url $JWK.d -AsByteArray) +
+                @(0xa0, 0x0a, 0x06, 0x08, 0x2a, 0x86, 0x48, 0xce, 0x3d, 0x03, 0x01, 0x07))
+            $der = [byte[]](@(0x30, $content.Length) + $content)
+            $pem = "-----BEGIN EC PRIVATE KEY-----`n$([Convert]::ToBase64String($der))`n-----END EC PRIVATE KEY-----"
+            $key = ConvertFrom-PemPrivateKey $pem
+            try {
+                $parameters = $key.ExportParameters($true)
+                $parameters.Q.X | Should -Be (ConvertFrom-Base64Url $JWK.x -AsByteArray)
+                $parameters.Q.Y | Should -Be (ConvertFrom-Base64Url $JWK.y -AsByteArray)
+            } finally { $key.Dispose() }
+
+            $content = [byte[]]($content + @(0xa1, 0x04, 0x03, 0x02, 0x00, 0x04))
+            $der = [byte[]](@(0x30, $content.Length) + $content)
+            $pem = "-----BEGIN EC PRIVATE KEY-----`n$([Convert]::ToBase64String($der))`n-----END EC PRIVATE KEY-----"
+            { ConvertFrom-PemPrivateKey $pem } | Should -Throw
         }
     }
 }

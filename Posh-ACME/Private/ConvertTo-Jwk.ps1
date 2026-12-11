@@ -2,7 +2,7 @@ function ConvertTo-Jwk {
     [CmdletBinding()]
     param(
         [Parameter(Mandatory,Position=0,ValueFromPipeline)]
-        [Security.Cryptography.AsymmetricAlgorithm]$Key,
+        [object]$Key,
         [switch]$PublicOnly,
         [switch]$AsJson,
         [switch]$AsPrettyJson
@@ -14,8 +14,7 @@ function ConvertTo-Jwk {
     # Support enough of a subset of RFC 7517 to implement the ACME protocol (RFC 8555).
     # https://tools.ietf.org/html/rfc8555
 
-    # This basically includes RSA keys 2048-4096 bits and EC keys utilizing
-    # P-256, P-384, or P-521 curves.
+    # This includes RSA 2048-4096, EC P-256/384/521, and ML-DSA-44/65/87.
 
     # Things to remember:
     # 'kty' is case-sensitive per
@@ -78,6 +77,11 @@ function ConvertTo-Jwk {
                     @{L='x';  E={ConvertTo-Base64Url $_.Q.X}},
                     @{L='y';  E={ConvertTo-Base64Url $_.Q.Y}}
             }
+
+        } elseif ($Key -is [System.Collections.IDictionary]) {
+
+            # CryptoHelper validates the key and returns its members in JWK order.
+            $jwkObj = [pscustomobject](ConvertTo-MLDsaKey -Jwk $Key -PublicOnly:$PublicOnly)
 
         } else {
             throw 'Unsupported key type'

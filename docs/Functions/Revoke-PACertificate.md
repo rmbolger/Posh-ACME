@@ -107,7 +107,7 @@ Accept wildcard characters: False
 ```
 
 ### -KeyFile
-The PEM-encoded private key associated with CertFile.
+The PEM-encoded RSA, EC, or ML-DSA private key associated with CertFile. ML-DSA keys must contain the seed.
 If not specified, the current ACME account will be used to sign the request.
 
 ```yaml

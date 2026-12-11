@@ -130,6 +130,7 @@ Accept wildcard characters: False
 The type and size of private key to filter the list of accounts with.
 For RSA keys, specify a number between 2048-4096 (divisible by 128).
 For ECC keys, specify either 'ec-256' or 'ec-384'.
+For ML-DSA keys, specify 'ml-dsa-44', 'ml-dsa-65', or 'ml-dsa-87'.
 
 ```yaml
 Type: String[]

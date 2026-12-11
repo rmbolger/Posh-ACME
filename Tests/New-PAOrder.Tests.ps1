@@ -36,6 +36,32 @@ Describe "New-PAOrder" {
         $order.KeyLength | Should -BeExactly '3072'
     }
 
+    It 'Accepts ML-DSA certificate keys by length or PEM import' {
+        $order = New-PAOrder -Domain 'example.net' -KeyLength 'ml-dsa-44' -Force
+        $order.KeyLength | Should -BeExactly 'ml-dsa-44'
+
+        $keyFile = Join-Path $TestDrive 'mldsa-cert-key.pem'
+        InModuleScope Posh-ACME -Parameters @{ KeyFile = $keyFile } {
+            param($KeyFile)
+            $key = New-MLDsaKey -Algorithm 'ML-DSA-44'
+            ConvertTo-PemPrivateKey -Jwk $key | Set-Content $KeyFile -NoNewline
+        }
+        $order = New-PAOrder -Domain 'example.net' -KeyFile $keyFile -Force
+        $order.KeyLength | Should -BeExactly 'ml-dsa-44'
+        Test-Path (Join-Path $order.Folder 'cert.key') | Should -BeTrue
+    }
+
+    It 'Uses an ML-DSA certificate key default' {
+        $oldLength = $fakeAcct.CertKeyLength
+        try {
+            $fakeAcct | Add-Member 'CertKeyLength' 'ml-dsa-44' -Force
+            $order = New-PAOrder -Domain 'example.net' -Force
+            $order.KeyLength | Should -BeExactly 'ml-dsa-44'
+        } finally {
+            $fakeAcct | Add-Member 'CertKeyLength' $oldLength -Force
+        }
+    }
+
     It "Uses the server's certificate key default when specified" {
         InModuleScope Posh-ACME {
             $script:Dir | Add-Member 'CertKeyLength' '4096' -Force

@@ -16,12 +16,18 @@ function Test-ValidKeyLength {
     # For EC keys, LE's current Boulder server only supports P-256 and P-384, but we'll
     # also allow P-521 for other CAs or when Boulder supports it eventually.
 
+    # Accept the standardized ML-DSA parameter sets for account and certificate keys.
+    # https://www.rfc-editor.org/rfc/rfc9881.html
+    if ($KeyLength -in 'ml-dsa-44','ml-dsa-65','ml-dsa-87') {
+        return $true
+    }
+
     # short circuit supported EC keys and common RSA keys
     if ($KeyLength -in 'ec-256','ec-384','ec-521','2048','3072','4096') {
         return $true
     }
 
-    $errorMessage = "Must be 'ec-256','ec-384','ec-521' for EC keys or between 2048-4096 (divisible by 128) for RSA keys"
+    $errorMessage = "Must be 'ec-256','ec-384','ec-521' for EC keys or between 2048-4096 (divisible by 128) for RSA keys or 'ml-dsa-44','ml-dsa-65','ml-dsa-87' for ML-DSA keys"
 
     # everything else should at least be a parseable integer
     try { $len = [int]::Parse($KeyLength) }
