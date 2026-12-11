@@ -1,3 +1,14 @@
+## 4.37.0 (2026-12-10)
+
+* New Private Key defaults
+  * Account keys now default to ECDSA P-384 (from P-256). This also affectys key rollovers that don't specify a key size.
+  * Certificate keys now default to RSA 3072 (from 2048)
+  * Existing account and certificate keys will not be automatically upgraded. See the new [Changing Key Types and Sizes](https://poshac.me/docs/v4/Guides/Changing-Key-Types-and-Sizes/) guide for instructions on upgrading yourself.
+* `Set-PAServer` now has `-AccountKeyLength` and `-CertKeyLength` parameters which override the module defaults for account and cert key sizes on that server. Set to `$null` to unset either value.
+* `New-PAAccount` and `Set-PAAccount` now have a `-CertKeyLength` parameter which sets the account's default certificate key length for new orders, overriding the server and module defaults. Set to `$null` to leave the account preference unset.
+* Fixed a bug with `New-PAAccount` that prevented updating the active order state on completion.
+* New [CloudFloorDNS](https://cloudfloordns.com/) plugin (#715) (Thanks @GregDray)
+
 ## 4.36.0 (2026-12-03)
 
 * Updated dns-persist-01 support for draft 04
