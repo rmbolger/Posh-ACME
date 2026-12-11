@@ -2054,6 +2054,8 @@
       
         
       
+        
+      
     
     
       
@@ -2384,6 +2386,27 @@
   
   <span class="md-ellipsis">
     ClouDNS
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../Plugins/CloudFloorDNS/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    CloudFloorDNS
   </span>
   
 
@@ -5135,15 +5158,16 @@ These addresses will be used by the ACME server to send certificate expiration n
 <h3 id="-certkeylength">-CertKeyLength<a class="headerlink" href="#-certkeylength" title="Permanent link">&para;</a></h3>
 <p>The type and size of private key to use for the certificate.
 For RSA keys, specify a number between 2048-4096 (divisible by 128).
-For ECC keys, specify either 'ec-256' or 'ec-384'.
-Defaults to '2048'.</p>
+For ECC keys, specify 'ec-256', 'ec-384', 'or ec-521'.
+NOTE: CAs may not support all key sizes.
+When a new order is created and this parameter is omitted, the current account's <code>CertKeyLength</code> preference from <code>Set-PAAccount</code> is used if set; otherwise, the current server's <code>CertKeyLength</code> preference from <code>Set-PAServer</code> is used if set. If neither preference is set, the default is <code>3072</code>. An explicit value overrides both preferences.</p>
 <div class="highlight"><pre><span></span><code><span class="nt">Type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">String</span>
 <span class="nt">Parameter Sets</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">FromScratch</span>
 <span class="nt">Aliases</span><span class="p">:</span>
 
 <span class="nt">Required</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">False</span>
 <span class="nt">Position</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Named</span>
-<span class="nt">Default value</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">2048</span>
+<span class="nt">Default value</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">3072</span>
 <span class="nt">Accept pipeline input</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">False</span>
 <span class="nt">Accept wildcard characters</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">False</span>
 </code></pre></div>
@@ -5177,15 +5201,16 @@ The first time you connect to an ACME server, a link to the Terms of Service sho
 <h3 id="-accountkeylength">-AccountKeyLength<a class="headerlink" href="#-accountkeylength" title="Permanent link">&para;</a></h3>
 <p>The type and size of private key to use for the account associated with this certificate.
 For RSA keys, specify a number between 2048-4096 (divisible by 128).
-For ECC keys, specify either 'ec-256' or 'ec-384'.
-Defaults to 'ec-256'.</p>
+For ECC keys, specify 'ec-256', 'ec-384', 'or ec-521'.
+NOTE: CAs may not support all key sizes.
+When a new account is created, the current server's <code>AccountKeyLength</code> preference from <code>Set-PAServer</code> is used if this parameter is omitted; otherwise, the default is <code>ec-384</code>.</p>
 <div class="highlight"><pre><span></span><code><span class="nt">Type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">String</span>
 <span class="nt">Parameter Sets</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">(All)</span>
 <span class="nt">Aliases</span><span class="p">:</span>
 
 <span class="nt">Required</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">False</span>
 <span class="nt">Position</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Named</span>
-<span class="nt">Default value</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Ec-256</span>
+<span class="nt">Default value</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">ec-384</span>
 <span class="nt">Accept pipeline input</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">False</span>
 <span class="nt">Accept wildcard characters</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">False</span>
 </code></pre></div>

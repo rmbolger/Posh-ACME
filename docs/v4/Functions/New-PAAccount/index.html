@@ -1137,6 +1137,15 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#-certkeylength" class="md-nav__link">
+    <span class="md-ellipsis">
+      -CertKeyLength
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#-keyfile" class="md-nav__link">
     <span class="md-ellipsis">
       -KeyFile
@@ -1928,6 +1937,8 @@
       
         
       
+        
+      
     
     
       
@@ -2258,6 +2269,27 @@
   
   <span class="md-ellipsis">
     ClouDNS
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../Plugins/CloudFloorDNS/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    CloudFloorDNS
   </span>
   
 
@@ -4590,6 +4622,15 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#-certkeylength" class="md-nav__link">
+    <span class="md-ellipsis">
+      -CertKeyLength
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#-keyfile" class="md-nav__link">
     <span class="md-ellipsis">
       -KeyFile
@@ -4780,13 +4821,13 @@
 <p>Create a new account on the current ACME server.</p>
 <h2 id="syntax">Syntax<a class="headerlink" href="#syntax" title="Permanent link">&para;</a></h2>
 <h3 id="generate-default">Generate (Default)<a class="headerlink" href="#generate-default" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><span class="nb">New-PAAccount</span> <span class="p">[[</span><span class="n">-Contact</span><span class="p">]</span> <span class="p">&lt;</span><span class="n">String</span><span class="p">[]&gt;]</span> <span class="p">[[</span><span class="n">-KeyLength</span><span class="p">]</span> <span class="p">&lt;</span><span class="n">String</span><span class="p">&gt;]</span> <span class="p">[</span><span class="n">-ID</span> <span class="p">&lt;</span><span class="n">String</span><span class="p">&gt;]</span> <span class="p">[</span><span class="n">-AcceptTOS</span><span class="p">]</span> <span class="p">[</span><span class="n">-Force</span><span class="p">]</span>
- <span class="p">[</span><span class="n">-ExtAcctKID</span> <span class="p">&lt;</span><span class="n">String</span><span class="p">&gt;]</span> <span class="p">[</span><span class="n">-ExtAcctHMACKey</span> <span class="p">&lt;</span><span class="n">String</span><span class="p">&gt;]</span> <span class="p">[</span><span class="n">-ExtAcctAlgorithm</span> <span class="p">&lt;</span><span class="n">String</span><span class="p">&gt;]</span> <span class="p">[</span><span class="n">-UseAltPluginEncryption</span><span class="p">]</span>
- <span class="p">[</span><span class="n">-ExtraParams</span> <span class="p">&lt;</span><span class="n">Object</span><span class="p">&gt;]</span> <span class="p">[</span><span class="n">-WhatIf</span><span class="p">]</span> <span class="p">[</span><span class="n">-Confirm</span><span class="p">]</span> <span class="p">[&lt;</span><span class="n">CommonParameters</span><span class="p">&gt;]</span>
+<div class="highlight"><pre><span></span><code><span class="nb">New-PAAccount</span> <span class="p">[[</span><span class="n">-Contact</span><span class="p">]</span> <span class="p">&lt;</span><span class="n">String</span><span class="p">[]&gt;]</span> <span class="p">[[</span><span class="n">-KeyLength</span><span class="p">]</span> <span class="p">&lt;</span><span class="n">String</span><span class="p">&gt;]</span> <span class="p">[</span><span class="n">-CertKeyLength</span> <span class="p">&lt;</span><span class="n">String</span><span class="p">&gt;]</span> <span class="p">[</span><span class="n">-ID</span> <span class="p">&lt;</span><span class="n">String</span><span class="p">&gt;]</span>
+ <span class="p">[</span><span class="n">-AcceptTOS</span><span class="p">]</span> <span class="p">[</span><span class="n">-Force</span><span class="p">]</span> <span class="p">[</span><span class="n">-ExtAcctKID</span> <span class="p">&lt;</span><span class="n">String</span><span class="p">&gt;]</span> <span class="p">[</span><span class="n">-ExtAcctHMACKey</span> <span class="p">&lt;</span><span class="n">String</span><span class="p">&gt;]</span> <span class="p">[</span><span class="n">-ExtAcctAlgorithm</span> <span class="p">&lt;</span><span class="n">String</span><span class="p">&gt;]</span>
+ <span class="p">[</span><span class="n">-UseAltPluginEncryption</span><span class="p">]</span> <span class="p">[</span><span class="n">-ExtraParams</span> <span class="p">&lt;</span><span class="n">Object</span><span class="p">&gt;]</span> <span class="p">[</span><span class="n">-WhatIf</span><span class="p">]</span> <span class="p">[</span><span class="n">-Confirm</span><span class="p">]</span> <span class="p">[&lt;</span><span class="n">CommonParameters</span><span class="p">&gt;]</span>
 </code></pre></div>
 <h3 id="importkey">ImportKey<a class="headerlink" href="#importkey" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><span class="nb">New-PAAccount</span> <span class="p">[[</span><span class="n">-Contact</span><span class="p">]</span> <span class="p">&lt;</span><span class="n">String</span><span class="p">[]&gt;]</span> <span class="n">-KeyFile</span> <span class="p">&lt;</span><span class="n">String</span><span class="p">&gt;</span> <span class="p">[</span><span class="n">-ID</span> <span class="p">&lt;</span><span class="n">String</span><span class="p">&gt;]</span> <span class="p">[</span><span class="n">-AcceptTOS</span><span class="p">]</span> <span class="p">[</span><span class="n">-OnlyReturnExisting</span><span class="p">]</span>
- <span class="p">[</span><span class="n">-Force</span><span class="p">]</span> <span class="p">[</span><span class="n">-ExtAcctKID</span> <span class="p">&lt;</span><span class="n">String</span><span class="p">&gt;]</span> <span class="p">[</span><span class="n">-ExtAcctHMACKey</span> <span class="p">&lt;</span><span class="n">String</span><span class="p">&gt;]</span> <span class="p">[</span><span class="n">-ExtAcctAlgorithm</span> <span class="p">&lt;</span><span class="n">String</span><span class="p">&gt;]</span>
+<div class="highlight"><pre><span></span><code><span class="nb">New-PAAccount</span> <span class="p">[[</span><span class="n">-Contact</span><span class="p">]</span> <span class="p">&lt;</span><span class="n">String</span><span class="p">[]&gt;]</span> <span class="p">[</span><span class="n">-CertKeyLength</span> <span class="p">&lt;</span><span class="n">String</span><span class="p">&gt;]</span> <span class="n">-KeyFile</span> <span class="p">&lt;</span><span class="n">String</span><span class="p">&gt;</span> <span class="p">[</span><span class="n">-ID</span> <span class="p">&lt;</span><span class="n">String</span><span class="p">&gt;]</span> <span class="p">[</span><span class="n">-AcceptTOS</span><span class="p">]</span>
+ <span class="p">[</span><span class="n">-OnlyReturnExisting</span><span class="p">]</span> <span class="p">[</span><span class="n">-Force</span><span class="p">]</span> <span class="p">[</span><span class="n">-ExtAcctKID</span> <span class="p">&lt;</span><span class="n">String</span><span class="p">&gt;]</span> <span class="p">[</span><span class="n">-ExtAcctHMACKey</span> <span class="p">&lt;</span><span class="n">String</span><span class="p">&gt;]</span> <span class="p">[</span><span class="n">-ExtAcctAlgorithm</span> <span class="p">&lt;</span><span class="n">String</span><span class="p">&gt;]</span>
  <span class="p">[</span><span class="n">-UseAltPluginEncryption</span><span class="p">]</span> <span class="p">[</span><span class="n">-ExtraParams</span> <span class="p">&lt;</span><span class="n">Object</span><span class="p">&gt;]</span> <span class="p">[</span><span class="n">-WhatIf</span><span class="p">]</span> <span class="p">[</span><span class="n">-Confirm</span><span class="p">]</span> <span class="p">[&lt;</span><span class="n">CommonParameters</span><span class="p">&gt;]</span>
 </code></pre></div>
 <h2 id="description">Description<a class="headerlink" href="#description" title="Permanent link">&para;</a></h2>
@@ -4797,7 +4838,7 @@
 </code></pre></div>
 <p>Create a new account with the specified email and the default key length.</p>
 <h3 id="example-2-no-contact-and-alternate-keylength">Example 2: No Contact and Alternate KeyLength<a class="headerlink" href="#example-2-no-contact-and-alternate-keylength" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><span class="nb">New-PAAccount</span> <span class="n">-KeyLength</span> <span class="s1">&#39;ec-384&#39;</span> <span class="n">-AcceptTOS</span> <span class="n">-Force</span>
+<div class="highlight"><pre><span></span><code><span class="nb">New-PAAccount</span> <span class="n">-KeyLength</span> <span class="s1">&#39;4096&#39;</span> <span class="n">-AcceptTOS</span> <span class="n">-Force</span>
 </code></pre></div>
 <p>Create a new account with no contact email and an ECC key using P-384 curve that ignores any confirmations.</p>
 <h3 id="example-3-pre-generated-key">Example 3: Pre-Generated Key<a class="headerlink" href="#example-3-pre-generated-key" title="Permanent link">&para;</a></h3>
@@ -4831,15 +4872,33 @@ These addresses will be used by the ACME server to send certificate expiration n
 <h3 id="-keylength">-KeyLength<a class="headerlink" href="#-keylength" title="Permanent link">&para;</a></h3>
 <p>The type and size of private key to use.
 For RSA keys, specify a number between 2048-4096 (divisible by 128).
-For ECC keys, specify either 'ec-256' or 'ec-384'.
-Defaults to 'ec-256'.</p>
+For ECC keys, specify 'ec-256', 'ec-384', 'or ec-521'.
+NOTE: CAs may not support all key sizes.
+When this parameter is omitted, the current server's <code>AccountKeyLength</code> preference from <code>Set-PAServer</code> is used if configured; otherwise, the default is <code>ec-384</code>.</p>
 <div class="highlight"><pre><span></span><code><span class="nt">Type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">String</span>
 <span class="nt">Parameter Sets</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Generate</span>
 <span class="nt">Aliases</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">AccountKeyLength</span>
 
 <span class="nt">Required</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">False</span>
 <span class="nt">Position</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">2</span>
-<span class="nt">Default value</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Ec-256</span>
+<span class="nt">Default value</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">ec-384</span>
+<span class="nt">Accept pipeline input</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">False</span>
+<span class="nt">Accept wildcard characters</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">False</span>
+</code></pre></div>
+<h3 id="-certkeylength">-CertKeyLength<a class="headerlink" href="#-certkeylength" title="Permanent link">&para;</a></h3>
+<p>The default certificate private key length to use with this account when creating new orders.
+For RSA keys, specify a number between 2048-4096 (divisible by 128).
+For ECC keys, specify 'ec-256', 'ec-384', or 'ec-521'.
+NOTE: CAs may not support all key sizes.
+This account preference takes precedence over the current server's <code>CertKeyLength</code> preference and the module default. Explicit <code>-CertKeyLength</code> or <code>-KeyLength</code> parameters on certificate/order creation commands take precedence over this preference.
+Pass <code>$null</code> (or an empty string) to leave the account preference unset and use the next applicable default.</p>
+<div class="highlight"><pre><span></span><code><span class="nt">Type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">String</span>
+<span class="nt">Parameter Sets</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">(All)</span>
+<span class="nt">Aliases</span><span class="p">:</span>
+
+<span class="nt">Required</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">False</span>
+<span class="nt">Position</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Named</span>
+<span class="nt">Default value</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">None</span>
 <span class="nt">Accept pipeline input</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">False</span>
 <span class="nt">Accept wildcard characters</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">False</span>
 </code></pre></div>

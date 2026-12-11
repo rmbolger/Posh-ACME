@@ -1591,6 +1591,8 @@
       
         
       
+        
+      
     
     
       
@@ -1921,6 +1923,27 @@
   
   <span class="md-ellipsis">
     ClouDNS
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../Plugins/CloudFloorDNS/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    CloudFloorDNS
   </span>
   
 
@@ -4295,18 +4318,32 @@
 <tr>
 <td>Account</td>
 <td>Authenticates ACME requests to the CA</td>
-<td><code>ec-256</code></td>
+<td><code>ec-384</code></td>
 <td><code>-KeyLength</code> on <code>New-PAAccount</code> and <code>Set-PAAccount</code>; <code>-AccountKeyLength</code> on <code>New-PACertificate</code></td>
 </tr>
 <tr>
 <td>Certificate</td>
 <td>Identifies your service to its clients</td>
-<td><code>2048</code> (RSA)</td>
+<td><code>3072</code> (RSA)</td>
 <td><code>-CertKeyLength</code> on <code>New-PACertificate</code>; <code>-KeyLength</code> on <code>New-PAOrder</code></td>
 </tr>
 </tbody>
 </table>
-<p>These are the defaults as of December 2026 but the next version will switch to more secure defaults. Specify a key type explicitly when you need predictable behavior across versions. When the defaults change, it will not automatically upgrade any existing account or certificate keys.</p>
+<p>These are the current module defaults. You may also override the module defaults at the server or account level:</p>
+<div class="highlight"><pre><span></span><code><span class="c"># override the account key default for the current server</span>
+<span class="nb">Set-PAServer</span> <span class="n">-AccountKeyLength</span> <span class="s1">&#39;4096&#39;</span>
+
+<span class="c"># override the certificate key default for the current server</span>
+<span class="nb">Set-PAServer</span> <span class="n">-CertKeyLength</span> <span class="s1">&#39;ec-384&#39;</span>
+
+<span class="c"># override the certificate key default for the current account only</span>
+<span class="nb">Set-PAAccount</span> <span class="n">-CertKeyLength</span> <span class="s1">&#39;ec-384&#39;</span>
+
+<span class="c"># unset previous overrides</span>
+<span class="nb">Set-PAServer</span> <span class="n">-AccountKeyLength</span> <span class="nv">$null</span> <span class="n">-CertKeyLength</span> <span class="nv">$null</span>
+<span class="nb">Set-PAAccount</span> <span class="n">-CertKeyLength</span> <span class="nv">$null</span>
+</code></pre></div>
+<p>Use the overrides or key type explicitly in your commands when you need predictable behavior across versions. When the defaults change, it will not automatically upgrade any existing account or certificate keys.</p>
 <p>Posh-ACME accepts <code>ec-256</code>, <code>ec-384</code>, and <code>ec-521</code> for EC curves, and RSA sizes <code>2048</code>, <code>3072</code>, and <code>4096</code>. The CA may accept a smaller subset; for example, <a href="https://letsencrypt.org/docs/integration-guide/#supported-key-algorithms">Let's Encrypt supports</a> P-256 and P-384 and RSA 2048, 3072, and 4096. Check your CA's current policy and test compatibility with your applications and clients before deploying.</p>
 <h2 id="find-your-current-keys">Find your current keys<a class="headerlink" href="#find-your-current-keys" title="Permanent link">&para;</a></h2>
 <p>Run these commands under the same OS user and Posh-ACME configuration used for issuance and renewal. Select the appropriate ACME server first, then inspect its accounts:</p>

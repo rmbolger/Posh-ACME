@@ -1491,6 +1491,24 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#-accountkeylength" class="md-nav__link">
+    <span class="md-ellipsis">
+      -AccountKeyLength
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#-certkeylength" class="md-nav__link">
+    <span class="md-ellipsis">
+      -CertKeyLength
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#commonparameters" class="md-nav__link">
     <span class="md-ellipsis">
       CommonParameters
@@ -1645,6 +1663,8 @@
       
         
           
+        
+      
         
       
         
@@ -2165,6 +2185,27 @@
   
   <span class="md-ellipsis">
     ClouDNS
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../Plugins/CloudFloorDNS/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    CloudFloorDNS
   </span>
   
 
@@ -4536,6 +4577,24 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#-accountkeylength" class="md-nav__link">
+    <span class="md-ellipsis">
+      -AccountKeyLength
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#-certkeylength" class="md-nav__link">
+    <span class="md-ellipsis">
+      -CertKeyLength
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#commonparameters" class="md-nav__link">
     <span class="md-ellipsis">
       CommonParameters
@@ -4594,8 +4653,8 @@
 <p>Set the current ACME server and/or its configuration.</p>
 <h2 id="syntax">Syntax<a class="headerlink" href="#syntax" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><span class="nb">Set-PAServer</span> <span class="p">[[</span><span class="n">-DirectoryUrl</span><span class="p">]</span> <span class="p">&lt;</span><span class="n">String</span><span class="p">&gt;]</span> <span class="p">[</span><span class="n">-Name</span> <span class="p">&lt;</span><span class="n">String</span><span class="p">&gt;]</span> <span class="p">[</span><span class="n">-NewName</span> <span class="p">&lt;</span><span class="n">String</span><span class="p">&gt;]</span> <span class="p">[</span><span class="n">-SkipCertificateCheck</span><span class="p">]</span>
- <span class="p">[</span><span class="n">-DisableTelemetry</span><span class="p">]</span> <span class="p">[</span><span class="n">-UseAltAccountRefresh</span><span class="p">]</span> <span class="p">[</span><span class="n">-DisableARI</span><span class="p">]</span> <span class="p">[</span><span class="n">-IgnoreContact</span><span class="p">]</span> <span class="p">[</span><span class="n">-NoRefresh</span><span class="p">]</span> <span class="p">[</span><span class="n">-NoSwitch</span><span class="p">]</span>
- <span class="p">[&lt;</span><span class="n">CommonParameters</span><span class="p">&gt;]</span>
+ <span class="p">[</span><span class="n">-DisableTelemetry</span><span class="p">]</span> <span class="p">[</span><span class="n">-UseAltAccountRefresh</span><span class="p">]</span> <span class="p">[</span><span class="n">-DisableARI</span><span class="p">]</span> <span class="p">[</span><span class="n">-IgnoreContact</span><span class="p">]</span> <span class="p">[</span><span class="n">-AccountKeyLength</span> <span class="p">&lt;</span><span class="n">String</span><span class="p">&gt;]</span>
+ <span class="p">[</span><span class="n">-CertKeyLength</span> <span class="p">&lt;</span><span class="n">String</span><span class="p">&gt;]</span> <span class="p">[</span><span class="n">-NoRefresh</span><span class="p">]</span> <span class="p">[</span><span class="n">-NoSwitch</span><span class="p">]</span> <span class="p">[&lt;</span><span class="n">CommonParameters</span><span class="p">&gt;]</span>
 </code></pre></div>
 <h2 id="description">Description<a class="headerlink" href="#description" title="Permanent link">&para;</a></h2>
 <p>Use this function to set the current ACME server or change a server's configuration settings.</p>
@@ -4731,6 +4790,38 @@ The telemetry data that gets sent by default includes Posh-ACME version, PowerSh
 <h3 id="-ignorecontact">-IgnoreContact<a class="headerlink" href="#-ignorecontact" title="Permanent link">&para;</a></h3>
 <p>Some ACME servers such as Let's Encrypt have chosen to stop supporting and storing contact email addresses in ACME account objects. When set, this flag causes account related functions to ignore the <code>-Contact</code> parameter which can prevent bugs in low level account matching code.</p>
 <div class="highlight"><pre><span></span><code><span class="nt">Type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">SwitchParameter</span>
+<span class="nt">Parameter Sets</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">(All)</span>
+<span class="nt">Aliases</span><span class="p">:</span>
+
+<span class="nt">Required</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">False</span>
+<span class="nt">Position</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Named</span>
+<span class="nt">Default value</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">None</span>
+<span class="nt">Accept pipeline input</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">False</span>
+<span class="nt">Accept wildcard characters</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">False</span>
+</code></pre></div>
+<h3 id="-accountkeylength">-AccountKeyLength<a class="headerlink" href="#-accountkeylength" title="Permanent link">&para;</a></h3>
+<p>Override the default key length for accounts created or rolled over on this server.
+For RSA keys, specify a number between 2048-4096 (divisible by 128).
+For ECC keys, specify 'ec-256', 'ec-384', 'or ec-521'.
+NOTE: CAs may not support all key sizes.
+Pass <code>$null</code> (or an empty string) to clear the preference and use the module default. Omitting this parameter leaves the current preference unchanged.</p>
+<div class="highlight"><pre><span></span><code><span class="nt">Type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">String</span>
+<span class="nt">Parameter Sets</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">(All)</span>
+<span class="nt">Aliases</span><span class="p">:</span>
+
+<span class="nt">Required</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">False</span>
+<span class="nt">Position</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Named</span>
+<span class="nt">Default value</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">None</span>
+<span class="nt">Accept pipeline input</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">False</span>
+<span class="nt">Accept wildcard characters</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">False</span>
+</code></pre></div>
+<h3 id="-certkeylength">-CertKeyLength<a class="headerlink" href="#-certkeylength" title="Permanent link">&para;</a></h3>
+<p>Override the default key length for certificates created on this server.
+For RSA keys, specify a number between 2048-4096 (divisible by 128).
+For ECC keys, specify 'ec-256', 'ec-384', 'or ec-521'.
+NOTE: CAs may not support all key sizes.
+Pass <code>$null</code> (or an empty string) to clear the preference and use the module default. Omitting this parameter leaves the current preference unchanged.</p>
+<div class="highlight"><pre><span></span><code><span class="nt">Type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">String</span>
 <span class="nt">Parameter Sets</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">(All)</span>
 <span class="nt">Aliases</span><span class="p">:</span>
 
