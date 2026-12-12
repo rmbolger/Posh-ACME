@@ -1,7 +1,7 @@
 @{
 
 RootModule = 'Posh-ACME.psm1'
-ModuleVersion = '4.37.0'
+ModuleVersion = '4.38.0'
 GUID = '5f52d490-68dd-411c-8252-828c199a4e63'
 Author = 'Ryan Bolger'
 Copyright = '(c) 2018 Ryan Bolger. All rights reserved.'
@@ -74,6 +74,8 @@ PrivateData = @{
 
     PSData = @{
 
+        Prerelease = 'beta'
+
         # Tags applied to this module. These help with module discovery in online galleries.
         Tags = 'LetsEncrypt','ssl','tls','certificates','acme','Linux','Mac'
 
@@ -88,16 +90,20 @@ PrivateData = @{
 
         # ReleaseNotes of this module
         ReleaseNotes = @'
-## 4.37.0 (2026-12-10)
+## Unreleased Changes
 
-* New Private Key defaults
-  * Account keys now default to ECDSA P-384 (from P-256). This also affectys key rollovers that don't specify a key size.
-  * Certificate keys now default to RSA 3072 (from 2048)
-  * Existing account and certificate keys will not be automatically upgraded. See the new [Changing Key Types and Sizes](https://poshac.me/docs/v4/Guides/Changing-Key-Types-and-Sizes/) guide for instructions on upgrading yourself.
-* `Set-PAServer` now has `-AccountKeyLength` and `-CertKeyLength` parameters which override the module defaults for account and cert key sizes on that server. Set to `$null` to unset either value.
-* `New-PAAccount` and `Set-PAAccount` now have a `-CertKeyLength` parameter which sets the account's default certificate key length for new orders, overriding the server and module defaults. Set to `$null` to leave the account preference unset.
-* Fixed a bug with `New-PAAccount` that prevented updating the active order state on completion.
-* New [CloudFloorDNS](https://cloudfloordns.com/) plugin (#715) (Thanks @GregDray)
+* BouncyCastle crypto library dependency changes
+  * BouncyCastle has been upgraded to version 2.7.0
+  * Instead of being a direct module dependency, all BouncyCastle functionality has been migrated to an embedded helper module which loads it in an AssemblyLoadContext in PowerShell 7.2+. This prevents version conflicts with any other modules that may be using BouncyCastle and allows us to upgrade versions more freely.
+  * The AssemblyLoadContext isolation is not available in Windows PowerShell 5.1. If you run into version conflicts, please use PowerShell 7 instead.
+* *Support Change:* As of this version, I will no longer be maintaining the Posh-ACME.net46 build that is compatible with Windows PowerShell 5.1 running on .NET Framework 4.6.1. Your environment must be on at least .NET Framework 4.7.1 to run in PowerShell 5.1.
+* *Breaking Change:* `Export-PAAccountKey` now exports EC keys in PKCS#8 format by default, matching RSA keys. Use the new `-LegacyFormat` switch to export EC keys in the older SEC1 format or RSA keys in PKCS#1 format.
+* Added ML-DSA Support for ACME Accounts and Certificates
+  * All *KeyLength parameters now accept `ml-dsa-44`, `ml-dsa-65`, and `ml-dsa-87`.
+  * Key and CSR import workflows now accept ML-DSA-44/65/87 based files.
+  * Imported ML-DSA keys must be PKCS#8 and contain the seed value.
+  * Check for support with your CA before attempting to use these.
+* Fixed non-deterministic file order in generated PFX files which can break compatibility with some software/libraries when files are not in leaf-first chain order. (#683)
 '@
 
     }

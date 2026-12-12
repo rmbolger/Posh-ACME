@@ -1,3 +1,18 @@
+## Unreleased Changes
+
+* BouncyCastle crypto library dependency changes
+  * BouncyCastle has been upgraded to version 2.7.0
+  * Instead of being a direct module dependency, all BouncyCastle functionality has been migrated to an embedded helper module which loads it in an AssemblyLoadContext in PowerShell 7.2+. This prevents version conflicts with any other modules that may be using BouncyCastle and allows us to upgrade versions more freely.
+  * The AssemblyLoadContext isolation is not available in Windows PowerShell 5.1. If you run into version conflicts, please use PowerShell 7 instead.
+* *Support Change:* As of this version, I will no longer be maintaining the Posh-ACME.net46 build that is compatible with Windows PowerShell 5.1 running on .NET Framework 4.6.1. Your environment must be on at least .NET Framework 4.7.1 to run in PowerShell 5.1.
+* *Breaking Change:* `Export-PAAccountKey` now exports EC keys in PKCS#8 format by default, matching RSA keys. Use the new `-LegacyFormat` switch to export EC keys in the older SEC1 format or RSA keys in PKCS#1 format.
+* Added ML-DSA Support for ACME Accounts and Certificates
+  * All *KeyLength parameters now accept `ml-dsa-44`, `ml-dsa-65`, and `ml-dsa-87`.
+  * Key and CSR import workflows now accept ML-DSA-44/65/87 based files.
+  * Imported ML-DSA keys must be PKCS#8 and contain the seed value.
+  * Check for support with your CA before attempting to use these.
+* Fixed non-deterministic file order in generated PFX files which can break compatibility with some software/libraries when files are not in leaf-first chain order. (#683)
+
 ## 4.37.0 (2026-12-10)
 
 * New Private Key defaults
