@@ -296,9 +296,14 @@ function Send-DynamicTXTUpdate {
         Write-Debug "Using unauthenticated update"
     }
 
+    # Normalize the TxtValue to ensure it is wrapped in quotes
+    if ($TxtValue -notmatch '^".*"$') {
+        $TxtValue = "`"$TxtValue`""
+    }
+
     # add the rest
     $cmds += @(
-        "update $Action $RecordName 60 TXT `"$TxtValue`""
+        "update $Action $RecordName 60 TXT $TxtValue"
         'send'
         'answer'
     )
