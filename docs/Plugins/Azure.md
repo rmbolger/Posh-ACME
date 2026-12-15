@@ -48,6 +48,9 @@ $role = New-AzRoleDefinition $roleDef
 $role
 ```
 
+!!! note
+    If you need to modify Azure Private DNS Zones, you must also add `Microsoft.Network/privateDnsZones/TXT/*` and `Microsoft.Network/privateDnsZones/read` to your custom role permissions.
+
 ### (Optional) Create a Service Principal / App Registration
 
 If you're using Posh-ACME from outside Azure and not using an existing access token, it is wise to create a dedicated service principal limited to modifying TXT records. Service Principals are tied to App Registrations in Azure AD and creating the former will automatically create the latter (though it's technically possible to create them separately).
@@ -255,6 +258,9 @@ New-PACertificate example.com -Plugin Azure -PluginArgs $pArgs
 ### Certificate Credential
 
 As of PowerShell 6.2.3 (November 2019), support for the certificate store abstractions only really works on Windows. So there are separate instructions for Windows and non-Windows OSes.
+
+!!! note
+    For all of these examples, you can also add `AZPrivateDns = $true` in the `$pArgs` variable to only modify Azure Private DNS Zones which can be useful for a Private ACME based PKI.
 
 #### Windows Certificate
 

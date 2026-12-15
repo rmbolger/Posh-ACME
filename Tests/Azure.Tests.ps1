@@ -128,7 +128,7 @@ Describe "Connect-AZTenant" {
             Connect-AZTenant -AZTenantId $fakeTenant -AZAppCred $fakeCred
 
             Should -Invoke Invoke-RestMethod -Times 1 -Exactly -Scope It -ParameterFilter {
-                $Body -match "[&?]client_id=fake%20user(&|$)" -and $Body -match "[&?]client_secret=fake%2[Bb]p%26ss(&|$)"
+                $Body.client_id -eq 'fake user' -and $Body.client_secret -eq 'fake+p&ss'
             }
             Should -Invoke ConvertFrom-AccessToken -Times 1 -Exactly -Scope It
 

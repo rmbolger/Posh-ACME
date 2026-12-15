@@ -44,6 +44,7 @@ function Add-DnsTxt {
         [string]$AZArcAgentAPIVersion = '2021-02-01',
         [ValidateSet('AzureCloud', 'AzureUSGovernment', 'AzureGermanCloud', 'AzureChinaCloud')]
         [string]$AZEnvironment = 'AzureCloud',
+        [switch]$AZPrivateDns,
         [Parameter(ValueFromRemainingArguments)]
         $ExtraParams
     )
@@ -54,6 +55,9 @@ function Add-DnsTxt {
     if (!($zoneID = Get-AZZoneId $RecordName $AZSubscriptionId)) {
         throw "Unable to find Azure hosted zone for $RecordName"
     }
+
+    # Normalize the TxtValue to strip surrounding quotes
+    $TxtValue = $TxtValue.Trim('"')
 
     # check for an existing record
     $rec = Get-AZTxtRecord $RecordName $zoneID
@@ -71,15 +75,36 @@ function Add-DnsTxt {
         $txtVals = @(@{value=@($TxtValue)})
     }
 
-    # build the record update json
-    $recBody = @{properties=@{TTL=10;TXTRecords=$txtVals}} | ConvertTo-Json -Compress -Depth 5
+    # The public and private DNS APIs are almost identical in structure, but the field name
+    # capitalizations differ slightly and the API versions we're using appear to be case-sensitive
+    if ($AZPrivateDns) {
+        $ttlField = 'ttl'
+        $txtField = 'txtRecords'
+    } else {
+        $ttlField = 'TTL'
+        $txtField = 'TXTRecords'
+    }
 
+    # build the record update query
     Write-Verbose "Sending updated $($rec.name)"
-    Write-Debug $recBody
+    $queryParams = @{
+        Uri = '{0}{1}?api-version={2}' -f $script:AZEnvironment.ResourceManagerUrl, $rec.id, $script:AZEnvironment.ApiVersion
+        Method = 'PUT'
+        Body = @{
+            properties = @{
+                $ttlField=10
+                $txtField=$txtVals
+            }
+        } | ConvertTo-Json -Compress -Depth 5
+        Headers = $script:AZToken.AuthHeader
+        ContentType = 'application/json'
+        ErrorAction = 'Stop'
+        Verbose = $false
+        Debug = $false
+    }
+    Write-Debug "$($queryParams.Method) $($queryParams.Uri)`n$($queryParams.Body)"
     try {
-        $response = Invoke-RestMethod "$($script:AZEnvironment.ResourceManagerUrl)$($rec.id)?api-version=2018-05-01" `
-            -Method Put -Body $recBody -Headers $script:AZToken.AuthHeader `
-            -ContentType 'application/json' @script:UseBasic
+        $response = Invoke-RestMethod @queryParams @script:UseBasic
         Write-Debug ($response | ConvertTo-Json -Depth 5)
     } catch { throw }
 
@@ -138,6 +163,9 @@ function Add-DnsTxt {
 
     .PARAMETER AZEnvironment
         The Azure cloud environment to use. Defaults to AzureCloud.
+
+    .PARAMETER AZPrivateDns
+        If specified, the plugin will target Azure Private DNS zones instead of public DNS zones.
 
     .PARAMETER ExtraParams
         This parameter can be ignored and is only used to prevent errors when splatting with more parameters than this function supports.
@@ -214,6 +242,7 @@ function Remove-DnsTxt {
         [string]$AZArcAgentAPIVersion = '2021-02-01',
         [ValidateSet('AzureCloud', 'AzureUSGovernment', 'AzureGermanCloud', 'AzureChinaCloud')]
         [string]$AZEnvironment = 'AzureCloud',
+        [switch]$AZPrivateDns,
         [Parameter(ValueFromRemainingArguments)]
         $ExtraParams
     )
@@ -224,6 +253,9 @@ function Remove-DnsTxt {
     if (!($zoneID = Get-AZZoneId $RecordName $AZSubscriptionId)) {
         throw "Unable to find Azure hosted zone for $RecordName"
     }
+
+    # Normalize the TxtValue to strip surrounding quotes
+    $TxtValue = $TxtValue.Trim('"')
 
     # check for an existing record
     $rec = Get-AZTxtRecord $RecordName $zoneID
@@ -243,25 +275,56 @@ function Remove-DnsTxt {
     }
     $txtVals = @($txtVals | Where-Object { $_.value -ne $TxtValue })
 
+    $uri = '{0}{1}?api-version={2}' -f $script:AZEnvironment.ResourceManagerUrl, $rec.id, $script:AZEnvironment.ApiVersion
+
     # delete the record if there are no values left
     if ($txtVals.Count -eq 0) {
         Write-Verbose "Deleting $($rec.name). No values left."
+        $queryParams = @{
+            Uri = $uri
+            Method = 'DELETE'
+            Headers = $script:AZToken.AuthHeader
+            ErrorAction = 'Stop'
+            Verbose = $false
+            Debug = $false
+        }
+        Write-Debug "$($queryParams.Method) $($queryParams.Uri)"
         try {
-            Invoke-RestMethod "$($script:AZEnvironment.ResourceManagerUrl)$($rec.id)?api-version=2018-05-01" `
-                -Method Delete -Headers $script:AZToken.AuthHeader @script:UseBasic | Out-Null
+            Invoke-RestMethod @queryParams @script:UseBasic | Out-Null
             return
         } catch { throw }
     }
 
-    # build the record update json
-    $recBody = @{properties=@{TTL=10;TXTRecords=$txtVals}} | ConvertTo-Json -Compress -Depth 5
+    # The public and private DNS APIs are almost identical in structure, but the field name
+    # capitalizations differ slightly and the API versions we're using appear to be case-sensitive
+    if ($AZPrivateDns) {
+        $ttlField = 'ttl'
+        $txtField = 'txtRecords'
+    } else {
+        $ttlField = 'TTL'
+        $txtField = 'TXTRecords'
+    }
 
+    # build the record update query
     Write-Verbose "Sending updated $($rec.name)"
-    Write-Debug $recBody
+    $queryParams = @{
+        Uri = $uri
+        Method = 'PUT'
+        Body = @{
+            properties = @{
+                $ttlField=10
+                $txtField=$txtVals
+            }
+        } | ConvertTo-Json -Compress -Depth 5
+        Headers = $script:AZToken.AuthHeader
+        ContentType = 'application/json'
+        ErrorAction = 'Stop'
+        Verbose = $false
+        Debug = $false
+    }
+    Write-Debug "$($queryParams.Method) $($queryParams.Uri)`n$($queryParams.Body)"
     try {
-        $response = Invoke-RestMethod "$($script:AZEnvironment.ResourceManagerUrl)$($rec.id)?api-version=2018-05-01" `
-            -Method Put -Body $recBody -Headers $script:AZToken.AuthHeader `
-            -ContentType 'application/json' @script:UseBasic
+        $response = Invoke-RestMethod @queryParams @script:UseBasic
         Write-Debug ($response | ConvertTo-Json -Depth 5)
     } catch { throw }
 
@@ -319,6 +382,9 @@ function Remove-DnsTxt {
 
     .PARAMETER AZEnvironment
         The Azure cloud environment to use. Defaults to AzureCloud.
+
+    .PARAMETER AZPrivateDns
+        If specified, the plugin will target Azure Private DNS zones instead of public DNS zones.
 
     .PARAMETER ExtraParams
         This parameter can be ignored and is only used to prevent errors when splatting with more parameters than this function supports.
@@ -448,11 +514,12 @@ function Connect-AZTenant {
         [string]$AZArcAgentAPIVersion = '2021-02-01',
         [ValidateSet('AzureCloud', 'AzureUSGovernment', 'AzureGermanCloud', 'AzureChinaCloud')]
         [string]$AZEnvironment = 'AzureCloud',
+        [switch]$AZPrivateDns,
         [Parameter(ValueFromRemainingArguments)]
         $ExtraConnectParams
     )
 
-    Set-AZEnvironment $AZEnvironment
+    Set-AZEnvironment -AZEnvironment $AZEnvironment -AZPrivateDns:$AZPrivateDns.IsPresent
 
     # https://docs.microsoft.com/en-us/azure/active-directory/develop/v1-oauth2-client-creds-grant-flow
     # https://docs.microsoft.com/en-us/azure/active-directory/develop/active-directory-certificate-credentials
@@ -499,7 +566,7 @@ function Connect-AZTenant {
 
         $body = @{
             'api-version' = $AZArcAgentAPIVersion
-            resource = "$($script:AZEnvironment.ResourceManagerUrl)/"
+            resource = '{0}/' -f $script:AZEnvironment.ResourceManagerUrl
         }
         $headers = @{ Metadata='true' }
 
@@ -519,8 +586,18 @@ function Connect-AZTenant {
             $metadataUri = 'http://169.254.169.254/metadata/identity/oauth2/token'
         }
 
+        $queryParams = @{
+            Uri = $metadataUri
+            Method = 'GET'
+            Body = $body
+            Headers = $headers
+            ErrorAction = 'Stop'
+            Verbose = $false
+            Debug = $false
+        }
         try {
-            $tokResponse = Invoke-RestMethod $metadataUri -Body $body -Headers $headers @script:UseBasic -EA Stop
+            Write-Debug "$($queryParams.Method) $($queryParams.Uri)`n$($queryParams.Body | ConvertTo-Json -Compress)"
+            $tokResponse = Invoke-RestMethod @queryParams @script:UseBasic
         } catch {
             # Arc-enabled servers will send a 401 response prompting to retry with Basic auth using the contents
             # of a local file specified in the WWW-Authenticate header.
@@ -543,8 +620,9 @@ function Connect-AZTenant {
                 # re-try with the requested Basic auth
                 try {
                     Write-Debug "Retrying with Basic auth using key with length $($key.Length)"
-                    $headers.Authorization = "Basic $key"
-                    $tokResponse = Invoke-RestMethod $metadataUri -Body $body -Headers $headers @script:UseBasic -EA Stop
+                    $queryParams.Headers.Authorization = "Basic $key"
+                    Write-Debug "$($queryParams.Method) $($queryParams.Uri)`n$($queryParams.Body | ConvertTo-Json -Compress)"
+                    $tokResponse = Invoke-RestMethod @queryParams @script:UseBasic
                 } catch {
                     throw
                 }
@@ -561,13 +639,22 @@ function Connect-AZTenant {
         }
 
         Write-Verbose "Authenticating with password based credential"
-        $clientId = [uri]::EscapeDataString($AZAppUsername)
-        $clientSecret = [uri]::EscapeDataString($AZAppPasswordInsecure)
-        $resource = [uri]::EscapeDataString("$($script:AZEnvironment.ResourceManagerUrl)/")
-        $authBody = "grant_type=client_credentials&client_id=$clientId&client_secret=$clientSecret&resource=$resource"
+        $queryParams = @{
+            Uri = '{0}/{1}/oauth2/token' -f $script:AZEnvironment.ActiveDirectoryUrl, $AZTenantId
+            Method = 'POST'
+            Body = @{
+                grant_type = 'client_credentials'
+                client_id = $AZAppUsername
+                client_secret = $AZAppPasswordInsecure
+                resource = '{0}/' -f $script:AZEnvironment.ResourceManagerUrl
+            }
+            ErrorAction = 'Stop'
+            Verbose = $false
+            Debug = $false
+        }
         try {
-            $tokResponse = Invoke-RestMethod "$($script:AZEnvironment.ActiveDirectoryUrl)/$($AZTenantId)/oauth2/token" `
-                -Method Post -Body $authBody @script:UseBasic -EA Stop
+            Write-Debug "$($queryParams.Method) $($queryParams.Uri)`n$(($queryParams.Body | ConvertTo-Json).Replace($AZAppPasswordInsecure,'<redacted>'))"
+            $tokResponse = Invoke-RestMethod @queryParams @script:UseBasic
         } catch { throw }
 
     } elseif ($PSCmdlet.ParameterSetName -in 'CertThumbprint','CertFile','DeprecatedCertFile') {
@@ -666,9 +753,6 @@ function Connect-AZTenant {
         Write-Debug "Private key is type $($privKey.GetType().FullName)"
 
         Write-Verbose "Authenticating with certificate based credential"
-        $clientId = [uri]::EscapeDataString($AZAppUsername)
-        $assertType = [uri]::EscapeDataString('urn:ietf:params:oauth:client-assertion-type:jwt-bearer')
-        $resource = [uri]::EscapeDataString("$($script:AZEnvironment.ResourceManagerUrl)/")
 
         # build the JWT
         $jwtHead = @{
@@ -689,10 +773,23 @@ function Connect-AZTenant {
             $jwt = New-Jws $privKey $jwtHead $payload -Compact -NoHeaderValidation -EA Stop
         } catch { throw }
 
-        $authBody = "grant_type=client_credentials&client_id=$clientId&resource=$resource&client_assertion_type=$assertType&client_assertion=$jwt"
+        $queryParams = @{
+            Uri = '{0}/{1}/oauth2/token' -f $script:AZEnvironment.ActiveDirectoryUrl, $AZTenantId
+            Method = 'POST'
+            Body = @{
+                grant_type = 'client_credentials'
+                client_id = $AZAppUsername
+                resource = '{0}/' -f $script:AZEnvironment.ResourceManagerUrl
+                client_assertion_type = 'urn:ietf:params:oauth:client-assertion-type:jwt-bearer'
+                client_assertion = $jwt
+            }
+            ErrorAction = 'Stop'
+            Verbose = $false
+            Debug = $false
+        }
         try {
-            $tokResponse = Invoke-RestMethod "$($script:AZEnvironment.ActiveDirectoryUrl)/$($AZTenantId)/oauth2/token" `
-                -Method Post -Body $authBody @script:UseBasic -EA Stop
+            Write-Debug "$($queryParams.Method) $($queryParams.Uri)`n$($queryParams.Body | ConvertTo-Json -Compress)"
+            $tokResponse = Invoke-RestMethod @queryParams @script:UseBasic
         } catch { throw }
     }
 
@@ -721,8 +818,9 @@ function Get-AZZoneId {
     if (!$script:AZRecordZones) { $script:AZRecordZones = @{} }
 
     # check for the record in the cache
-    if ($script:AZRecordZones.ContainsKey($RecordName)) {
-        return $script:AZRecordZones.$RecordName
+    $recKey = '{0}/{1}' -f $script:AZEnvironment.ApiEndpoint, $RecordName
+    if ($script:AZRecordZones.ContainsKey($recKey)) {
+        return $script:AZRecordZones.$recKey
     }
 
     # https://docs.microsoft.com/en-us/rest/api/dns/zones/list
@@ -731,17 +829,32 @@ function Get-AZZoneId {
     # subscription. There's also no way to filter the list server side and the maximum results
     # per query is 100. So we basically have to keep querying until there's no 'nextLink' in
     # the response.
-    $url = "$($script:AZEnvironment.ResourceManagerUrl)/subscriptions/$($AZSubscriptionId)/providers/Microsoft.Network/dnszones?api-version=2018-05-01"
-    $zones = @()
-    do {
-        Write-Debug "Querying zones list page"
+    $url = '{0}/subscriptions/{1}/providers/Microsoft.Network/{2}?api-version={3}' -f @(
+        $script:AZEnvironment.ResourceManagerUrl,
+        $AZSubscriptionId,
+        $script:AZEnvironment.ApiEndpoint,
+        $script:AZEnvironment.ApiVersion
+    )
+    $zones = do {
+        $queryParams = @{
+            Uri = $url
+            Headers = $script:AZToken.AuthHeader
+            ErrorAction = 'Stop'
+            Verbose = $false
+            Debug = $false
+        }
+        Write-Debug "GET $($queryParams.Uri)"
         try {
-            $response = Invoke-RestMethod $url -Headers $script:AZToken.AuthHeader @script:UseBasic
+            $response = Invoke-RestMethod @queryParams @script:UseBasic
         } catch { throw }
-        # grab the public zones from the response
-        $zones += $response.value | Where-Object { $_.properties.zoneType -eq 'Public' }
-        $url = $response.nextLink
-    } while ($null -ne $url)
+        # send the zones from the response to the pipeline
+        if ($AZPrivateDns) {
+            $response.value
+        } else {
+            $response.value | Where-Object { $_.properties.zoneType -eq 'Public' }
+        }
+        $queryParams.Uri = $response.nextLink
+    } while ($null -ne $queryParams.Uri)
     Write-Verbose "$($zones.Count) zone(s) found"
 
     # Since Azure could be hosting both apex and sub-zones, we need to find the closest/deepest
@@ -763,7 +876,7 @@ function Get-AZZoneId {
             # check for duplicate zones
             $zoneMatches = @($zones | Where-Object { $_.name -eq $zoneTest })
             if ($zoneMatches.Count -gt 1) {
-                Write-Verbose "$($zoneMatches.Count) public copies of $zoneTest zone found: `n$(($zoneMatches.id -join "`n"))"
+                Write-Verbose "$($zoneMatches.Count) matches for $zoneTest zone found: `n$(($zoneMatches.id -join "`n"))"
 
                 # check for a 'poshacme' tag
                 $taggedMatches = @($zoneMatches | Where-Object { $_.tags.poshacme })
@@ -771,16 +884,16 @@ function Get-AZZoneId {
                     Write-Verbose "Using 'poshacme' tagged copy of the zone."
                     $zoneID = $taggedMatches[0].id
                 } elseif ($taggedMatches.Count -eq 0) {
-                    throw "$($zoneMatches.Count) public copies of $zoneTest zone found. Please use 'poshacme' tag on the live copy. See plugin usage guide for details."
+                    throw "$($zoneMatches.Count) matches for $zoneTest zone found. Please use 'poshacme' tag on the live copy. See plugin usage guide for details."
                 } else {
-                    throw "$($taggedMatches.Count) public copies of $zoneTest are tagged with 'poshacme'. Please remove all but one to indicate which copy is live. See plugin usage guide for details."
+                    throw "$($taggedMatches.Count) matches for $zoneTest are tagged with 'poshacme'. Please remove all but one to indicate which copy is live. See plugin usage guide for details."
                 }
             } else {
                 # no dupes, first match is the winner
                 $zoneID = $zoneMatches[0].id
             }
 
-            $script:AZRecordZones.$RecordName = $zoneID
+            $script:AZRecordZones.$recKey = $zoneID
             return $zoneID
         }
     }
@@ -810,9 +923,17 @@ function Get-AZTxtRecord {
 
     # query the specific record we're looking to modify
     Write-Verbose "Querying $RecordName"
+    $queryParams = @{
+        Uri = '{0}{1}?api-version={2}' -f $script:AZEnvironment.ResourceManagerUrl, $recID, $script:AZEnvironment.ApiVersion
+        Method = 'GET'
+        Headers = $script:AZToken.AuthHeader
+        ErrorAction = 'Stop'
+        Verbose = $false
+        Debug = $false
+    }
+    Write-Debug "$($queryParams.Method) $($queryParams.Uri)"
     try {
-        $rec = Invoke-RestMethod "$($script:AZEnvironment.ResourceManagerUrl)$($recID)?api-version=2018-05-01" `
-            -Headers $script:AZToken.AuthHeader @script:UseBasic
+        $rec = Invoke-RestMethod @queryParams @script:UseBasic
     } catch {}
 
     if ($rec) {
@@ -829,8 +950,8 @@ function Set-AZEnvironment {
     param (
         [Parameter(Mandatory,Position=0)]
         [ValidateSet('AzureCloud', 'AzureUSGovernment', 'AzureGermanCloud', 'AzureChinaCloud')]
-        [string]
-        $azEnvironment
+        [string]$AZEnvironment,
+        [switch]$AZPrivateDns
     )
     # The documentation for the endpoints is scattered across the developer guides for the different clouds on MSDN
     # But the most consolidated place was in the azure-cli repo
@@ -865,4 +986,6 @@ function Set-AZEnvironment {
     }
 
     $script:AZEnvironment = $CloudEnvironments[$azEnvironment]
+    $script:AZEnvironment.ApiEndpoint = if ($AZPrivateDns) { 'privateDnsZones' } else { 'dnszones' }
+    $script:AZEnvironment.ApiVersion = if ($AZPrivateDns) { '2018-09-01' } else { '2018-05-01' }
 }
