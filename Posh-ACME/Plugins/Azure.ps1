@@ -818,7 +818,7 @@ function Get-AZZoneId {
     if (!$script:AZRecordZones) { $script:AZRecordZones = @{} }
 
     # check for the record in the cache
-    $recKey = '{0}/{1}' -f $script:AZEnvironment.ApiEndpoint, $RecordName
+    $recKey = '{0}/{1}/{2}' -f $script:AZEnvironment.ApiEndpoint, $AZSubscriptionId, $RecordName
     if ($script:AZRecordZones.ContainsKey($recKey)) {
         return $script:AZRecordZones.$recKey
     }
@@ -981,7 +981,7 @@ function Set-AZEnvironment {
     $CloudEnvironments = @{
         AzureCloud = $AzureCloud
         AzureUSGovernment = $AzureUSGovernment
-        AzureGerman = $AzureGermanCloud
+        AzureGermanCloud = $AzureGermanCloud
         AzureChinaCloud = $AzureChinaCloud
     }
 
