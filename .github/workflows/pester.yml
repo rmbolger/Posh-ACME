@@ -6,11 +6,12 @@ jobs:
   Test-DesktopEdition:
     runs-on: windows-latest
     steps:
-    - uses: actions/checkout@v3
+    - uses: actions/checkout@v7
     - name: Run Pester tests
       run: |
         Set-PSRepository PSGallery -InstallationPolicy Trusted
         Install-Module Microsoft.PowerShell.SecretManagement -Repository PSGallery -Force -Confirm:$false
+        Install-Module Microsoft.PowerShell.PlatyPS -MinimumVersion 1.0.4 -Repository PSGallery -Force -Confirm:$false -ErrorAction Stop
         Import-Module Pester -MaximumVersion 5.99 # highest under 6.x
         Get-Module Pester # show what version in use
         $cfg = [PesterConfiguration]@{Run=@{Exit=$true}}
@@ -22,11 +23,12 @@ jobs:
         os: [ubuntu-latest, macos-latest, windows-latest]
     runs-on: ${{ matrix.os }}
     steps:
-    - uses: actions/checkout@v3
+    - uses: actions/checkout@v7
     - name: Run Pester tests
       run: |
         Set-PSRepository PSGallery -InstallationPolicy Trusted
         Install-Module Microsoft.PowerShell.SecretManagement -Repository PSGallery -Force -Confirm:$false
+        Install-Module Microsoft.PowerShell.PlatyPS -MinimumVersion 1.0.4 -Repository PSGallery -Force -Confirm:$false -ErrorAction Stop
         Import-Module Pester -MaximumVersion 5.99 # highest under 6.x
         Get-Module Pester # show what version in use
         $cfg = [PesterConfiguration]@{Run=@{Exit=$true}}
