@@ -742,14 +742,17 @@ function Connect-AZTenant {
             } catch { throw }
         }
 
-        # make sure it has a private key attached that won't break
+        # A thumbprint lookup returns a certificate collection.
+        $cert = @($cert)[0]
+
+        # make sure it has an RSA private key for RS256 signing
         if (-not $cert.HasPrivateKey) {
             throw "Private key missing for certificate with thumbprint $($cert.Thumbprint)."
         }
-        if ($null -eq $cert.PrivateKey -or $cert.PrivateKey -isnot [Security.Cryptography.AsymmetricAlgorithm]) {
-            throw "Private key invalid for certificate with thumbprint $($cert.Thumbprint)."
+        $privKey = [Security.Cryptography.X509Certificates.RSACertificateExtensions]::GetRSAPrivateKey($cert)
+        if ($null -eq $privKey) {
+            throw "RSA private key missing or invalid for certificate with thumbprint $($cert.Thumbprint)."
         }
-        $privKey = $cert.PrivateKey
         Write-Debug "Private key is type $($privKey.GetType().FullName)"
 
         Write-Verbose "Authenticating with certificate based credential"

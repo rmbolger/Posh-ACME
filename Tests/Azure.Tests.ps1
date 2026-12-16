@@ -5,6 +5,7 @@ Describe "Connect-AZTenant" {
         . (Join-Path $PSScriptRoot "..\Posh-ACME\Plugins\Azure.ps1")
         . (Join-Path $PSScriptRoot "..\Posh-ACME\Private\MockWrappers.ps1")
         . (Join-Path $PSScriptRoot "..\Posh-ACME\Private\ConvertTo-Base64Url.ps1")
+        . (Join-Path $PSScriptRoot "..\Posh-ACME\Private\ConvertFrom-Base64Url.ps1")
         . (Join-Path $PSScriptRoot "..\Posh-ACME\Private\New-Jws.ps1")
         . (Join-Path $PSScriptRoot "..\Posh-ACME\Private\Import-PluginVar.ps1")
         . (Join-Path $PSScriptRoot "..\Posh-ACME\Private\Export-PluginVar.ps1")
@@ -203,8 +204,7 @@ Describe "Connect-AZTenant" {
         }
 
         It "Requests a token using a PFX certificate" {
-            $rsa = [Security.Cryptography.RSA]::Create()
-            $rsa.KeySize = 2048
+            $rsa = [Security.Cryptography.RSACryptoServiceProvider]::new(2048)
             $request = [Security.Cryptography.X509Certificates.CertificateRequest]::new(
                 'CN=Posh-ACME Azure test',
                 $rsa,
@@ -237,8 +237,17 @@ Describe "Connect-AZTenant" {
             $script:capturedAuthRequest.Body.grant_type | Should -Be 'client_credentials'
             $script:capturedAuthRequest.Body.client_assertion_type |
                 Should -Be 'urn:ietf:params:oauth:client-assertion-type:jwt-bearer'
-            $script:capturedAuthRequest.Body.client_assertion.Split('.').Count | Should -Be 3
+            $assertion = $script:capturedAuthRequest.Body.client_assertion.Split('.')
+            $assertion.Count | Should -Be 3
+            $message = [Text.Encoding]::ASCII.GetBytes("$($assertion[0]).$($assertion[1])")
+            $signature = [byte[]]($assertion[2] | ConvertFrom-Base64Url -AsByteArray)
+            $publicKey = [Security.Cryptography.X509Certificates.RSACertificateExtensions]::GetRSAPublicKey($certificate)
+            $publicKey.VerifyData(
+                $message, $signature, [Security.Cryptography.HashAlgorithmName]::SHA256,
+                [Security.Cryptography.RSASignaturePadding]::Pkcs1
+            ) | Should -BeTrue
             $script:AZToken.AuthHeader.Authorization | Should -BeExactly "Bearer $fakeAccessToken"
+            $publicKey.Dispose()
             $certificate.Dispose()
             $rsa.Dispose()
         }
