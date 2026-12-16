@@ -73,4 +73,4 @@ I'm not super strict about code formatting as long as it seems readable. I'm a b
 
 ## Say Hi and Tell Your Friends
 
-There's nothing that makes me want to work on this project more than knowing people use it other than myself. Drop me a line on Twitter ([@rmbolger](https://twitter.com/rmbolger)) and tell your friends about it.
+There's nothing that makes me want to work on this project more than knowing people use it other than myself. Drop me a line on Mastodon ([@rmbolger@mastodon.social](https://mastodon.social/@rmbolger)) or Bluesky ([@rmbolger.bsky.social](https://bsky.app/profile/rmbolger.bsky.social)) and tell your friends about it.
