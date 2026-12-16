@@ -1,27 +1,41 @@
 ---
+document type: cmdlet
 external help file: Posh-ACME-help.xml
+HelpUri: https://poshac.me/docs/v4/Functions/Get-KeyAuthorization/
+Locale: en-US
 Module Name: Posh-ACME
-online version: https://poshac.me/docs/v4/Functions/Get-KeyAuthorization/
-schema: 2.0.0
+ms.date: 12/15/2026
+PlatyPS schema version: 2024-05-01
+title: Get-KeyAuthorization
 ---
 
 # Get-KeyAuthorization
 
-## Synopsis
+## SYNOPSIS
 
 Calculate a key authorization string for a challenge token.
 
-## Syntax
+## SYNTAX
 
-```powershell
+### Default (Default)
+
+```
 Get-KeyAuthorization [-Token] <String> [[-Account] <Object>] [-ForDNS] [<CommonParameters>]
 ```
 
-## Description
+### __AllParameterSets
+
+```
+Get-KeyAuthorization [-Token] <string> [[-Account] <PAAccount>] [-ForDNS] [<CommonParameters>]
+```
+
+## ALIASES
+
+## DESCRIPTION
 
 A key authorization is a string that expresses a domain holder's authorization for a specified key to satisfy a specified challenge, by concatenating the token for the challenge with a key fingerprint.
 
-## Examples
+## EXAMPLES
 
 ### Example 1: Specific Key Auth
 
@@ -39,69 +53,94 @@ Get the key authorization for the specified token using the current account.
 
 Get all key authorizations for the DNS challenges in the current order using the current account.
 
-## Parameters
-
-### -Token
-The token string for an ACME challenge.
-
-```yaml
-Type: String
-Parameter Sets: (All)
-Aliases:
-
-Required: True
-Position: 1
-Default value: None
-Accept pipeline input: True (ByValue)
-Accept wildcard characters: False
-```
+## PARAMETERS
 
 ### -Account
+
 The ACME account associated with the challenge.
 
 ```yaml
-Type: Object
-Parameter Sets: (All)
-Aliases:
-
-Required: False
-Position: 2
-Default value: None
-Accept pipeline input: False
-Accept wildcard characters: False
+Type: System.Object
+DefaultValue: None
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: (All)
+  Position: 1
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
 ### -ForDNS
+
 Enable this switch if you're using the key authorization value for the 'dns-01' challenge type.
 It will do a few additional manipulation steps on the value that are required for a DNS TXT record.
 
 ```yaml
-Type: SwitchParameter
-Parameter Sets: (All)
-Aliases:
+Type: System.Management.Automation.SwitchParameter
+DefaultValue: False
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: (All)
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
+```
 
-Required: False
-Position: Named
-Default value: False
-Accept pipeline input: False
-Accept wildcard characters: False
+### -Token
+
+The token string for an ACME challenge.
+
+```yaml
+Type: System.String
+DefaultValue: None
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: (All)
+  Position: 0
+  IsRequired: true
+  ValueFromPipeline: true
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
 ### CommonParameters
-This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable, -InformationAction, -InformationVariable, -OutVariable, -OutBuffer, -PipelineVariable, -Verbose, -WarningAction, and -WarningVariable. For more information, see [about_CommonParameters](http://go.microsoft.com/fwlink/?LinkID=113216).
 
-## Inputs
+This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable,
+-InformationAction, -InformationVariable, -OutBuffer, -OutVariable, -PipelineVariable,
+-ProgressAction, -Verbose, -WarningAction, and -WarningVariable. For more information, see
+[about_CommonParameters](https://go.microsoft.com/fwlink/?LinkID=113216).
+
+## INPUTS
 
 ### System.String
+
 The token value from an ACME challenge object.
 
-## Outputs
+## OUTPUTS
 
 ### System.String
+
 The key authorization value.
 
-## Related Links
+## NOTES
 
-[Get-PAAuthorization](Get-PAAuthorization.md)
+## RELATED LINKS
 
-[Submit-ChallengeValidation](Submit-ChallengeValidation.md)
+- [Get-PAAuthorization](Get-PAAuthorization.md)
+- [Submit-ChallengeValidation](Submit-ChallengeValidation.md)

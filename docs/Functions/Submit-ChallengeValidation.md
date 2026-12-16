@@ -1,29 +1,43 @@
 ---
+document type: cmdlet
 external help file: Posh-ACME-help.xml
+HelpUri: https://poshac.me/docs/v4/Functions/Submit-ChallengeValidation/
+Locale: en-US
 Module Name: Posh-ACME
-online version: https://poshac.me/docs/v4/Functions/Submit-ChallengeValidation/
-schema: 2.0.0
+ms.date: 12/15/2026
+PlatyPS schema version: 2024-05-01
+title: Submit-ChallengeValidation
 ---
 
 # Submit-ChallengeValidation
 
-## Synopsis
+## SYNOPSIS
 
 Respond to authorization challenges for an ACME order and wait for the ACME server to validate them.
 
-## Syntax
+## SYNTAX
 
-```powershell
+### Default (Default)
+
+```
 Submit-ChallengeValidation [[-Order] <Object>] [<CommonParameters>]
 ```
 
-## Description
+### __AllParameterSets
+
+```
+Submit-ChallengeValidation [[-Order] <PAOrder>] [<CommonParameters>]
+```
+
+## ALIASES
+
+## DESCRIPTION
 
 This function encapsulates the authorization validation cycle for challenges in a given order. It takes care of publishing the challenge records according to the order's plugin configuration, notifying the ACME server to validate the records, and cleaning up the challenge records whether the validation succeeded or not.
 
 If everything is successful, the order object will have transitioned from the `pending` state to the `ready` state which indicates it is ready for finalization using `Submit-OrderFinalize`.
 
-## Examples
+## EXAMPLES
 
 ### Example 1: Current Order
 
@@ -41,34 +55,52 @@ Get-PAOrder -Name myorder | Submit-ChallengeValidation
 
 Begin challenge validation on the specified order.
 
-## Parameters
+## PARAMETERS
 
 ### -Order
+
 The ACME order to perform the validations against.
 The order object must be associated with the currently active ACME account.
 
 ```yaml
-Type: Object
-Parameter Sets: (All)
-Aliases:
-
-Required: False
-Position: 1
-Default value: None
-Accept pipeline input: True (ByValue)
-Accept wildcard characters: False
+Type: System.Object
+DefaultValue: None
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: (All)
+  Position: 0
+  IsRequired: false
+  ValueFromPipeline: true
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
 ### CommonParameters
-This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable, -InformationAction, -InformationVariable, -OutVariable, -OutBuffer, -PipelineVariable, -Verbose, -WarningAction, and -WarningVariable. For more information, see [about_CommonParameters](http://go.microsoft.com/fwlink/?LinkID=113216).
 
-## Inputs
+This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable,
+-InformationAction, -InformationVariable, -OutBuffer, -OutVariable, -PipelineVariable,
+-ProgressAction, -Verbose, -WarningAction, and -WarningVariable. For more information, see
+[about_CommonParameters](https://go.microsoft.com/fwlink/?LinkID=113216).
+
+## INPUTS
 
 ### PoshACME.PAOrder
+
 An order object.
 
-## Related Links
+### System.Object
 
-[New-PAOrder](New-PAOrder.md)
+{{ Fill in the Description }}
 
-[Submit-OrderFinalize](Submit-OrderFinalize.md)
+## OUTPUTS
+
+## NOTES
+
+## RELATED LINKS
+
+- [New-PAOrder](New-PAOrder.md)
+- [Submit-OrderFinalize](Submit-OrderFinalize.md)

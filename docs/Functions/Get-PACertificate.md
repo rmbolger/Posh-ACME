@@ -1,33 +1,41 @@
 ---
+document type: cmdlet
 external help file: Posh-ACME-help.xml
+HelpUri: https://poshac.me/docs/v4/Functions/Get-PACertificate/
+Locale: en-US
 Module Name: Posh-ACME
-online version: https://poshac.me/docs/v4/Functions/Get-PACertificate/
-schema: 2.0.0
+ms.date: 12/15/2026
+PlatyPS schema version: 2024-05-01
+title: Get-PACertificate
 ---
 
 # Get-PACertificate
 
-## Synopsis
+## SYNOPSIS
 
 Get ACME certificate details.
 
-## Syntax
+## SYNTAX
 
 ### Specific
-```powershell
+
+```
 Get-PACertificate [[-MainDomain] <String>] [-Name <String>] [<CommonParameters>]
 ```
 
 ### List
-```powershell
-Get-PACertificate [-List] [<CommonParameters>]
+
+```
+Get-PACertificate -List [<CommonParameters>]
 ```
 
-## Description
+## ALIASES
+
+## DESCRIPTION
 
 Returns details such as Thumbprint, Subject, Validity, SANs, and file locations for one or more ACME certificates previously created.
 
-## Examples
+## EXAMPLES
 
 ### Example 1: Current Certificate
 
@@ -53,63 +61,94 @@ Get-PACertificate -List
 
 Get all cached ACME order details.
 
-## Parameters
+## PARAMETERS
+
+### -List
+
+If specified, the details for all completed certificates will be returned for the current account.
+
+```yaml
+Type: System.Management.Automation.SwitchParameter
+DefaultValue: False
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: List
+  Position: Named
+  IsRequired: true
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
+```
 
 ### -MainDomain
+
 The primary domain associated with the certificate.
 This is the domain that goes in the certificate's subject.
 
 ```yaml
-Type: String
-Parameter Sets: Specific
-Aliases:
-
-Required: False
-Position: 1
-Default value: None
-Accept pipeline input: True (ByPropertyName, ByValue)
-Accept wildcard characters: False
+Type: System.String
+DefaultValue: None
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: Specific
+  Position: 0
+  IsRequired: false
+  ValueFromPipeline: true
+  ValueFromPipelineByPropertyName: true
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
 ### -Name
+
 The name of the ACME order.
 This can be useful to distinguish between two orders that have the same MainDomain.
 
 ```yaml
-Type: String
-Parameter Sets: Specific
-Aliases:
-
-Required: False
-Position: Named
-Default value: None
-Accept pipeline input: True (ByPropertyName)
-Accept wildcard characters: False
-```
-
-### -List
-If specified, the details for all completed certificates will be returned for the current account.
-
-```yaml
-Type: SwitchParameter
-Parameter Sets: List
-Aliases:
-
-Required: True
-Position: Named
-Default value: False
-Accept pipeline input: False
-Accept wildcard characters: False
+Type: System.String
+DefaultValue: None
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: Specific
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: true
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
 ### CommonParameters
-This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable, -InformationAction, -InformationVariable, -OutVariable, -OutBuffer, -PipelineVariable, -Verbose, -WarningAction, and -WarningVariable. For more information, see [about_CommonParameters](http://go.microsoft.com/fwlink/?LinkID=113216).
 
-## Outputs
+This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable,
+-InformationAction, -InformationVariable, -OutBuffer, -OutVariable, -PipelineVariable,
+-ProgressAction, -Verbose, -WarningAction, and -WarningVariable. For more information, see
+[about_CommonParameters](https://go.microsoft.com/fwlink/?LinkID=113216).
+
+## INPUTS
+
+### System.String
+
+{{ Fill in the Description }}
+
+## OUTPUTS
 
 ### PoshACME.PACertificate
+
 A certificate object.
 
-## Related Links
+## NOTES
 
-[New-PACertificate](New-PACertificate.md)
+## RELATED LINKS
+
+- [New-PACertificate](New-PACertificate.md)

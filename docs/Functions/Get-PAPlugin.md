@@ -1,45 +1,55 @@
 ---
+document type: cmdlet
 external help file: Posh-ACME-help.xml
+HelpUri: https://poshac.me/docs/v4/Functions/Get-PAPlugin/
+Locale: en-US
 Module Name: Posh-ACME
-online version: https://poshac.me/docs/v4/Functions/Get-PAPlugin/
-schema: 2.0.0
+ms.date: 12/15/2026
+PlatyPS schema version: 2024-05-01
+title: Get-PAPlugin
 ---
 
 # Get-PAPlugin
 
-## Synopsis
+## SYNOPSIS
 
 Show plugin details, help, or launch the online guide.
 
-## Syntax
+## SYNTAX
 
 ### Basic (Default)
-```powershell
+
+```
 Get-PAPlugin [[-Plugin] <String>] [<CommonParameters>]
 ```
 
 ### Params
-```powershell
-Get-PAPlugin [-Plugin] <String> [-Params] [<CommonParameters>]
+
+```
+Get-PAPlugin [-Plugin] <string> -Params [<CommonParameters>]
 ```
 
 ### Guide
-```powershell
-Get-PAPlugin [-Plugin] <String> [-Guide] [<CommonParameters>]
+
+```
+Get-PAPlugin [-Plugin] <string> -Guide [<CommonParameters>]
 ```
 
 ### Help
-```powershell
-Get-PAPlugin [-Plugin] <String> [-Help] [<CommonParameters>]
+
+```
+Get-PAPlugin [-Plugin] <string> -Help [<CommonParameters>]
 ```
 
-## Description
+## ALIASES
+
+## DESCRIPTION
 
 With no parameters, this function will return a list of built-in validation plugins and their details.
 
 With a Plugin specified, this function will return that plugin's details, help, or launch the online guide depending on which switches are specified.
 
-## Examples
+## EXAMPLES
 
 ### Example 1: List Plugins
 
@@ -65,86 +75,125 @@ Get-PAPlugin Route53 -Guide
 
 Launch the user's default web browser to the online guide for the specified plugin.
 
-## Parameters
-
-### -Plugin
-The name of a validation plugin.
-
-```yaml
-Type: String
-Parameter Sets: Basic
-Aliases:
-
-Required: False
-Position: 1
-Default value: None
-Accept pipeline input: False
-Accept wildcard characters: False
-```
-
-```yaml
-Type: String
-Parameter Sets: Params, Guide, Help
-Aliases:
-
-Required: True
-Position: 1
-Default value: None
-Accept pipeline input: False
-Accept wildcard characters: False
-```
-
-### -Help
-If specified, display the help contents for the specified plugin.
-
-```yaml
-Type: SwitchParameter
-Parameter Sets: Help
-Aliases:
-
-Required: True
-Position: Named
-Default value: False
-Accept pipeline input: False
-Accept wildcard characters: False
-```
+## PARAMETERS
 
 ### -Guide
+
 If specified, launch the default web browser to the specified plugin's online guide.
 This currently only works on Windows and will simply display the URL on other OSes.
 
 ```yaml
-Type: SwitchParameter
-Parameter Sets: Guide
-Aliases:
+Type: System.Management.Automation.SwitchParameter
+DefaultValue: False
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: Guide
+  Position: Named
+  IsRequired: true
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
+```
 
-Required: True
-Position: Named
-Default value: False
-Accept pipeline input: False
-Accept wildcard characters: False
+### -Help
+
+If specified, display the help contents for the specified plugin.
+
+```yaml
+Type: System.Management.Automation.SwitchParameter
+DefaultValue: False
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: Help
+  Position: Named
+  IsRequired: true
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
 ### -Params
+
 If specified, returns the plugin-specific parameter sets associated with this plugin.
 
 ```yaml
-Type: SwitchParameter
-Parameter Sets: Params
-Aliases:
+Type: System.Management.Automation.SwitchParameter
+DefaultValue: False
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: Params
+  Position: Named
+  IsRequired: true
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
+```
 
-Required: True
-Position: Named
-Default value: False
-Accept pipeline input: False
-Accept wildcard characters: False
+### -Plugin
+
+The name of a validation plugin.
+
+```yaml
+Type: System.String
+DefaultValue: None
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: Params
+  Position: 0
+  IsRequired: true
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+- Name: Guide
+  Position: 0
+  IsRequired: true
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+- Name: Help
+  Position: 0
+  IsRequired: true
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+- Name: Basic
+  Position: 0
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
 ### CommonParameters
-This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable, -InformationAction, -InformationVariable, -OutVariable, -OutBuffer, -PipelineVariable, -Verbose, -WarningAction, and -WarningVariable. For more information, see [about_CommonParameters](http://go.microsoft.com/fwlink/?LinkID=113216).
 
-## Related Links
+This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable,
+-InformationAction, -InformationVariable, -OutBuffer, -OutVariable, -PipelineVariable,
+-ProgressAction, -Verbose, -WarningAction, and -WarningVariable. For more information, see
+[about_CommonParameters](https://go.microsoft.com/fwlink/?LinkID=113216).
 
-[New-PACertificate](New-PACertificate.md)
+## INPUTS
 
-[Publish-Challenge](Publish-Challenge.md)
+## OUTPUTS
+
+## NOTES
+
+## RELATED LINKS
+
+- [New-PACertificate](New-PACertificate.md)
+- [Publish-Challenge](Publish-Challenge.md)

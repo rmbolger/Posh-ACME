@@ -1,23 +1,37 @@
 ---
+document type: cmdlet
 external help file: Posh-ACME-help.xml
+HelpUri: https://poshac.me/docs/v4/Functions/New-PAAuthorization/
+Locale: en-US
 Module Name: Posh-ACME
-online version: https://poshac.me/docs/v4/Functions/New-PAAuthorization/
-schema: 2.0.0
+ms.date: 12/15/2026
+PlatyPS schema version: 2024-05-01
+title: New-PAAuthorization
 ---
 
 # New-PAAuthorization
 
-## Synopsis
+## SYNOPSIS
 
 Create a pre-authorization for an ACME identifier.
 
-## Syntax
+## SYNTAX
 
-```powershell
+### Default (Default)
+
+```
 New-PAAuthorization [-Domain] <String[]> [[-Account] <Object>] [<CommonParameters>]
 ```
 
-## Description
+### __AllParameterSets
+
+```
+New-PAAuthorization [-Domain] <string[]> [[-Account] <PAAccount>] [<CommonParameters>]
+```
+
+## ALIASES
+
+## DESCRIPTION
 
 Instead of creating an ACME order object and satisfying the associated authorization challenges on demand, users may choose to pre-authorize one or more identifiers in advance.
 When a user later creates an order with pre-authorized identifiers, it will be immediately ready to finalize.
@@ -25,7 +39,7 @@ When a user later creates an order with pre-authorized identifiers, it will be i
 NOTE: Not all ACME servers support pre-authorization.
 The authorizations created this way also expire the same way they do when associated directly with an order.
 
-## Examples
+## EXAMPLES
 
 ### Example 1: Auth for Current Account
 
@@ -43,54 +57,77 @@ $auths = 'example.com','www.example.com' | New-PAAuthorization -Account (Get-PAA
 
 Create new authorizations for the specified domains using the specified account.
 
-## Parameters
-
-### -Domain
-One or more ACME identifiers (usually domain names).
-
-```yaml
-Type: String[]
-Parameter Sets: (All)
-Aliases:
-
-Required: True
-Position: 1
-Default value: None
-Accept pipeline input: True (ByValue)
-Accept wildcard characters: False
-```
+## PARAMETERS
 
 ### -Account
+
 An existing ACME account object such as the output from Get-PAAccount.
 If no account is specified, the current account will be used.
 
 ```yaml
-Type: Object
-Parameter Sets: (All)
-Aliases:
+Type: System.Object
+DefaultValue: None
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: (All)
+  Position: 1
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
+```
 
-Required: False
-Position: 2
-Default value: None
-Accept pipeline input: False
-Accept wildcard characters: False
+### -Domain
+
+One or more ACME identifiers (usually domain names).
+
+```yaml
+Type: System.String[]
+DefaultValue: None
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: (All)
+  Position: 0
+  IsRequired: true
+  ValueFromPipeline: true
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
 ### CommonParameters
-This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable, -InformationAction, -InformationVariable, -OutVariable, -OutBuffer, -PipelineVariable, -Verbose, -WarningAction, and -WarningVariable. For more information, see [about_CommonParameters](http://go.microsoft.com/fwlink/?LinkID=113216).
 
-## Inputs
+This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable,
+-InformationAction, -InformationVariable, -OutBuffer, -OutVariable, -PipelineVariable,
+-ProgressAction, -Verbose, -WarningAction, and -WarningVariable. For more information, see
+[about_CommonParameters](https://go.microsoft.com/fwlink/?LinkID=113216).
+
+## INPUTS
 
 ### System.String
+
 The domain or IP address identifier to authorize.
 
-## Outputs
+### System.String[]
+
+{{ Fill in the Description }}
+
+## OUTPUTS
 
 ### PoshACME.PAAuthorization
+
 An authorization object.
 
-## Related Links
+## NOTES
 
-[Get-PAAuthorization](Get-PAAuthorization.md)
+## RELATED LINKS
 
-[New-PAOrder](New-PAOrder.md)
+- [Get-PAAuthorization](Get-PAAuthorization.md)
+- [New-PAOrder](New-PAOrder.md)

@@ -1,27 +1,41 @@
 ---
+document type: cmdlet
 external help file: Posh-ACME-help.xml
+HelpUri: https://poshac.me/docs/v4/Functions/Get-DnsAcctLabel/
+Locale: en-US
 Module Name: Posh-ACME
-online version: https://poshac.me/docs/v4/Functions/Get-DnsAcctLabel/
-schema: 2.0.0
+ms.date: 12/15/2026
+PlatyPS schema version: 2024-05-01
+title: Get-DnsAcctLabel
 ---
 
 # Get-DnsAcctLabel
 
-## Synopsis
+## SYNOPSIS
 
 Calculate the `dns-account-01` FQDN label for the specified account URI.
 
-## Syntax
+## SYNTAX
 
-```powershell
+### Default (Default)
+
+```
 Get-DnsAcctLabel [-AccountUri] <String> [<CommonParameters>]
 ```
 
-## Description
+### __AllParameterSets
+
+```
+Get-DnsAcctLabel [-AccountUri] <string> [<CommonParameters>]
+```
+
+## ALIASES
+
+## DESCRIPTION
 
 Use this if you need to pre-create a CNAME delegation for a `dns-account-01` challenge or otherwise know in advance what the account specific FQDN will be.
 
-## Examples
+## EXAMPLES
 
 ### Example 1:
 
@@ -31,36 +45,51 @@ Get-PAAccount | Get-DnsAcctLabel
 
 Get the label for the current account.
 
-## Parameters
+## PARAMETERS
 
 ### -AccountUri
+
 An ACME account URI value which can be found in the `location` field of `Get-PAAccount` output.
 
 ```yaml
-Type: String
-Parameter Sets: (All)
-Aliases: location
-
-Required: True
-Position: 0
-Default value: None
-Accept pipeline input: True (ByPropertyName)
-Accept wildcard characters: False
+Type: System.String
+DefaultValue: None
+SupportsWildcards: false
+Aliases:
+- location
+ParameterSets:
+- Name: (All)
+  Position: 0
+  IsRequired: true
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: true
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
 ### CommonParameters
-This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable, -InformationAction, -InformationVariable, -OutVariable, -OutBuffer, -PipelineVariable, -Verbose, -WarningAction, and -WarningVariable. For more information, see [about_CommonParameters](http://go.microsoft.com/fwlink/?LinkID=113216).
 
-## Inputs
+This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable,
+-InformationAction, -InformationVariable, -OutBuffer, -OutVariable, -PipelineVariable,
+-ProgressAction, -Verbose, -WarningAction, and -WarningVariable. For more information, see
+[about_CommonParameters](https://go.microsoft.com/fwlink/?LinkID=113216).
+
+## INPUTS
 
 ### System.String
+
 An ACME account URI value.
 
-## Outputs
+## OUTPUTS
 
 ### System.String
+
 The DNS label.
 
-## Related Links
+## NOTES
 
-[Publish-Challenge](Publish-Challenge.md)
+## RELATED LINKS
+
+- [Publish-Challenge](Publish-Challenge.md)

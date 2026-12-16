@@ -1,24 +1,39 @@
 ---
+document type: cmdlet
 external help file: Posh-ACME-help.xml
+HelpUri: https://poshac.me/docs/v4/Functions/Invoke-HttpChallengeListener/
+Locale: en-US
 Module Name: Posh-ACME
-online version: https://poshac.me/docs/v4/Functions/Invoke-HttpChallengeListener/
-schema: 2.0.0
+ms.date: 12/15/2026
+PlatyPS schema version: 2024-05-01
+title: Invoke-HttpChallengeListener
 ---
 
 # Invoke-HttpChallengeListener
 
-## Synopsis
+## SYNOPSIS
 
 Starts a local web server to answer pending http-01 ACME challenges.
 
-## Syntax
+## SYNTAX
 
-```powershell
+### Default (Default)
+
+```
 Invoke-HttpChallengeListener [[-MainDomain] <String>] [[-Name] <String>] [-ListenerTimeout <Int32>]
  [-Port <Int32>] [-ListenerPrefixes <String[]>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
-## Description
+### __AllParameterSets
+
+```
+Invoke-HttpChallengeListener [[-MainDomain] <string>] [[-Name] <string>] [-ListenerTimeout <int>]
+ [-Port <int>] [-ListenerPrefixes <string[]>] [-WhatIf] [-Confirm] [<CommonParameters>]
+```
+
+## ALIASES
+
+## DESCRIPTION
 
 Uses `System.Net.HttpListener` to answer http-01 ACME challenges for the current or specified order.
 If MainDomain is not specified, the current Order is used.
@@ -27,7 +42,7 @@ If running on Windows with non-admin privileges, Access Denied errors may be thr
 
     netsh http add urlacl url=http://+/.well-known/acme-challenge/ user=Everyone
 
-## Examples
+## EXAMPLES
 
 ### Example 1: Answer for Current Order
 
@@ -54,135 +69,192 @@ Invoke-HttpChallengeListener -ListenerPrefixes $prefixes
 
 Start listener using the specified prefixes for the current order.
 
-## Parameters
+## PARAMETERS
 
-### -MainDomain
-The primary domain associated with an order.
+### -Confirm
 
-```yaml
-Type: String
-Parameter Sets: (All)
-Aliases: domain, fqdn
-
-Required: False
-Position: 1
-Default value: None
-Accept pipeline input: True (ByPropertyName, ByValue)
-Accept wildcard characters: False
-```
-
-### -Name
-The name of the ACME order.
-This can be useful to distinguish between two orders that have the same MainDomain.
+Prompts you for confirmation before running the cmdlet.
 
 ```yaml
-Type: String
-Parameter Sets: (All)
+Type: System.Management.Automation.SwitchParameter
+DefaultValue: None
+SupportsWildcards: false
 Aliases:
-
-Required: False
-Position: 2
-Default value: None
-Accept pipeline input: True (ByPropertyName)
-Accept wildcard characters: False
-```
-
-### -ListenerTimeout
-The timeout in seconds for the webserver.
-When reached, the http listener stops regardless of challenge status.
-
-```yaml
-Type: Int32
-Parameter Sets: (All)
-Aliases: TTL
-
-Required: False
-Position: Named
-Default value: 120
-Accept pipeline input: False
-Accept wildcard characters: False
-```
-
-### -Port
-The TCP port on which the http listener is listening.
-80 by default.
-This parameter is ignored when ListenerPrefixes is specified.
-
-```yaml
-Type: Int32
-Parameter Sets: (All)
-Aliases:
-
-Required: False
-Position: Named
-Default value: 0
-Accept pipeline input: False
-Accept wildcard characters: False
+- cf
+ParameterSets:
+- Name: (All)
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
 ### -ListenerPrefixes
+
 Overrides the default wildcard listener prefix with the specified prefixes instead.
 Be sure to include the port if necessary and a trailing '/' on all included prefixes.
 See https://docs.microsoft.com/en-us/dotnet/api/system.net.httplistener for details.
 
 ```yaml
-Type: String[]
-Parameter Sets: (All)
-Aliases:
+Type: System.String[]
+DefaultValue: None
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: (All)
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
+```
 
-Required: False
-Position: Named
-Default value: None
-Accept pipeline input: False
-Accept wildcard characters: False
+### -ListenerTimeout
+
+The timeout in seconds for the webserver.
+When reached, the http listener stops regardless of challenge status.
+
+```yaml
+Type: System.Int32
+DefaultValue: 120
+SupportsWildcards: false
+Aliases:
+- TTL
+ParameterSets:
+- Name: (All)
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
+```
+
+### -MainDomain
+
+The primary domain associated with an order.
+
+```yaml
+Type: System.String
+DefaultValue: None
+SupportsWildcards: false
+Aliases:
+- domain
+- fqdn
+ParameterSets:
+- Name: (All)
+  Position: 0
+  IsRequired: false
+  ValueFromPipeline: true
+  ValueFromPipelineByPropertyName: true
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
+```
+
+### -Name
+
+The name of the ACME order.
+This can be useful to distinguish between two orders that have the same MainDomain.
+
+```yaml
+Type: System.String
+DefaultValue: None
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: (All)
+  Position: 1
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: true
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
+```
+
+### -Port
+
+The TCP port on which the http listener is listening.
+80 by default.
+This parameter is ignored when ListenerPrefixes is specified.
+
+```yaml
+Type: System.Int32
+DefaultValue: 0
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: (All)
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
 ### -WhatIf
+
 Shows what would happen if the cmdlet runs.
 The cmdlet is not run.
 
 ```yaml
-Type: SwitchParameter
-Parameter Sets: (All)
-Aliases: wi
-
-Required: False
-Position: Named
-Default value: None
-Accept pipeline input: False
-Accept wildcard characters: False
-```
-
-### -Confirm
-Prompts you for confirmation before running the cmdlet.
-
-```yaml
-Type: SwitchParameter
-Parameter Sets: (All)
-Aliases: cf
-
-Required: False
-Position: Named
-Default value: None
-Accept pipeline input: False
-Accept wildcard characters: False
+Type: System.Management.Automation.SwitchParameter
+DefaultValue: None
+SupportsWildcards: false
+Aliases:
+- wi
+ParameterSets:
+- Name: (All)
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
 ### CommonParameters
-This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable, -InformationAction, -InformationVariable, -OutVariable, -OutBuffer, -PipelineVariable, -Verbose, -WarningAction, and -WarningVariable. For more information, see [about_CommonParameters](http://go.microsoft.com/fwlink/?LinkID=113216).
 
-## Outputs
+This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable,
+-InformationAction, -InformationVariable, -OutBuffer, -OutVariable, -PipelineVariable,
+-ProgressAction, -Verbose, -WarningAction, and -WarningVariable. For more information, see
+[about_CommonParameters](https://go.microsoft.com/fwlink/?LinkID=113216).
+
+## INPUTS
+
+### System.String
+
+{{ Fill in the Description }}
+
+## OUTPUTS
 
 ### PoshACME.PAAuthorization
+
 The authorization object associated with the order.
 
-## Notes
+## NOTES
 
 !!! warning
     This function is deprecated and may be removed in a future major version. Please migrate your scripts to use the `WebSelfHost` plugin.
 
-## Related Links
+## RELATED LINKS
 
-[Get-PAOrder](Get-PAOrder.md)
-
-[Get-PAAuthorization](Get-PAAuthorization.md)
+- [Get-PAOrder](Get-PAOrder.md)
+- [Get-PAAuthorization](Get-PAAuthorization.md)

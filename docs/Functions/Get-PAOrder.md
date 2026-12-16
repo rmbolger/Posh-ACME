@@ -1,33 +1,41 @@
 ---
+document type: cmdlet
 external help file: Posh-ACME-help.xml
+HelpUri: https://poshac.me/docs/v4/Functions/Get-PAOrder/
+Locale: en-US
 Module Name: Posh-ACME
-online version: https://poshac.me/docs/v4/Functions/Get-PAOrder/
-schema: 2.0.0
+ms.date: 12/15/2026
+PlatyPS schema version: 2024-05-01
+title: Get-PAOrder
 ---
 
 # Get-PAOrder
 
-## Synopsis
+## SYNOPSIS
 
 Get ACME order details.
 
-## Syntax
+## SYNTAX
 
 ### Specific
-```powershell
+
+```
 Get-PAOrder [[-MainDomain] <String>] [-Name <String>] [-Refresh] [<CommonParameters>]
 ```
 
 ### List
-```powershell
-Get-PAOrder [-List] [-Refresh] [<CommonParameters>]
+
+```
+Get-PAOrder -List [-Refresh] [<CommonParameters>]
 ```
 
-## Description
+## ALIASES
+
+## DESCRIPTION
 
 Returns details such as Domains, key length, expiration, and status for one or more ACME orders previously created.
 
-## Examples
+## EXAMPLES
 
 ### Example 1: Current Order
 
@@ -61,81 +69,117 @@ Get-PAOrder -Refresh
 
 Get fresh ACME order details for the currently selected order.
 
-## Parameters
+## PARAMETERS
+
+### -List
+
+If specified, the details for all orders will be returned.
+
+```yaml
+Type: System.Management.Automation.SwitchParameter
+DefaultValue: False
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: List
+  Position: Named
+  IsRequired: true
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
+```
 
 ### -MainDomain
+
 The primary domain associated with the order.
 This is the domain that goes in the certificate's subject.
 
 ```yaml
-Type: String
-Parameter Sets: Specific
-Aliases:
-
-Required: False
-Position: 1
-Default value: None
-Accept pipeline input: True (ByPropertyName, ByValue)
-Accept wildcard characters: False
+Type: System.String
+DefaultValue: None
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: Specific
+  Position: 0
+  IsRequired: false
+  ValueFromPipeline: true
+  ValueFromPipelineByPropertyName: true
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
 ### -Name
+
 The name of the ACME order.
 This can be useful to distinguish between two orders that have the same MainDomain.
 
 ```yaml
-Type: String
-Parameter Sets: Specific
-Aliases:
-
-Required: False
-Position: Named
-Default value: None
-Accept pipeline input: True (ByPropertyName)
-Accept wildcard characters: False
-```
-
-### -List
-If specified, the details for all orders will be returned.
-
-```yaml
-Type: SwitchParameter
-Parameter Sets: List
-Aliases:
-
-Required: True
-Position: Named
-Default value: False
-Accept pipeline input: False
-Accept wildcard characters: False
+Type: System.String
+DefaultValue: None
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: Specific
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: true
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
 ### -Refresh
+
 If specified, any order details returned will be freshly queried from the ACME server.
 Otherwise, cached details will be returned.
 
 ```yaml
-Type: SwitchParameter
-Parameter Sets: (All)
-Aliases:
-
-Required: False
-Position: Named
-Default value: False
-Accept pipeline input: False
-Accept wildcard characters: False
+Type: System.Management.Automation.SwitchParameter
+DefaultValue: False
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: (All)
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
 ### CommonParameters
-This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable, -InformationAction, -InformationVariable, -OutVariable, -OutBuffer, -PipelineVariable, -Verbose, -WarningAction, and -WarningVariable. For more information, see [about_CommonParameters](http://go.microsoft.com/fwlink/?LinkID=113216).
 
-## Outputs
+This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable,
+-InformationAction, -InformationVariable, -OutBuffer, -OutVariable, -PipelineVariable,
+-ProgressAction, -Verbose, -WarningAction, and -WarningVariable. For more information, see
+[about_CommonParameters](https://go.microsoft.com/fwlink/?LinkID=113216).
+
+## INPUTS
+
+### System.String
+
+{{ Fill in the Description }}
+
+## OUTPUTS
 
 ### PoshACME.PAOrder
+
 An order object.
 
-## Related Links
+## NOTES
 
-[Set-PAOrder](Set-PAOrder.md)
+## RELATED LINKS
 
-[New-PAOrder](New-PAOrder.md)
+- [Set-PAOrder](Set-PAOrder.md)
+- [New-PAOrder](New-PAOrder.md)

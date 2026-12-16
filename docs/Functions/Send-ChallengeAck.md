@@ -1,29 +1,44 @@
 ---
+document type: cmdlet
 external help file: Posh-ACME-help.xml
+HelpUri: https://poshac.me/docs/v4/Functions/Send-ChallengeAck/
+Locale: en-US
 Module Name: Posh-ACME
-online version: https://poshac.me/docs/v4/Functions/Send-ChallengeAck/
-schema: 2.0.0
+ms.date: 12/15/2026
+PlatyPS schema version: 2024-05-01
+title: Send-ChallengeAck
 ---
 
 # Send-ChallengeAck
 
-## Synopsis
+## SYNOPSIS
 
 Notify the ACME server to try validating a challenge.
 
-## Syntax
+## SYNTAX
 
-```powershell
+### Default (Default)
+
+```
 Send-ChallengeAck [-ChallengeUrl] <String> [[-Account] <Object>] [-AncestorDomain <String>]
  [<CommonParameters>]
 ```
 
-## Description
+### __AllParameterSets
+
+```
+Send-ChallengeAck [-ChallengeUrl] <string> [[-Account] <PAAccount>] [-AncestorDomain <string>]
+ [<CommonParameters>]
+```
+
+## ALIASES
+
+## DESCRIPTION
 
 Use this after publishing the required resource for one of the challenges from an authorization object.
 It lets the ACME server know that it should proceed validating that challenge. For ACME servers that allow retrying challenges, this can also be used to trigger a retry.
 
-## Examples
+## EXAMPLES
 
 ### Example 1: Validate Challenge
 
@@ -43,63 +58,89 @@ $httpUrls | Send-ChallengeAck
 
 Tell the ACME server to validate all pending HTTP challenges in the current order.
 
-## Parameters
-
-### -ChallengeUrl
-The URL of the challenge to be validated.
-
-```yaml
-Type: String
-Parameter Sets: (All)
-Aliases:
-
-Required: True
-Position: 1
-Default value: None
-Accept pipeline input: True (ByValue)
-Accept wildcard characters: False
-```
+## PARAMETERS
 
 ### -Account
+
 The ACME account associated with the challenge.
 
 ```yaml
-Type: Object
-Parameter Sets: (All)
-Aliases:
-
-Required: False
-Position: 2
-Default value: None
-Accept pipeline input: False
-Accept wildcard characters: False
+Type: System.Object
+DefaultValue: None
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: (All)
+  Position: 1
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
 ### -AncestorDomain
+
 The domain name that the ACME server should check to validate a dns-persist-01 challenge. The record must be a valid ancestor of the name being validated and contain the `policy=wildcard` flag.
 
 ```yaml
-Type: String
-Parameter Sets: (All)
-Aliases:
+Type: System.String
+DefaultValue: None
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: (All)
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
+```
 
-Required: False
-Position: Named
-Default value: None
-Accept pipeline input: False
-Accept wildcard characters: False
+### -ChallengeUrl
+
+The URL of the challenge to be validated.
+
+```yaml
+Type: System.String
+DefaultValue: None
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: (All)
+  Position: 0
+  IsRequired: true
+  ValueFromPipeline: true
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
 ### CommonParameters
-This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable, -InformationAction, -InformationVariable, -OutVariable, -OutBuffer, -PipelineVariable, -Verbose, -WarningAction, and -WarningVariable. For more information, see [about_CommonParameters](http://go.microsoft.com/fwlink/?LinkID=113216).
 
-## Inputs
+This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable,
+-InformationAction, -InformationVariable, -OutBuffer, -OutVariable, -PipelineVariable,
+-ProgressAction, -Verbose, -WarningAction, and -WarningVariable. For more information, see
+[about_CommonParameters](https://go.microsoft.com/fwlink/?LinkID=113216).
+
+## INPUTS
 
 ### System.String
+
 The URI of an ACME challenge object.
 
-## Related Links
+## OUTPUTS
 
-[Get-PAAuthorization](Get-PAAuthorization.md)
+## NOTES
 
-[Submit-ChallengeValidation](Submit-ChallengeValidation.md)
+## RELATED LINKS
+
+- [Get-PAAuthorization](Get-PAAuthorization.md)
+- [Submit-ChallengeValidation](Submit-ChallengeValidation.md)

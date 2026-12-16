@@ -1,27 +1,41 @@
 ---
+document type: cmdlet
 external help file: Posh-ACME-help.xml
+HelpUri: https://poshac.me/docs/v4/Functions/Get-PAAuthorization/
+Locale: en-US
 Module Name: Posh-ACME
-online version: https://poshac.me/docs/v4/Functions/Get-PAAuthorization/
-schema: 2.0.0
+ms.date: 12/15/2026
+PlatyPS schema version: 2024-05-01
+title: Get-PAAuthorization
 ---
 
 # Get-PAAuthorization
 
-## Synopsis
+## SYNOPSIS
 
 Get the authorizations associated with a particular order or set of authorization URLs.
 
-## Syntax
+## SYNTAX
 
-```powershell
+### Default (Default)
+
+```
 Get-PAAuthorization [-AuthURLs] <String[]> [[-Account] <Object>] [<CommonParameters>]
 ```
 
-## Description
+### __AllParameterSets
+
+```
+Get-PAAuthorization [-AuthURLs] <string[]> [[-Account] <PAAccount>] [<CommonParameters>]
+```
+
+## ALIASES
+
+## DESCRIPTION
 
 Returns details such as fqdn, status, expiration, and challenges for one or more ACME authorizations.
 
-## Examples
+## EXAMPLES
 
 ### Example 1: Specific Authorization
 
@@ -39,55 +53,79 @@ Get-PAOrder | Get-PAAuthorization
 
 Get the authorizations for the current order on the current account.
 
-## Parameters
-
-### -AuthURLs
-One or more authorization URLs.
-You also pipe in one or more PoshACME.PAOrder objects.
-
-```yaml
-Type: String[]
-Parameter Sets: (All)
-Aliases: authorizations
-
-Required: True
-Position: 1
-Default value: None
-Accept pipeline input: True (ByPropertyName, ByValue)
-Accept wildcard characters: False
-```
+## PARAMETERS
 
 ### -Account
+
 An existing ACME account object such as the output from Get-PAAccount.
 If no account is specified, the current account will be used.
 
 ```yaml
-Type: Object
-Parameter Sets: (All)
-Aliases:
+Type: System.Object
+DefaultValue: None
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: (All)
+  Position: 1
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
+```
 
-Required: False
-Position: 2
-Default value: None
-Accept pipeline input: False
-Accept wildcard characters: False
+### -AuthURLs
+
+One or more authorization URLs.
+You also pipe in one or more PoshACME.PAOrder objects.
+
+```yaml
+Type: System.String[]
+DefaultValue: None
+SupportsWildcards: false
+Aliases:
+- authorizations
+ParameterSets:
+- Name: (All)
+  Position: 0
+  IsRequired: true
+  ValueFromPipeline: true
+  ValueFromPipelineByPropertyName: true
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
 ### CommonParameters
-This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable, -InformationAction, -InformationVariable, -OutVariable, -OutBuffer, -PipelineVariable, -Verbose, -WarningAction, and -WarningVariable. For more information, see [about_CommonParameters](http://go.microsoft.com/fwlink/?LinkID=113216).
 
-## Inputs
+This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable,
+-InformationAction, -InformationVariable, -OutBuffer, -OutVariable, -PipelineVariable,
+-ProgressAction, -Verbose, -WarningAction, and -WarningVariable. For more information, see
+[about_CommonParameters](https://go.microsoft.com/fwlink/?LinkID=113216).
+
+## INPUTS
 
 ### System.String
+
 The URI of the authorization object.
 
-## Outputs
+### System.String[]
+
+{{ Fill in the Description }}
+
+## OUTPUTS
 
 ### PoshACME.PAAuthorization
+
 An authorization object.
 
-## Related Links
+## NOTES
 
-[Get-PAOrder](Get-PAOrder.md)
+## RELATED LINKS
 
-[New-PAOrder](New-PAOrder.md)
+- [Get-PAOrder](Get-PAOrder.md)
+- [New-PAOrder](New-PAOrder.md)

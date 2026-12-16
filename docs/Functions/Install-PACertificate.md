@@ -1,28 +1,43 @@
 ---
+document type: cmdlet
 external help file: Posh-ACME-help.xml
+HelpUri: https://poshac.me/docs/v4/Functions/Install-PACertificate/
+Locale: en-US
 Module Name: Posh-ACME
-online version: https://poshac.me/docs/v4/Functions/Install-PACertificate/
-schema: 2.0.0
+ms.date: 12/15/2026
+PlatyPS schema version: 2024-05-01
+title: Install-PACertificate
 ---
 
 # Install-PACertificate
 
-## Synopsis
+## SYNOPSIS
 
 Install a Posh-ACME certificate into a Windows certificate store.
 
-## Syntax
+## SYNTAX
 
-```powershell
-Install-PACertificate [[-PACertificate] <Object>] [[-StoreLocation] <String>] [[-StoreName] <String>]
- [-NotExportable] [<CommonParameters>]
+### Default (Default)
+
+```
+Install-PACertificate [[-PACertificate] <Object>] [[-StoreLocation] <String>]
+ [[-StoreName] <String>] [-NotExportable] [<CommonParameters>]
 ```
 
-## Description
+### __AllParameterSets
+
+```
+Install-PACertificate [[-PACertificate] <PACertificate>] [[-StoreLocation] <string>]
+ [[-StoreName] <string>] [-NotExportable] [<CommonParameters>]
+```
+
+## ALIASES
+
+## DESCRIPTION
 
 This can be used instead of the `-Install` parameter on `New-PACertificate` to import a certificate with additional options.
 
-## Examples
+## EXAMPLES
 
 ### Example 1: Import Current Certificate
 
@@ -48,84 +63,119 @@ Install-PACertificate -StoreLocation 'CurrentUser' -NotExportable
 
 Install the certificate for the currently selected order to the CurrentUser\My store and mark the private key as not exportable.
 
-## Parameters
+## PARAMETERS
+
+### -NotExportable
+
+If specified, the private key will not be marked as Exportable.
+
+```yaml
+Type: System.Management.Automation.SwitchParameter
+DefaultValue: False
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: (All)
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
+```
 
 ### -PACertificate
+
 The PACertificate object you want to import.
 This can be retrieved using Get-PACertificate and is also returned from things like New-PACertificate and Submit-Renewal.
 
 ```yaml
-Type: Object
-Parameter Sets: (All)
-Aliases:
-
-Required: False
-Position: 1
-Default value: None
-Accept pipeline input: True (ByValue)
-Accept wildcard characters: False
+Type: System.Object
+DefaultValue: None
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: (All)
+  Position: 0
+  IsRequired: false
+  ValueFromPipeline: true
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
 ### -StoreLocation
+
 Either 'LocalMachine' or 'CurrentUser'.
 Defaults to 'LocalMachine'.
 
 ```yaml
-Type: String
-Parameter Sets: (All)
-Aliases:
-
-Required: False
-Position: 2
-Default value: LocalMachine
-Accept pipeline input: False
-Accept wildcard characters: False
+Type: System.String
+DefaultValue: LocalMachine
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: (All)
+  Position: 1
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
 ### -StoreName
+
 The name of the certificate store to import to.
 Defaults to 'My'.
 The store must already exist and will not be created automatically.
 
 ```yaml
-Type: String
-Parameter Sets: (All)
-Aliases:
-
-Required: False
-Position: 3
-Default value: My
-Accept pipeline input: False
-Accept wildcard characters: False
-```
-
-### -NotExportable
-If specified, the private key will not be marked as Exportable.
-
-```yaml
-Type: SwitchParameter
-Parameter Sets: (All)
-Aliases:
-
-Required: False
-Position: Named
-Default value: False
-Accept pipeline input: False
-Accept wildcard characters: False
+Type: System.String
+DefaultValue: My
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: (All)
+  Position: 2
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
 ### CommonParameters
-This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable, -InformationAction, -InformationVariable, -OutVariable, -OutBuffer, -PipelineVariable, -Verbose, -WarningAction, and -WarningVariable. For more information, see [about_CommonParameters](http://go.microsoft.com/fwlink/?LinkID=113216).
 
-## Inputs
+This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable,
+-InformationAction, -InformationVariable, -OutBuffer, -OutVariable, -PipelineVariable,
+-ProgressAction, -Verbose, -WarningAction, and -WarningVariable. For more information, see
+[about_CommonParameters](https://go.microsoft.com/fwlink/?LinkID=113216).
+
+## INPUTS
 
 ### PoshACME.PACertificate
+
 A certificate object as returned by Get-PACertificate.
 
-## Notes
+### System.Object
+
+{{ Fill in the Description }}
+
+## OUTPUTS
+
+## NOTES
 
 This function only currently works on Windows OSes. A warning will be thrown on other OSes.
 
-## Related Links
+## RELATED LINKS
 
-[Get-PACertificate](Get-PACertificate.md)
+- [Get-PACertificate](Get-PACertificate.md)

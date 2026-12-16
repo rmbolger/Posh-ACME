@@ -36,7 +36,7 @@ theme:
     - content.action.view
 
   icon:
-    logo: simple/powershell
+    logo: material/powershell
     repo: fontawesome/brands/github
 
   palette:

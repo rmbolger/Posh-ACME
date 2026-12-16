@@ -1,35 +1,43 @@
 ---
+document type: cmdlet
 external help file: Posh-ACME-help.xml
+HelpUri: https://poshac.me/docs/v4/Functions/Get-DnsPersistAccountDigest/
+Locale: en-US
 Module Name: Posh-ACME
-online version: https://poshac.me/docs/v4/Functions/Get-DnsPersistAccountDigest/
-schema: 2.0.0
+ms.date: 12/15/2026
+PlatyPS schema version: 2024-05-01
+title: Get-DnsPersistAccountDigest
 ---
 
 # Get-DnsPersistAccountDigest
 
-## Synopsis
+## SYNOPSIS
 
 Calculate the domain and account digest for a dns-persist-01 validation record.
 
-## Syntax
+## SYNTAX
 
 ### NativeAccount (Default)
-```powershell
-Get-DnsPersistAccountDigest [-Domain] <String> [[-Account] <Object>] [-HashAlgorithm <String>]
+
+```
+Get-DnsPersistAccountDigest [-Domain] <string> [[-Account] <PAAccount>] [-HashAlgorithm <string>]
  [-NoDomainCorrelationMitigation] [<CommonParameters>]
 ```
 
 ### ExplicitAccountDetails
-```powershell
+
+```
 Get-DnsPersistAccountDigest [-Domain] <String> [-AccountUri] <String> [-KeyThumbprint] <String>
  [-HashAlgorithm <String>] [-NoDomainCorrelationMitigation] [<CommonParameters>]
 ```
 
-## Description
+## ALIASES
+
+## DESCRIPTION
 
 The TXT record required to satisfy dns-persist-01 challenges uses an `accountdigest` parameter to identify the ACME account requesting validation. The digest cryptographically binds the account to the domain being validated without publishing the account URL in cleartext. Returns a Domain/AccountDigest pair for each input, suitable for piping to [Publish-DnsPersistChallenge](Publish-DnsPersistChallenge.md) or [Unpublish-DnsPersistChallenge](Unpublish-DnsPersistChallenge.md).
 
-## Examples
+## EXAMPLES
 
 ### Example 1: Current account
 
@@ -57,110 +65,157 @@ Get the domain and account digest using explicit AccountUri and Thumbprint value
 
 Both records use the same account digest, but retain their own DNS owner names and wildcard policy.
 
-## Parameters
+## PARAMETERS
 
 ### -Account
+
 The ACME account associated with the challenge.
 
 ```yaml
-Type: Object
-Parameter Sets: NativeAccount
-Aliases:
-
-Required: False
-Position: 1
-Default value: None
-Accept pipeline input: False
-Accept wildcard characters: False
+Type: System.Object
+DefaultValue: None
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: NativeAccount
+  Position: 1
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
 ### -AccountUri
+
 The account URI for the ACME account the persist record is being published for. This should be retrievable using `(Get-PAAccount).location` or provided by the account owner.
 
 ```yaml
-Type: String
-Parameter Sets: ExplicitAccountDetails
-Aliases:
-
-Required: True
-Position: 1
-Default value: None
-Accept pipeline input: False
-Accept wildcard characters: False
+Type: System.String
+DefaultValue: None
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: ExplicitAccountDetails
+  Position: 1
+  IsRequired: true
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
 ### -Domain
+
 The domain FQDN name that the challenge record will be published for. A leading wildcard prefix is preserved in the output Domain and excluded from the hash input. Do not include `_validation-persist.` or pass a single asterisk as the domain. Use `-NoDomainCorrelationMitigation` to hash an asterisk internally while keeping the real DNS owner name.
 
 ```yaml
-Type: String
-Parameter Sets: (All)
-Aliases:
-
-Required: True
-Position: 0
-Default value: None
-Accept pipeline input: True (ByValue)
-Accept wildcard characters: False
+Type: System.String
+DefaultValue: None
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: (All)
+  Position: 0
+  IsRequired: true
+  ValueFromPipeline: true
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
 ### -HashAlgorithm
+
 The RFC6920 hash algorithm used to hash the necessary data. The only currently supported algorithm is 'sha-256' which is the default. Additional algorithms may be supported in the future but will also require explicit CA support.
 
 ```yaml
-Type: String
-Parameter Sets: (All)
-Aliases:
-Accepted values: sha-256
-
-Required: False
-Position: Named
-Default value: None
-Accept pipeline input: False
-Accept wildcard characters: False
+Type: System.String
+DefaultValue: None
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: (All)
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues:
+- sha-256
+HelpMessage: ''
 ```
 
 ### -KeyThumbprint
+
 The ACME account key JWK thumbprint as calculated by RFC7638.
 
-
 ```yaml
-Type: String
-Parameter Sets: ExplicitAccountDetails
-Aliases:
-
-Required: True
-Position: 2
-Default value: None
-Accept pipeline input: False
-Accept wildcard characters: False
+Type: System.String
+DefaultValue: None
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: ExplicitAccountDetails
+  Position: 2
+  IsRequired: true
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
 ### -NoDomainCorrelationMitigation
+
 Hashes `*` instead of the domain to produce the same account digest for different domains. The returned Domain remains the normalized DNS owner name, including a wildcard prefix if one was supplied.
 
 ```yaml
-Type: SwitchParameter
-Parameter Sets: (All)
-Aliases:
-
-Required: False
-Position: Named
-Default value: False
-Accept pipeline input: False
-Accept wildcard characters: False
+Type: System.Management.Automation.SwitchParameter
+DefaultValue: False
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: (All)
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
 ### CommonParameters
-This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable, -InformationAction, -InformationVariable, -OutVariable, -OutBuffer, -PipelineVariable, -Verbose, -WarningAction, and -WarningVariable. For more information, see [about_CommonParameters](http://go.microsoft.com/fwlink/?LinkID=113216).
 
-## Outputs
+This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable,
+-InformationAction, -InformationVariable, -OutBuffer, -OutVariable, -PipelineVariable,
+-ProgressAction, -Verbose, -WarningAction, and -WarningVariable. For more information, see
+[about_CommonParameters](https://go.microsoft.com/fwlink/?LinkID=113216).
+
+## INPUTS
+
+### System.String
+
+{{ Fill in the Description }}
+
+## OUTPUTS
 
 ### System.Management.Automation.PSCustomObject
+
 A Domain and AccountDigest pair for the _validation-persist TXT record.
 
-## Related Links
+## NOTES
 
-[Publish-DnsPersistChallenge](Publish-DnsPersistChallenge.md)
+## RELATED LINKS
 
-[Unpublish-DnsPersistChallenge](Unpublish-DnsPersistChallenge.md)
+- [Publish-DnsPersistChallenge](Publish-DnsPersistChallenge.md)
+- [Unpublish-DnsPersistChallenge](Unpublish-DnsPersistChallenge.md)

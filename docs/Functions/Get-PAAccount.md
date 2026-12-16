@@ -1,34 +1,42 @@
 ---
+document type: cmdlet
 external help file: Posh-ACME-help.xml
+HelpUri: https://poshac.me/docs/v4/Functions/Get-PAAccount/
+Locale: en-US
 Module Name: Posh-ACME
-online version: https://poshac.me/docs/v4/Functions/Get-PAAccount/
-schema: 2.0.0
+ms.date: 12/15/2026
+PlatyPS schema version: 2024-05-01
+title: Get-PAAccount
 ---
 
 # Get-PAAccount
 
-## Synopsis
+## SYNOPSIS
 
 Get ACME account details.
 
-## Syntax
+## SYNTAX
 
 ### Specific
-```powershell
+
+```
 Get-PAAccount [[-ID] <String>] [-Refresh] [-ExtraParams <Object>] [<CommonParameters>]
 ```
 
 ### List
-```powershell
-Get-PAAccount [-List] [-Status <String>] [-Contact <String[]>] [-KeyLength <String[]>] [-Refresh]
+
+```
+Get-PAAccount -List [-Status <string>] [-Contact <string[]>] [-KeyLength <string[]>] [-Refresh]
  [-ExtraParams <Object>] [<CommonParameters>]
 ```
 
-## Description
+## ALIASES
+
+## DESCRIPTION
 
 Returns details such as Email, key length, and status for one or more ACME accounts previously created.
 
-## Examples
+## EXAMPLES
 
 ### Example 1: Current Account
 
@@ -62,129 +70,185 @@ Get-PAAccount -List -Contact 'user1@example.com'
 
 Get cached ACME account details for all accounts that have user1@example.com as the only contact.
 
-## Parameters
-
-### -ID
-The account id value as returned by the ACME server.
-'Name' is also an alias for this parameter.
-
-```yaml
-Type: String
-Parameter Sets: Specific
-Aliases: Name
-
-Required: False
-Position: 1
-Default value: None
-Accept pipeline input: True (ByPropertyName, ByValue)
-Accept wildcard characters: False
-```
-
-### -List
-If specified, the details for all accounts will be returned.
-
-```yaml
-Type: SwitchParameter
-Parameter Sets: List
-Aliases:
-
-Required: True
-Position: Named
-Default value: False
-Accept pipeline input: False
-Accept wildcard characters: False
-```
-
-### -Status
-A Status string to filter the list of accounts with.
-
-```yaml
-Type: String
-Parameter Sets: List
-Aliases:
-
-Required: False
-Position: Named
-Default value: None
-Accept pipeline input: False
-Accept wildcard characters: False
-```
+## PARAMETERS
 
 ### -Contact
+
 One or more email addresses to filter the list of accounts with.
 Returned accounts must match exactly (not including the order).
 
 ```yaml
-Type: String[]
-Parameter Sets: List
-Aliases:
+Type: System.String[]
+DefaultValue: None
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: List
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
+```
 
-Required: False
-Position: Named
-Default value: None
-Accept pipeline input: False
-Accept wildcard characters: False
+### -ExtraParams
+
+This parameter can be ignored and is only used to prevent errors when splatting with more parameters than this function supports.
+
+```yaml
+Type: System.Object
+DefaultValue: None
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: (All)
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: true
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
+```
+
+### -ID
+
+The account id value as returned by the ACME server.
+'Name' is also an alias for this parameter.
+
+```yaml
+Type: System.String
+DefaultValue: None
+SupportsWildcards: false
+Aliases:
+- Name
+ParameterSets:
+- Name: Specific
+  Position: 0
+  IsRequired: false
+  ValueFromPipeline: true
+  ValueFromPipelineByPropertyName: true
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
 ### -KeyLength
+
 The type and size of private key to filter the list of accounts with.
 For RSA keys, specify a number between 2048-4096 (divisible by 128).
 For ECC keys, specify either 'ec-256' or 'ec-384'.
 For ML-DSA keys, specify 'ml-dsa-44', 'ml-dsa-65', or 'ml-dsa-87'.
 
 ```yaml
-Type: String[]
-Parameter Sets: List
-Aliases: AccountKeyLength
+Type: System.String[]
+DefaultValue: None
+SupportsWildcards: false
+Aliases:
+- AccountKeyLength
+ParameterSets:
+- Name: List
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
+```
 
-Required: False
-Position: Named
-Default value: None
-Accept pipeline input: False
-Accept wildcard characters: False
+### -List
+
+If specified, the details for all accounts will be returned.
+
+```yaml
+Type: System.Management.Automation.SwitchParameter
+DefaultValue: False
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: List
+  Position: Named
+  IsRequired: true
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
 ### -Refresh
+
 If specified, any account details returned will be freshly queried from the ACME server (excluding deactivated accounts).
 Otherwise, cached details will be returned.
 
 ```yaml
-Type: SwitchParameter
-Parameter Sets: (All)
-Aliases:
-
-Required: False
-Position: Named
-Default value: False
-Accept pipeline input: False
-Accept wildcard characters: False
+Type: System.Management.Automation.SwitchParameter
+DefaultValue: False
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: (All)
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
-### -ExtraParams
-This parameter can be ignored and is only used to prevent errors when splatting with more parameters than this function supports.
+### -Status
+
+A Status string to filter the list of accounts with.
 
 ```yaml
-Type: Object
-Parameter Sets: (All)
-Aliases:
-
-Required: False
-Position: Named
-Default value: None
-Accept pipeline input: False
-Accept wildcard characters: False
+Type: System.String
+DefaultValue: None
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: List
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
 ### CommonParameters
-This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable, -InformationAction, -InformationVariable, -OutVariable, -OutBuffer, -PipelineVariable, -Verbose, -WarningAction, and -WarningVariable. For more information, see [about_CommonParameters](http://go.microsoft.com/fwlink/?LinkID=113216).
 
-## Outputs
+This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable,
+-InformationAction, -InformationVariable, -OutBuffer, -OutVariable, -PipelineVariable,
+-ProgressAction, -Verbose, -WarningAction, and -WarningVariable. For more information, see
+[about_CommonParameters](https://go.microsoft.com/fwlink/?LinkID=113216).
+
+## INPUTS
+
+### System.String
+
+{{ Fill in the Description }}
+
+## OUTPUTS
 
 ### PoshACME.PAAccount
+
 An account object.
 
-## Related Links
+## NOTES
 
-[Set-PAAccount](Set-PAAccount.md)
+## RELATED LINKS
 
-[New-PAAccount](New-PAAccount.md)
+- [Set-PAAccount](Set-PAAccount.md)
+- [New-PAAccount](New-PAAccount.md)

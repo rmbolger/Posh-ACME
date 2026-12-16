@@ -1,35 +1,45 @@
 ---
+document type: cmdlet
 external help file: Posh-ACME-help.xml
+HelpUri: https://poshac.me/docs/v4/Functions/Submit-Renewal/
+Locale: en-US
 Module Name: Posh-ACME
-online version: https://poshac.me/docs/v4/Functions/Submit-Renewal/
-schema: 2.0.0
+ms.date: 12/15/2026
+PlatyPS schema version: 2024-05-01
+title: Submit-Renewal
 ---
 
 # Submit-Renewal
 
-## Synopsis
+## SYNOPSIS
 
 Renew one or more certificates.
 
-## Syntax
+## SYNTAX
 
 ### Specific
-```powershell
+
+```
 Submit-Renewal [[-MainDomain] <String>] [[-Name] <String>] [-Force] [-NoSkipManualDns]
  [-PluginArgs <Hashtable>] [<CommonParameters>]
 ```
 
 ### AllOrders
-```powershell
-Submit-Renewal [-AllOrders] [-Force] [-NoSkipManualDns] [-PluginArgs <Hashtable>] [<CommonParameters>]
+
+```
+Submit-Renewal -AllOrders [-Force] [-NoSkipManualDns] [-PluginArgs <hashtable>] [<CommonParameters>]
 ```
 
 ### AllAccounts
-```powershell
-Submit-Renewal [-AllAccounts] [-Force] [-NoSkipManualDns] [-PluginArgs <Hashtable>] [<CommonParameters>]
+
+```
+Submit-Renewal -AllAccounts [-Force] [-NoSkipManualDns] [-PluginArgs <hashtable>]
+ [<CommonParameters>]
 ```
 
-## Description
+## ALIASES
+
+## DESCRIPTION
 
 Technically, a renewal is just a normal new certificate order using the same parameters as a previous order. This function allows you to easily request a new certificate for any existing order
 
@@ -37,7 +47,7 @@ This function allows you to renew one more more previously complete orders as lo
 
 A PACertificate object is returned for every successfully renewed order.
 
-## Examples
+## EXAMPLES
 
 ### Example 1: Renew Current
 
@@ -80,133 +90,185 @@ Submit-Renewal -PluginArgs $pArgs
 
 Renew the current order using updated plugin args that will also be saved for subsequent renewals.
 
-## Parameters
-
-### -MainDomain
-The primary domain associated with an order.
-This is the domain that goes in the certificate's subject.
-
-```yaml
-Type: String
-Parameter Sets: Specific
-Aliases:
-
-Required: False
-Position: 1
-Default value: None
-Accept pipeline input: True (ByPropertyName, ByValue)
-Accept wildcard characters: False
-```
-
-### -Name
-The name of the ACME order.
-This can be useful to distinguish between two orders that have the same MainDomain.
-
-```yaml
-Type: String
-Parameter Sets: Specific
-Aliases:
-
-Required: False
-Position: 2
-Default value: None
-Accept pipeline input: True (ByPropertyName)
-Accept wildcard characters: False
-```
-
-### -AllOrders
-If specified, renew all valid orders on the current account.
-Orders that have not reached the renewal window will be skipped unless -Force is used.
-
-```yaml
-Type: SwitchParameter
-Parameter Sets: AllOrders
-Aliases:
-
-Required: True
-Position: Named
-Default value: False
-Accept pipeline input: False
-Accept wildcard characters: False
-```
+## PARAMETERS
 
 ### -AllAccounts
+
 If specified, renew all valid orders on all valid accounts in this profile.
 Orders that have not reached the renewal window will be skipped unless -Force is used.
 
 ```yaml
-Type: SwitchParameter
-Parameter Sets: AllAccounts
-Aliases:
+Type: System.Management.Automation.SwitchParameter
+DefaultValue: False
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: AllAccounts
+  Position: Named
+  IsRequired: true
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
+```
 
-Required: True
-Position: Named
-Default value: False
-Accept pipeline input: False
-Accept wildcard characters: False
+### -AllOrders
+
+If specified, renew all valid orders on the current account.
+Orders that have not reached the renewal window will be skipped unless -Force is used.
+
+```yaml
+Type: System.Management.Automation.SwitchParameter
+DefaultValue: False
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: AllOrders
+  Position: Named
+  IsRequired: true
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
 ### -Force
+
 If specified, an order that hasn't reached its renewal window will not throw an error and will not be skipped when using either of the -All parameters.
 
 ```yaml
-Type: SwitchParameter
-Parameter Sets: (All)
-Aliases:
+Type: System.Management.Automation.SwitchParameter
+DefaultValue: False
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: (All)
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
+```
 
-Required: False
-Position: Named
-Default value: False
-Accept pipeline input: False
-Accept wildcard characters: False
+### -MainDomain
+
+The primary domain associated with an order.
+This is the domain that goes in the certificate's subject.
+
+```yaml
+Type: System.String
+DefaultValue: None
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: Specific
+  Position: 0
+  IsRequired: false
+  ValueFromPipeline: true
+  ValueFromPipelineByPropertyName: true
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
+```
+
+### -Name
+
+The name of the ACME order.
+This can be useful to distinguish between two orders that have the same MainDomain.
+
+```yaml
+Type: System.String
+DefaultValue: None
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: Specific
+  Position: 1
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: true
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
 ### -NoSkipManualDns
+
 If specified, orders that utilize the Manual DNS plugin will not be skipped and user interaction may be required to complete the process.
 Otherwise, orders that utilize the Manual DNS plugin will be skipped.
 
 ```yaml
-Type: SwitchParameter
-Parameter Sets: (All)
-Aliases:
-
-Required: False
-Position: Named
-Default value: False
-Accept pipeline input: False
-Accept wildcard characters: False
+Type: System.Management.Automation.SwitchParameter
+DefaultValue: False
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: (All)
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
 ### -PluginArgs
+
 A hashtable containing an updated set of plugin arguments to use with the renewal.
 So if a plugin has a `MyText` string and `MyNumber` integer parameter, you could specify them as `@{MyText='text';MyNumber=1234}`.
 
 ```yaml
-Type: Hashtable
-Parameter Sets: (All)
-Aliases:
-
-Required: False
-Position: Named
-Default value: None
-Accept pipeline input: False
-Accept wildcard characters: False
+Type: System.Collections.Hashtable
+DefaultValue: None
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: (All)
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
 ### CommonParameters
-This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable, -InformationAction, -InformationVariable, -OutVariable, -OutBuffer, -PipelineVariable, -Verbose, -WarningAction, and -WarningVariable. For more information, see [about_CommonParameters](http://go.microsoft.com/fwlink/?LinkID=113216).
 
-## Outputs
+This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable,
+-InformationAction, -InformationVariable, -OutBuffer, -OutVariable, -PipelineVariable,
+-ProgressAction, -Verbose, -WarningAction, and -WarningVariable. For more information, see
+[about_CommonParameters](https://go.microsoft.com/fwlink/?LinkID=113216).
+
+## INPUTS
+
+### System.String
+
+{{ Fill in the Description }}
+
+## OUTPUTS
 
 ### PoshACME.PACertificate
+
 A certificate object.
 
-## Notes
+## NOTES
 
 Certificate objects are only returned for orders that were actually renewed successfully. Any orders that have not reached the suggested renewal window are skipped unless `-Force` is specified.
 
-## Related Links
+## RELATED LINKS
 
-[New-PACertificate](New-PACertificate.md)
-
-[Get-PAOrder](Get-PAOrder.md)
+- [New-PACertificate](New-PACertificate.md)
+- [Get-PAOrder](Get-PAOrder.md)

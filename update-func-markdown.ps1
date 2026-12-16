@@ -1,43 +1,108 @@
-#Requires -Modules platyPS
+#Requires -Modules Microsoft.PowerShell.PlatyPS
 
 [CmdletBinding()]
 param()
 
-# Update our Markdown function files
-$files = Update-MarkdownHelp .\docs\Functions\
+$ErrorActionPreference = 'Stop'
+$docsPath = Join-Path $PSScriptRoot 'docs\Functions'
+$modulePath = Join-Path $PSScriptRoot 'Posh-ACME\Posh-ACME.psd1'
+$stagingPath = Join-Path ([IO.Path]::GetTempPath()) "Posh-ACME-docs-$([guid]::NewGuid().ToString('N'))"
 
-# Un-capitalize the section names and add 'powershell' tag to syntax code blocks
-$files | ForEach-Object {
-    $inSyntax = $false
-    $inCodeBlock = $false
-
-    $markdown = $_ | Get-Content | ForEach-Object {
-
-        if     ($_ -eq '## SYNOPSIS')      { '## Synopsis' }
-        elseif ($_ -eq '## SYNTAX')        { '## Syntax';      $inSyntax = $true  }
-        elseif ($_ -eq '## DESCRIPTION')   { '## Description'; $inSyntax = $false }
-        elseif ($_ -eq '## EXAMPLES')      { '## Examples' }
-        elseif ($_ -eq '## PARAMETERS')    { '## Parameters' }
-        elseif ($_ -eq '## INPUTS')        { '## Inputs' }
-        elseif ($_ -eq '## OUTPUTS')       { '## Outputs' }
-        elseif ($_ -eq '## NOTES')         { '## Notes' }
-        elseif ($_ -eq '## RELATED LINKS') { '## Related Links' }
-        elseif ($inSyntax -and -not $inCodeBlock -and $_ -eq '```') {
-            $inCodeBlock = $true
-            '```powershell'
-        }
-        elseif ($inSyntax -and $inCodeBlock -and $_ -eq '```') {
-            $inCodeBlock = $false
-            $_
-        }
-        else { $_ }
-    }
-    $markdown | Out-File $_.FullName -Encoding utf8 -Force
+# Discover exported functions from the working tree, including functions without a Markdown file yet.
+$module = Import-Module $modulePath -Force -PassThru
+$commands = @($module.ExportedFunctions.Values)
+if (-not $commands.Count) {
+    throw 'No exported Posh-ACME functions were found.'
 }
 
-# Remove empty sections
-$files | ForEach-Object {
-    $raw = $_ | Get-Content -Raw
-    $markdown = ($raw -replace '## Inputs\r\n\r\n## ','## ' -replace '## Outputs\r\n\r\n## ','## ' -replace '## Notes\r\n\r\n## ','## ').Trim()
-    $markdown | Out-File $_.FullName -Encoding utf8 -Force
+# Do not delete obsolete pages automatically; they may still contain useful authored content.
+foreach ($file in Get-ChildItem -LiteralPath $docsPath -Filter '*.md' -File) {
+    if ($file.BaseName -notin $commands.Name) {
+        Write-Warning "No exported function found for $($file.Name); the file was not updated."
+    }
+}
+
+$null = New-Item -ItemType Directory -Path $stagingPath
+try {
+    foreach ($command in $commands) {
+        $docPath = Join-Path $docsPath "$($command.Name).md"
+        if (Test-Path -LiteralPath $docPath) {
+            $original = Import-MarkdownCommandHelp -LiteralPath $docPath
+            $errors = @($original.Diagnostics.Messages | Where-Object Severity -eq 'Error')
+            if ($errors.Count) {
+                throw "Invalid help file ${docPath}: $($errors.Identifier -join ', ')"
+            }
+
+            # Update in memory so we can correct PlatyPS's description merging before export.
+            $commandHelp = New-CommandHelp -CommandInfo $command
+            $sourceHelp = $command.ScriptBlock.Ast.GetHelpContent()
+            $updated = Update-CommandHelp -LiteralPath $docPath
+
+            foreach ($parameter in $updated.Parameters) {
+                $oldParameter = $original.Parameters | Where-Object Name -eq $parameter.Name
+                if (-not $oldParameter) {
+                    continue
+                }
+
+                # External MAML is derived from these Markdown files and may be stale or reflowed.
+                # Keep the authored Markdown unless the function has its own parameter help.
+                $hasSourceDescription = $sourceHelp -and -not $sourceHelp.MamlHelpFile -and
+                    $parameter.Name -in $sourceHelp.Parameters.Keys
+                if (-not $hasSourceDescription) {
+                    $parameter.Description = $oldParameter.Description
+                    continue
+                }
+
+                # PlatyPS can append a source description that is already in the Markdown.
+                # Compare normalized text because Get-Help can reflow it or change line endings.
+                $cmdParameter = $commandHelp.Parameters | Where-Object Name -eq $parameter.Name
+                if (-not $cmdParameter -or -not $oldParameter.Description -or -not $cmdParameter.Description) {
+                    continue
+                }
+
+                $oldDescription = $oldParameter.Description.Replace("`r", '')
+                $cmdDescription = $cmdParameter.Description.Replace("`r", '')
+                $newDescription = $parameter.Description.Replace("`r", '')
+                $oldComparable = ($oldDescription -replace '\s+', ' ').Trim()
+                $cmdComparable = ($cmdDescription -replace '\s+', ' ').Trim()
+                $alreadyPresent = [string]::Equals($oldComparable, $cmdComparable, [StringComparison]::OrdinalIgnoreCase) -or
+                    $oldComparable.EndsWith(" $cmdComparable", [StringComparison]::OrdinalIgnoreCase)
+                # Undo only the duplicate append; retain genuinely new source descriptions.
+                if ($alreadyPresent -and
+                    [string]::Equals($newDescription, "$oldDescription`n$cmdDescription", [StringComparison]::OrdinalIgnoreCase)) {
+                    $parameter.Description = $oldParameter.Description
+                }
+            }
+
+            $null = Export-MarkdownCommandHelp -CommandHelp $updated -OutputFolder $stagingPath
+        } else {
+            # New pages need the same external-help and online-help metadata as existing pages.
+            $metadata = @{ 'external help file' = 'Posh-ACME-help.xml' }
+            $null = New-MarkdownCommandHelp -CommandInfo $command -OutputFolder $stagingPath `
+                -Locale en-US -HelpUri "https://poshac.me/docs/v4/Functions/$($command.Name)/" `
+                -Metadata $metadata
+        }
+
+        # PlatyPS writes into a module-named subdirectory. Validate each staged page before copying.
+        $generatedPath = Join-Path $stagingPath "Posh-ACME\$($command.Name).md"
+        if (-not (Test-Path -LiteralPath $generatedPath -PathType Leaf)) {
+            throw "PlatyPS did not generate $generatedPath."
+        }
+        $generated = Import-MarkdownCommandHelp -LiteralPath $generatedPath
+        $errors = @($generated.Diagnostics.Messages | Where-Object Severity -eq 'Error')
+        if ($errors.Count) {
+            throw "Invalid generated help for $($command.Name): $($errors.Identifier -join ', ')"
+        }
+    }
+
+    # Wait until every page has been generated and validated before replacing repository files.
+    foreach ($command in $commands) {
+        $generatedPath = Join-Path $stagingPath "Posh-ACME\$($command.Name).md"
+        Copy-Item -LiteralPath $generatedPath -Destination (Join-Path $docsPath "$($command.Name).md") -Force
+    }
+} finally {
+    if (Test-Path -LiteralPath $stagingPath) {
+        $resolvedStagingPath = (Resolve-Path -LiteralPath $stagingPath).ProviderPath
+        Remove-Item -LiteralPath $resolvedStagingPath -Recurse -Force
+    }
 }
