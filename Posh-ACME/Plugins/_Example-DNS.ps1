@@ -17,7 +17,7 @@ function Add-DnsTxt {
     )
 
     # Do work here to add the TXT record. Remember to add @script:UseBasic
-    # to all calls to Invoke-RestMethod or Invoke-WebRequest.
+    # and -Debug:$false to all calls to Invoke-RestMethod or Invoke-WebRequest.
 
     <#
     .SYNOPSIS
@@ -59,7 +59,7 @@ function Remove-DnsTxt {
     )
 
     # Do work here to remove the TXT record. Remember to add @script:UseBasic
-    # to all calls to Invoke-RestMethod or Invoke-WebRequest.
+    # and -Debug:$false to all calls to Invoke-RestMethod or Invoke-WebRequest.
 
     <#
     .SYNOPSIS

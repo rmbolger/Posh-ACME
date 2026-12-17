@@ -158,6 +158,12 @@ In Windows PowerShell 5.1, these cmdlets may use the Internet Explorer DOM parse
 
 Posh-ACME initializes `$script:UseBasic` when the module loads. The variable contains `-UseBasicParsing` only when that switch is supported. Splatting `@script:UseBasic` keeps plugin web calls compatible across supported PowerShell versions.
 
+### No Automatic Request Logging
+
+Also add `-Debug:$false` to every `Invoke-WebRequest` and `Invoke-RestMethod` call, or `Debug = $false` to the splatted parameters.
+
+In PowerShell 7.6 and later, these cmdlets write the whole request to the debug stream when debug output is on, including headers, query string and body. For most plugins, that includes the API credentials. Log what is useful with your own `Write-Debug` calls and leave the secrets out.
+
 ### Testing Plugins
 
 If the module is already loaded in the current session, re-import it with `Import-Module -Force`. When editing from a clone of the git repo, you can use `instdev.ps1` in the repository root instead.
