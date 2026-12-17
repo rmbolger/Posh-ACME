@@ -5,6 +5,110 @@ Describe "Update-PAOrder" {
         Import-Module (Join-Path $PSScriptRoot '..\Posh-ACME\Posh-ACME.psd1') -Force
     }
 
+    Context "ARI request failures" {
+        BeforeAll {
+            if (-not ('TestAriErrorResponse' -as [type])) {
+                Add-Type -TypeDefinition @'
+using System;
+using System.IO;
+using System.Net;
+using System.Text;
+
+public sealed class TestAriErrorResponse : WebResponse
+{
+    private readonly string body;
+    public HttpStatusCode StatusCode { get { return HttpStatusCode.NotFound; } }
+    public TestAriErrorResponse(string body) { this.body = body; }
+    public override Stream GetResponseStream()
+    {
+        var stream = new MemoryStream(Encoding.UTF8.GetBytes(body));
+        stream.Position = stream.Length;
+        return stream;
+    }
+}
+'@
+            }
+            Mock -ModuleName Posh-ACME Get-PAServer {
+                [pscustomobject]@{ renewalInfo = 'https://acme.test/renewal-info'; DisableARI = $false }
+            }
+            Mock -ModuleName Posh-ACME Get-PACertificate { [pscustomobject]@{ ARIId = $MainDomain } }
+            Mock -ModuleName Posh-ACME Get-DateTimeOffsetNow {
+                [DateTimeOffset]::Parse('2030-01-01T00:00:00Z')
+            }
+            Mock -ModuleName Posh-ACME Write-Warning {}
+            Mock -ModuleName Posh-ACME Invoke-WebRequest {
+                $body = '{"type":"urn:ietf:params:acme:error:malformed","detail":"Unknown issuer","status":404}'
+                if ($Uri -like '*/desktop.example.com') {
+                    $response = [TestAriErrorResponse]::new($body)
+                    throw [Net.WebException]::new('HTTP 404', $null, [Net.WebExceptionStatus]::ProtocolError, $response)
+                }
+                if ($Uri -like '*/core.example.com') {
+                    $record = [Management.Automation.ErrorRecord]::new(
+                        [Exception]::new('HTTP 404'), 'HttpFailure',
+                        [Management.Automation.ErrorCategory]::InvalidOperation, $null)
+                    $record.ErrorDetails = [Management.Automation.ErrorDetails]::new($body)
+                    throw $record
+                }
+                if ($Uri -like '*/invalid.example.com') {
+                    $record = [Management.Automation.ErrorRecord]::new(
+                        [Exception]::new('HTTP failure'), 'HttpFailure',
+                        [Management.Automation.ErrorCategory]::InvalidOperation, $null)
+                    $record.ErrorDetails = [Management.Automation.ErrorDetails]::new('not JSON')
+                    throw $record
+                }
+                throw [TimeoutException]::new('request timed out')
+            }
+        }
+
+        It "Reports ACME problem details from <Source> without writing an error" -TestCases @(
+            @{ Source = 'desktop.example.com' }
+            @{ Source = 'core.example.com' }
+        ) {
+            InModuleScope Posh-ACME -Parameters @{ Source = $Source } {
+                param($Source)
+                $order = [pscustomobject]@{
+                    PSTypeName = 'PoshACME.PAOrder'
+                    MainDomain = $Source
+                    RenewAfter = '2098-12-01T00:00:00Z'
+                }
+                Invoke-ARICheck -Order $order -ErrorAction Stop
+                $order.RenewAfter | Should -Be '2098-12-01T00:00:00Z'
+                $order.ARIRetryAfter | Should -Be '2030-01-01T06:00:00Z'
+            }
+            Should -Invoke Write-Warning -ModuleName Posh-ACME -Times 1 -Exactly -ParameterFilter {
+                $Message -like '*Unknown issuer*' -and $Message -like '*6 hour(s)*'
+            }
+        }
+
+        It "Reports the original exception when the response is not a problem document" {
+            InModuleScope Posh-ACME {
+                $order = [pscustomobject]@{
+                    PSTypeName = 'PoshACME.PAOrder'
+                    MainDomain = 'invalid.example.com'
+                }
+                Invoke-ARICheck -Order $order -ErrorAction Stop
+                $order.ARIRetryAfter | Should -Be '2030-01-01T06:00:00Z'
+            }
+            Should -Invoke Write-Warning -ModuleName Posh-ACME -Times 1 -Exactly -ParameterFilter {
+                $Message -like '*HTTP failure*'
+            }
+        }
+
+        It "Reports timeout details and retains the temporary retry interval" {
+            InModuleScope Posh-ACME {
+                $order = [pscustomobject]@{
+                    PSTypeName = 'PoshACME.PAOrder'
+                    MainDomain = 'timeout.example.com'
+                }
+                Invoke-ARICheck -Order $order -ErrorAction Stop
+                $order.ARIRetryAfter | Should -Be '2030-01-01T01:00:00Z'
+            }
+            Should -Invoke Write-Warning -ModuleName Posh-ACME -Times 1 -Exactly -ParameterFilter {
+                $Message -like '*request timed out*' -and $Message -like '*1 hour(s)*'
+            }
+        }
+    }
+
     Context "ARI check with multiple orders in the pipeline" {
 
         BeforeAll {

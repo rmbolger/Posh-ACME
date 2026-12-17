@@ -48,10 +48,11 @@ function Invoke-ARICheck {
         $response = Invoke-WebRequest @queryParams @script:UseBasic
         Write-Debug "Response:`n$($response.Content)"
     } catch {
+        $requestError = $_
         $statusCode = 0
-        try { $statusCode = [int]$_.Exception.Response.StatusCode } catch {}
+        try { $statusCode = [int]$requestError.Exception.Response.StatusCode } catch {}
 
-        $exception = $_.Exception
+        $exception = $requestError.Exception
         $isTemporaryError = $statusCode -ge 500 -and $statusCode -lt 600
         if ($statusCode -eq 0) {
             while ($exception -and -not $isTemporaryError) {
@@ -71,8 +72,39 @@ function Invoke-ARICheck {
         $retryHours = if ($isTemporaryError) { 1 } else { 6 }
         $retryAt = (Get-DateTimeOffsetNow).AddHours($retryHours).UtcDateTime
         $Order | Add-Member 'ARIRetryAfter' (Repair-ISODate $retryAt) -Force
-        Write-Warning "ARI request failed. The next check is scheduled after $retryHours hour(s)."
-        $PSCmdlet.WriteError($_)
+
+        # Windows PowerShell exposes the response stream; PowerShell 7 uses ErrorDetails.
+        $body = $requestError.ErrorDetails.Message
+        if ($requestError.Exception -is [System.Net.WebException] -and $requestError.Exception.Response) {
+            try {
+                $reader = [IO.StreamReader]::new($requestError.Exception.Response.GetResponseStream())
+                try {
+                    if ($reader.BaseStream.CanSeek) {
+                        $reader.BaseStream.Position = 0
+                        $reader.DiscardBufferedData()
+                    }
+                    $body = $reader.ReadToEnd()
+                }
+                finally { $reader.Dispose() }
+            } catch {
+                Write-Debug "Unable to read ARI error response: $($_.Exception.Message)"
+            }
+        }
+
+        $detail = $requestError.Exception.Message
+        if ($body) {
+            try {
+                $problem = $body | ConvertFrom-Json -ErrorAction Stop
+                if ($problem.type -is [string] -and $problem.detail -is [string] -and
+                    -not [string]::IsNullOrWhiteSpace($problem.detail))
+                {
+                    $detail = $problem.detail
+                }
+            } catch {
+                Write-Debug "ARI error response was not valid JSON: $($_.Exception.Message)"
+            }
+        }
+        Write-Warning "ARI request failed: $detail`nThe next check is scheduled after $retryHours hour(s)."
         return
     }
 
