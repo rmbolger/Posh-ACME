@@ -47,9 +47,32 @@ yNQwCgYIKoZIzj0EAwIDRwAwRAIge09+S5TZAlw5tgtiVvuERV6cT4mfutXIlwTb
     It 'Builds certificate details using CryptoHelper' {
         $certificate = Get-PACertificate -MainDomain 'example.com'
         $certificate.Subject | Should -BeExactly 'CN=example.com'
+        $certificate.IsMTC | Should -BeOfType [bool]
+        $certificate.IsMTC | Should -BeFalse
         $certificate.Thumbprint | Should -BeExactly '47D51C8D00859491824D57F50BB35DEE07D2E029'
         $certificate.ARIId | Should -BeExactly 'zLv6VMSCAzhtm2UPIvh5pkMrGZM.HLlxoKGfUSg'
         $certificate.Serial | Should -BeExactly '2069810438473732392'
         $certificate.AllSANs | Should -BeExactly @('example.com')
+    }
+
+    It 'Identifies an MTC regardless of the order key length' {
+        $folder = Join-Path $TestDrive 'mtc-oid'
+        New-Item -ItemType Directory -Path $folder | Out-Null
+        Copy-Item (Join-Path $PSScriptRoot 'TestFiles/mtc-oid.cer') (Join-Path $folder 'cert.cer')
+        InModuleScope Posh-ACME -Parameters @{ Folder = $folder } {
+            param($Folder)
+            Mock Get-PAAccount { [pscustomobject]@{} }
+            Mock Get-PAOrder {
+                [pscustomobject]@{
+                    PSTypeName = 'PoshACME.PAOrder'
+                    Folder = $Folder
+                    KeyLength = 'ec-256'
+                }
+            }
+            $certificate = Get-PACertificate -Name 'example.com'
+            $certificate.IsMTC | Should -BeOfType [bool]
+            $certificate.IsMTC | Should -BeTrue
+            $certificate.KeyLength | Should -BeExactly 'ec-256'
+        }
     }
 }

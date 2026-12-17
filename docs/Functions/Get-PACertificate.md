@@ -35,6 +35,8 @@ Get-PACertificate -List [<CommonParameters>]
 
 Returns details such as Thumbprint, Subject, Validity, SANs, and file locations for one or more ACME certificates previously created.
 
+The `IsMTC` property identifies Merkle Tree certificates by their signature algorithm. It does not verify the certificate's proof. Use `Get-PACertificate | Format-List` to see all properties.
+
 ## EXAMPLES
 
 ### Example 1: Current Certificate

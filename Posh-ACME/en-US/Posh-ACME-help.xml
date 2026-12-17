@@ -1202,7 +1202,9 @@ You can also pipe in one or more PoshACME.PAOrder objects.</maml:para>
       <command:noun>PACertificate</command:noun>
     </command:details>
     <maml:description>
-      <maml:para>Returns details such as Thumbprint, Subject, Validity, SANs, and file locations for one or more ACME certificates previously created.</maml:para>
+      <maml:para>Returns details such as Thumbprint, Subject, Validity, SANs, and file locations for one or more ACME certificates previously created.
+
+The `IsMTC` property identifies Merkle Tree certificates by their signature algorithm. It does not verify the certificate's proof. Use `Get-PACertificate | Format-List` to see all properties.</maml:para>
     </maml:description>
     <command:syntax>
       <command:syntaxItem>

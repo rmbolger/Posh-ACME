@@ -75,6 +75,7 @@ public sealed class GetCertDetailCommand : PSCmdlet
         result.Properties.Add(new PSNoteProperty("Subject", certificate.SubjectDN.ToString()));
         result.Properties.Add(new PSNoteProperty("NotBefore", certificate.NotBefore.ToLocalTime()));
         result.Properties.Add(new PSNoteProperty("NotAfter", certificate.NotAfter.ToLocalTime()));
+        result.Properties.Add(new PSNoteProperty("IsMTC", certificate.SigAlgOid == "1.3.6.1.5.5.7.6.67"));
         result.Properties.Add(new PSNoteProperty("Thumbprint", thumbprint));
         result.Properties.Add(new PSNoteProperty("ARIId", ariId));
         result.Properties.Add(new PSNoteProperty("Serial", certificate.SerialNumber.ToString()));

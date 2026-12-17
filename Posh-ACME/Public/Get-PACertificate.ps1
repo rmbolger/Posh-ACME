@@ -64,6 +64,7 @@ function Get-PACertificate {
                 NotBefore = $certDetails.NotBefore
                 NotAfter  = $certDetails.NotAfter
 
+                IsMTC = $certDetails.IsMTC
                 KeyLength = $order.KeyLength
 
                 # the thumbprint is a SHA1 hash of the DER encoded cert which is not actually

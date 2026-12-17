@@ -16,10 +16,20 @@ Describe 'Get-CertDetail' {
         $details.Subject | Should -BeExactly 'CN=example.com'
         $details.NotBefore | Should -BeOfType [datetime]
         $details.NotAfter | Should -BeOfType [datetime]
+        $details.IsMTC | Should -BeOfType [bool]
+        $details.IsMTC | Should -BeFalse
         $details.Thumbprint | Should -BeExactly '47D51C8D00859491824D57F50BB35DEE07D2E029'
         $details.ARIId | Should -BeExactly 'zLv6VMSCAzhtm2UPIvh5pkMrGZM.HLlxoKGfUSg'
         $details.Serial | Should -BeExactly '2069810438473732392'
         $details.AllSANs | Should -BeExactly @('example.com')
+    }
+
+    It 'Identifies the MTC signature algorithm independently of the subject key' {
+        # This synthetic certificate has the MTC OID but not a valid MTC proof.
+        $pem = Get-Content (Join-Path $PSScriptRoot '../../Tests/TestFiles/mtc-oid.cer') -Raw
+        $details = $pem | Get-CertDetail
+        $details.IsMTC | Should -BeOfType [bool]
+        $details.IsMTC | Should -BeTrue
     }
 
     It 'Returns issuer CNs for every certificate in a chain' {
