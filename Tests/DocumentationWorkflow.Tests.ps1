@@ -4,6 +4,7 @@ BeforeDiscovery {
 
 Describe 'Documentation workflow' -Skip:(-not $hasPlatyPS) {
     BeforeAll {
+        $ProgressPreference = 'SilentlyContinue'
         Import-Module Microsoft.PowerShell.PlatyPS -ErrorAction Stop
         $repoRoot = Split-Path $PSScriptRoot -Parent
         $oldConfigRoot = $env:POSHACME_HOME
