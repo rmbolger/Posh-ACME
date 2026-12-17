@@ -33,6 +33,54 @@ Describe "Export-PACertFiles" {
         }
     }
 
+    Context "Standalone certificate response" {
+        BeforeAll {
+            $fixtureRoot = Join-Path $PSScriptRoot 'TestFiles\ConfigRoot\srvr1\acct1\example.com'
+            $orderFolder = Join-Path $TestDrive 'standalone'
+            New-Item -ItemType Directory -Path $orderFolder -Force | Out-Null
+            Copy-Item (Join-Path $fixtureRoot 'cert.key') (Join-Path $orderFolder 'cert.key')
+            InModuleScope Posh-ACME {
+                $script:Dir = @{ nonce = 'test-nonce' }
+            }
+            Mock -ModuleName Posh-ACME Get-PAAccount {
+                [pscustomobject]@{
+                    PSTypeName = 'PoshACME.PAAccount'
+                    alg = 'ES256'
+                    location = 'https://acme.test/account'
+                }
+            }
+            Mock -ModuleName Posh-ACME Invoke-ACME {
+                $pem = Get-Content 'TestDrive:\srvr1\acct1\example.com\cert.cer' -Raw
+                [pscustomobject]@{ Content = [Text.Encoding]::ASCII.GetBytes($pem); Headers = @{} }
+            }
+            Mock -ModuleName Posh-ACME Get-AlternateLinks { 'https://acme.test/alternate' }
+        }
+
+        It "Does not copy the leaf into primary or alternate chains" {
+            InModuleScope Posh-ACME -Parameters @{ OrderFolder = $orderFolder } {
+                param($OrderFolder)
+                $order = [pscustomobject]@{
+                    PSTypeName = 'PoshACME.PAOrder'
+                    Folder = $OrderFolder
+                    expires = '2099-01-01T00:00:00Z'
+                    certificate = 'https://acme.test/certificate'
+                    MainDomain = 'example.com'
+                    SANs = @()
+                    FriendlyName = 'example.com'
+                    PfxPass = 'test-password'
+                }
+                Export-PACertFiles $order -ErrorAction Stop
+            }
+
+            (Get-Item (Join-Path $orderFolder 'chain0.cer')).Length | Should -Be 0
+            (Get-Item (Join-Path $orderFolder 'chain1.cer')).Length | Should -Be 0
+            (Get-Item (Join-Path $orderFolder 'chain.cer')).Length | Should -Be 0
+            $fullchain = Get-Content (Join-Path $orderFolder 'fullchain.cer') -Raw
+            ([regex]::Matches($fullchain, '-----BEGIN CERTIFICATE-----')).Count | Should -Be 1
+            (Get-Item (Join-Path $orderFolder 'fullchain.pfx')).Length | Should -BeGreaterThan 0
+        }
+    }
+
     Context "Expired Order" {
 
         # An expired order should use cached cert/chain files and our test

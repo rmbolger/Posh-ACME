@@ -2,6 +2,7 @@ function Export-Pem {
     [CmdletBinding()]
     param(
         [Parameter(Mandatory,Position=0)]
+        [AllowEmptyString()]
         [psobject]$InputObject,
         [Parameter(Mandatory,Position=1)]
         [string]$OutputFile

@@ -68,7 +68,11 @@ function Export-PACertFiles {
 
             # write the primary chain as chain0.cer
             $chain0File = Join-Path $Order.Folder 'chain0.cer'
-            Export-Pem ($pems[1..($pems.Count-1)] | ForEach-Object {$_}) $chain0File
+            # Standalone certificates may have no issuer certificates to export.
+            $chainLines = if ($pems.Count -gt 1) {
+                $pems[1..($pems.Count-1)] | ForEach-Object {$_}
+            } else { [string]::Empty }
+            Export-Pem $chainLines $chain0File
 
             # check for alternate chain header links
             $links = @(Get-AlternateLinks $response.Headers)
@@ -86,7 +90,10 @@ function Export-PACertFiles {
 
                 # write additional chain files as chain1.cer,chain2.cer,etc.
                 $altChainFile = Join-Path $Order.Folder "chain$($i+1).cer"
-                Export-Pem ($pems[1..($pems.Count-1)] | ForEach-Object {$_}) $altChainFile
+                $chainLines = if ($pems.Count -gt 1) {
+                    $pems[1..($pems.Count-1)] | ForEach-Object {$_}
+                } else { [string]::Empty }
+                Export-Pem $chainLines $altChainFile
             }
         }
         else {

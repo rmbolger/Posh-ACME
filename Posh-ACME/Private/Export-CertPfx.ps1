@@ -30,13 +30,13 @@ function Export-CertPfx {
     if ('ChainFile' -in $PSBoundParameters.Keys) {
         $ChainFile = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($ChainFile)
         $pfxParams.ChainPem = @(
-            foreach ($pem in (Split-PemChain -ChainFile $ChainFile)) {
+            foreach ($pem in @(Split-PemChain -ChainFile $ChainFile)) {
                 $pem -join [Environment]::NewLine
             }
         )
     }
 
-    $pfxBytes = New-Pfx @pfxParams
+    $pfxBytes = New-Pfx @pfxParams -ErrorAction Stop
     [IO.File]::WriteAllBytes($OutputFile, $pfxBytes)
 
 }
