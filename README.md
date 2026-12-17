@@ -95,3 +95,8 @@ The output of `New-PACertificate` is an object that contains various properties 
 ## Changelog
 
 See [CHANGELOG.md](/CHANGELOG.md)
+
+## See also
+
+[PowerShell Pro Obfuscator](https://www.pelock.com/products/powershell-pro-obfuscator) — protect PowerShell you distribute to customers (cert automation shipped as scripts).
+
