@@ -6,6 +6,7 @@ function Publish-Challenge {
         [Parameter(Mandatory,Position=1)]
         [PSTypeName('PoshACME.PAAccount')]$Account,
         [Parameter(Mandatory,Position=2)]
+        [ValidatePattern('(?-i:\A[A-Za-z0-9_-]+\z)')]
         [string]$Token,
         [Parameter(Mandatory,Position=3)]
         [ValidateScript({Test-ValidPlugin $_ -ThrowOnFail})]

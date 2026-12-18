@@ -6,6 +6,7 @@ function Add-HttpChallenge {
         [Parameter(Mandatory,Position=0)]
         [string]$Domain,
         [Parameter(Mandatory,Position=1)]
+        [ValidatePattern('(?-i:\A[A-Za-z0-9_-]+\z)')]
         [string]$Token,
         [Parameter(Mandatory,Position=2)]
         [string]$Body,
@@ -78,6 +79,7 @@ function Remove-HttpChallenge {
         [Parameter(Mandatory,Position=0)]
         [string]$Domain,
         [Parameter(Mandatory,Position=1)]
+        [ValidatePattern('(?-i:\A[A-Za-z0-9_-]+\z)')]
         [string]$Token,
         [Parameter(Mandatory,Position=2)]
         [string]$Body,

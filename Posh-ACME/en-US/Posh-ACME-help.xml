@@ -5538,6 +5538,7 @@ New-PAOrder -Domain $domains -Plugin FakeDNS -PluginArgs $pArgs</dev:code>
           <maml:name>Token</maml:name>
           <maml:description>
             <maml:para>The token value from the appropriate challenge in an authorization object that matches the plugin type.</maml:para>
+            <maml:para>The token must contain only ASCII letters, digits, hyphens, and underscores.</maml:para>
           </maml:description>
           <command:parameterValue required="true" variableLength="false">String</command:parameterValue>
           <dev:type>
@@ -5625,6 +5626,7 @@ New-PAOrder -Domain $domains -Plugin FakeDNS -PluginArgs $pArgs</dev:code>
         <maml:name>Token</maml:name>
         <maml:description>
           <maml:para>The token value from the appropriate challenge in an authorization object that matches the plugin type.</maml:para>
+          <maml:para>The token must contain only ASCII letters, digits, hyphens, and underscores.</maml:para>
         </maml:description>
         <command:parameterValue required="true" variableLength="false">String</command:parameterValue>
         <dev:type>
@@ -10021,6 +10023,7 @@ Submit-Renewal -PluginArgs $pArgs</dev:code>
           <maml:name>Token</maml:name>
           <maml:description>
             <maml:para>The token value from the appropriate challenge in an authorization object that matches the plugin type.</maml:para>
+            <maml:para>The token must contain only ASCII letters, digits, hyphens, and underscores.</maml:para>
           </maml:description>
           <command:parameterValue required="true" variableLength="false">String</command:parameterValue>
           <dev:type>
@@ -10108,6 +10111,7 @@ Submit-Renewal -PluginArgs $pArgs</dev:code>
         <maml:name>Token</maml:name>
         <maml:description>
           <maml:para>The token value from the appropriate challenge in an authorization object that matches the plugin type.</maml:para>
+          <maml:para>The token must contain only ASCII letters, digits, hyphens, and underscores.</maml:para>
         </maml:description>
         <command:parameterValue required="true" variableLength="false">String</command:parameterValue>
         <dev:type>
