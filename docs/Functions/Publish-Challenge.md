@@ -237,6 +237,7 @@ HelpMessage: ''
 ### -Token
 
 The token value from the appropriate challenge in an authorization object that matches the plugin type.
+The token must contain only ASCII letters, digits, hyphens, and underscores.
 
 ```yaml
 Type: System.String

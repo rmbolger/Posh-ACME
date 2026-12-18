@@ -1118,7 +1118,7 @@ If no account is specified, the current account will be used.</maml:para>
         <maml:name>AuthURLs</maml:name>
         <maml:description>
           <maml:para>One or more authorization URLs.
-You also pipe in one or more PoshACME.PAOrder objects.</maml:para>
+You can also pipe in one or more PoshACME.PAOrder objects.</maml:para>
         </maml:description>
         <command:parameterValue required="true" variableLength="true">System.String[]</command:parameterValue>
         <dev:type>
@@ -1798,7 +1798,7 @@ This can be useful to distinguish between two orders that have the same MainDoma
         <maml:uri>https://poshac.me/docs/v4/Functions/Get-PAPluginArgs/</maml:uri>
       </maml:navigationLink>
       <maml:navigationLink>
-        <maml:linkText>Gew-PAOrder</maml:linkText>
+        <maml:linkText>Get-PAOrder</maml:linkText>
         <maml:uri>Get-PAOrder.md</maml:uri>
       </maml:navigationLink>
     </command:relatedLinks>
@@ -1858,7 +1858,7 @@ This can be useful to distinguish between two orders that have the same MainDoma
           <maml:name>PoshACME.PAProfile</maml:name>
         </dev:type>
         <maml:description>
-          <maml:para>An profile object.</maml:para>
+          <maml:para>A profile object.</maml:para>
         </maml:description>
       </command:returnValue>
     </command:returnValues>
@@ -2626,7 +2626,7 @@ Invoke-HttpChallengeListener -ListenerPrefixes $prefixes</dev:code>
       <command:noun>PAAccount</command:noun>
     </command:details>
     <maml:description>
-      <maml:para>All certificate requests require a valid account on an ACME server. An contact email address is not required for Let's Encrypt, but other CAs may require it. Without an email address, certificate expiration notices will not be sent. The account KeyLength is a personal preference and does not relate to the KeyLength of the certificates.</maml:para>
+      <maml:para>All certificate requests require a valid account on an ACME server. A contact email address is not required for Let's Encrypt, but other CAs may require it. Without an email address, certificate expiration notices will not be sent. The account KeyLength is a personal preference and does not relate to the KeyLength of the certificates.</maml:para>
     </maml:description>
     <command:syntax>
       <command:syntaxItem>
@@ -2943,7 +2943,7 @@ This is required for ACME CAs that require external account binding.</maml:para>
       <command:parameter required="false" variableLength="false" globbing="false" pipelineInput="false" position="Named" aliases="Name">
         <maml:name>ID</maml:name>
         <maml:description>
-          <maml:para>The name of the ACME acccount.</maml:para>
+          <maml:para>The name of the ACME account.</maml:para>
         </maml:description>
         <command:parameterValue required="true" variableLength="true">System.String</command:parameterValue>
         <dev:type>
@@ -2967,7 +2967,7 @@ This can be used to recover/import an existing ACME account if one is already as
         <maml:description>
           <maml:para>The type and size of private key to use.
 For RSA keys, specify a number between 2048-4096 (divisible by 128).
-For ECC keys, specify 'ec-256', 'ec-384', 'or ec-521'.
+For ECC keys, specify 'ec-256', 'ec-384', or 'ec-521'.
 For ML-DSA keys, specify 'ml-dsa-44', 'ml-dsa-65', or 'ml-dsa-87'.
 NOTE: CAs may not support all key sizes.
 When this parameter is omitted, the current server's `AccountKeyLength` preference from `Set-PAServer` is used if configured; otherwise, the default is `ec-384`.</maml:para>
@@ -2980,7 +2980,7 @@ When this parameter is omitted, the current server's `AccountKeyLength` preferen
       <command:parameter required="false" variableLength="false" globbing="false" pipelineInput="false" position="Named" aliases="none">
         <maml:name>OnlyReturnExisting</maml:name>
         <maml:description>
-          <maml:para>If specified, the ACME server will only return the account details if they already exist for the given private key. Otherwise, an error will be thrown. This can be useful to check whether an existing private key is associated with an ACME acount and recover the account details without creating a new account.</maml:para>
+          <maml:para>If specified, the ACME server will only return the account details if they already exist for the given private key. Otherwise, an error will be thrown. This can be useful to check whether an existing private key is associated with an ACME account and recover the account details without creating a new account.</maml:para>
         </maml:description>
         <dev:type>
           <maml:name>System.Management.Automation.SwitchParameter</maml:name>
@@ -3238,7 +3238,7 @@ If no account is specified, the current account will be used.</maml:para>
       <command:noun>PACertificate</command:noun>
     </command:details>
     <maml:description>
-      <maml:para>This is the primary function for this module and is capable executing the entire ACME certificate request process from start to finish without any prerequisite steps. However, utilizing the module's other functions can enable more complicated workflows and reduce the number of parameters you need to supply to this function.</maml:para>
+      <maml:para>This is the primary function for this module and is capable of executing the entire ACME certificate request process from start to finish without any prerequisite steps. However, utilizing the module's other functions can enable more complicated workflows and reduce the number of parameters you need to supply to this function.</maml:para>
     </maml:description>
     <command:syntax>
       <command:syntaxItem>
@@ -3606,7 +3606,7 @@ The first time you connect to an ACME server, a link to the Terms of Service sho
         <maml:description>
           <maml:para>The type and size of private key to use for the account associated with this certificate.
 For RSA keys, specify a number between 2048-4096 (divisible by 128).
-For ECC keys, specify 'ec-256', 'ec-384', 'or ec-521'.
+For ECC keys, specify 'ec-256', 'ec-384', or 'ec-521'.
 For ML-DSA keys, specify 'ml-dsa-44', 'ml-dsa-65', or 'ml-dsa-87'.
 NOTE: CAs may not support all key sizes.
 When a new account is created, the current server's `AccountKeyLength` preference from `Set-PAServer` is used if this parameter is omitted; otherwise, the default is `ec-384`.</maml:para>
@@ -3631,7 +3631,7 @@ Otherwise, the old key is re-used if it exists.</maml:para>
         <maml:description>
           <maml:para>The type and size of private key to use for the certificate.
 For RSA keys, specify a number between 2048-4096 (divisible by 128).
-For ECC keys, specify 'ec-256', 'ec-384', 'or ec-521'.
+For ECC keys, specify 'ec-256', 'ec-384', or 'ec-521'.
 For ML-DSA keys, specify 'ml-dsa-44', 'ml-dsa-65', or 'ml-dsa-87'.
 NOTE: CAs may not support all key sizes.
 When a new order is created and this parameter is omitted, the current account's `CertKeyLength` preference from `Set-PAAccount` is used if set; otherwise, the current server's `CertKeyLength` preference from `Set-PAServer` is used if set. If neither preference is set, the default is `3072`. An explicit value overrides both preferences.</maml:para>
@@ -3676,7 +3676,7 @@ These addresses will be used by the ACME server to send certificate expiration n
         <maml:name>DnsAlias</maml:name>
         <maml:description>
           <maml:para>One or more FQDNs that DNS challenges should be published to instead of the certificate domain's zone.
-This is used in advanced setups where a CNAME in the certificate domain's zone has been pre-created to point to the alias's FQDN which makes the ACME server check the alias domain when validation challenge TXT records.
+This is used in advanced setups where a CNAME in the certificate domain's zone has been pre-created to point to the alias's FQDN, which makes the ACME server check the alias domain when validating challenge TXT records.
 If the same alias is used for all domains in the order, you can just specify it once.
 Otherwise, you should specify as many alias FQDNs as there are domains in the order and in the same sequence as the order.</maml:para>
         </maml:description>
@@ -3998,7 +3998,7 @@ To create a SAN certificate with multiple names, include them all in an array fo
 The first name in the list will be considered the "MainDomain" and will also be in the certificate subject field.
 Different CAs have different policies regarding the number of SANs a certificate may have.
 
-Be aware that new orders that share the same MainDomain as a previous order will overwrite the previous order unless the `Name` paraemter is specified and there are no other order matches for that name.</maml:para>
+Be aware that new orders that share the same MainDomain as a previous order will overwrite the previous order unless the `Name` parameter is specified and there are no other order matches for that name.</maml:para>
     </maml:description>
     <command:syntax>
       <command:syntaxItem>
@@ -4567,7 +4567,7 @@ Otherwise, the old key is re-used if it exists.</maml:para>
         <maml:name>DnsAlias</maml:name>
         <maml:description>
           <maml:para>One or more FQDNs that DNS challenges should be published to instead of the certificate domain's zone.
-This is used in advanced setups where a CNAME in the certificate domain's zone has been pre-created to point to the alias's FQDN which makes the ACME server check the alias domain when validation challenge TXT records.
+This is used in advanced setups where a CNAME in the certificate domain's zone has been pre-created to point to the alias's FQDN, which makes the ACME server check the alias domain when validating challenge TXT records.
 If the same alias is used for all domains in the order, you can just specify it once.
 Otherwise, you should specify as many alias FQDNs as there are domains in the order and in the same sequence as the order.</maml:para>
         </maml:description>
@@ -4653,7 +4653,7 @@ This will attempt to create the order using the specified key as the certificate
         <maml:description>
           <maml:para>The type and size of private key to use.
 For RSA keys, specify a number between 2048-4096 (divisible by 128).
-For ECC keys, specify 'ec-256', 'ec-384', 'or ec-521'.
+For ECC keys, specify 'ec-256', 'ec-384', or 'ec-521'.
 For ML-DSA keys, specify 'ml-dsa-44', 'ml-dsa-65', or 'ml-dsa-87'.
 NOTE: CAs may not support all key sizes.
 When creating an order from scratch and this parameter is omitted, the current account's `CertKeyLength` preference from `Set-PAAccount` is used if set; otherwise, the current server's `CertKeyLength` preference from `Set-PAServer` is used if set. If neither preference is set, the default is `3072`. An explicit value overrides both preferences.</maml:para>
@@ -5116,7 +5116,8 @@ So if a plugin has a -MyText string and -MyNumber integer parameter, you could s
       <command:parameter required="true" variableLength="false" globbing="false" pipelineInput="false" position="2" aliases="none">
         <maml:name>Token</maml:name>
         <maml:description>
-          <maml:para>The token value from the appropriate challenge in an authorization object that matches the plugin type.</maml:para>
+          <maml:para>The token value from the appropriate challenge in an authorization object that matches the plugin type.
+The token must contain only ASCII letters, digits, hyphens, and underscores.</maml:para>
         </maml:description>
         <command:parameterValue required="true" variableLength="true">System.String</command:parameterValue>
         <dev:type>
@@ -5567,7 +5568,7 @@ Unlike [Publish-Challenge](Publish-Challenge.md), this function does not require
       <command:parameter required="false" variableLength="false" globbing="false" pipelineInput="true (ByPropertyName)" position="Named" aliases="none">
         <maml:name>IssuerDomainName</maml:name>
         <maml:description>
-          <maml:para>Any of the values published by the CA in the `issuerDomainNames` array in the meta object of its directory. You should be able to query one using `(Get-PAServer).meta.issuerDomainNames[0]`. Challenge objects for `dns-persist-01` must also have this list in a `issuerDomainNames` field. They generally also correspond to the CA identity value you'd normally put in a CAA record.</maml:para>
+          <maml:para>Any of the values published by the CA in the `issuerDomainNames` array in the meta object of its directory. You should be able to query one using `(Get-PAServer).meta.issuerDomainNames[0]`. Challenge objects for `dns-persist-01` must also have this list in an `issuerDomainNames` field. They generally also correspond to the CA identity value you'd normally put in a CAA record.</maml:para>
         </maml:description>
         <command:parameterValue required="true" variableLength="true">System.String</command:parameterValue>
         <dev:type>
@@ -6390,7 +6391,7 @@ The cmdlet is not run.</maml:para>
         <maml:title>--------- Example 2: Remove and Deactivate Accounts ---------</maml:title>
         <dev:code>Get-PAServer | Remove-PAServer -DeactivateAccounts -Force</dev:code>
         <dev:remarks>
-          <maml:para>Remove the current server and deactivates accounts without confirmation.</maml:para>
+          <maml:para>Remove the current server and deactivate accounts without confirmation.</maml:para>
           <maml:para />
         </dev:remarks>
       </command:example>
@@ -6420,7 +6421,7 @@ The cmdlet is not run.</maml:para>
       <command:noun>PAAuthorization</command:noun>
     </command:details>
     <maml:description>
-      <maml:para>Many ACME server implementations cache succesful authorizations for a certain amount of time to avoid requiring an account to re-authorize identifiers for additional orders submitted during the cache window. This can make testing authorization challenges in a client more cumbersome by having to create new orders with uncached identifiers.
+      <maml:para>Many ACME server implementations cache successful authorizations for a certain amount of time to avoid requiring an account to re-authorize identifiers for additional orders submitted during the cache window. This can make testing authorization challenges in a client more cumbersome by having to create new orders with uncached identifiers.
 
 This function allows you to revoke those cached authorizations so that subsequent orders will go through the full challenge validation process.</maml:para>
     </maml:description>
@@ -6522,7 +6523,7 @@ If no account is specified, the current account will be used.</maml:para>
         <maml:name>AuthURLs</maml:name>
         <maml:description>
           <maml:para>One or more authorization URLs.
-You also pipe in one or more PoshACME.PAOrder objects.</maml:para>
+You can also pipe in one or more PoshACME.PAOrder objects.</maml:para>
         </maml:description>
         <command:parameterValue required="true" variableLength="true">System.String[]</command:parameterValue>
         <dev:type>
@@ -7451,7 +7452,7 @@ This will attempt to use the specified key as the new ACME account key.</maml:pa
         <maml:description>
           <maml:para>The type and size of private key to use.
 For RSA keys, specify a number between 2048-4096 (divisible by 128).
-For ECC keys, specify 'ec-256', 'ec-384', 'or ec-521'.
+For ECC keys, specify 'ec-256', 'ec-384', or 'ec-521'.
 For ML-DSA keys, specify 'ml-dsa-44', 'ml-dsa-65', or 'ml-dsa-87'.
 NOTE: CAs may not support all key sizes.
 During key rollover, the current server's `AccountKeyLength` preference from `Set-PAServer` is used if this parameter is omitted; otherwise, the default is `ec-384`.</maml:para>
@@ -7922,7 +7923,7 @@ Otherwise, the old key is re-used if it exists.</maml:para>
         <maml:name>DnsAlias</maml:name>
         <maml:description>
           <maml:para>One or more FQDNs that DNS challenges should be published to instead of the certificate domain's zone.
-This is used in advanced setups where a CNAME in the certificate domain's zone has been pre-created to point to the alias's FQDN which makes the ACME server check the alias domain when validation challenge TXT records.
+This is used in advanced setups where a CNAME in the certificate domain's zone has been pre-created to point to the alias's FQDN, which makes the ACME server check the alias domain when validating challenge TXT records.
 If the same alias is used for all domains in the order, you can just specify it once.
 Otherwise, you should specify as many alias FQDNs as there are domains in the order and in the same sequence as the order.</maml:para>
         </maml:description>
@@ -8448,7 +8449,7 @@ Set-PAOrder example.com -Plugin FakeDNS -PluginArgs $pArgs</dev:code>
         <maml:description>
           <maml:para>Override the default key length for accounts created or rolled over on this server.
 For RSA keys, specify a number between 2048-4096 (divisible by 128).
-For ECC keys, specify 'ec-256', 'ec-384', 'or ec-521'.
+For ECC keys, specify 'ec-256', 'ec-384', or 'ec-521'.
 For ML-DSA keys, specify 'ml-dsa-44', 'ml-dsa-65', or 'ml-dsa-87'.
 NOTE: CAs may not support all key sizes.
 Pass `$null` (or an empty string) to clear the preference and use the module default. Omitting this parameter leaves the current preference unchanged.</maml:para>
@@ -8463,7 +8464,7 @@ Pass `$null` (or an empty string) to clear the preference and use the module def
         <maml:description>
           <maml:para>Override the default key length for certificates created on this server.
 For RSA keys, specify a number between 2048-4096 (divisible by 128).
-For ECC keys, specify 'ec-256', 'ec-384', 'or ec-521'.
+For ECC keys, specify 'ec-256', 'ec-384', or 'ec-521'.
 For ML-DSA keys, specify 'ml-dsa-44', 'ml-dsa-65', or 'ml-dsa-87'.
 NOTE: CAs may not support all key sizes.
 Pass `$null` (or an empty string) to clear the preference and use the module default. Omitting this parameter leaves the current preference unchanged.</maml:para>
@@ -8865,7 +8866,7 @@ The order object must be associated with the currently active ACME account.</mam
     <maml:description>
       <maml:para>Technically, a renewal is just a normal new certificate order using the same parameters as a previous order. This function allows you to easily request a new certificate for any existing order
 
-This function allows you to renew one more more previously complete orders as long as the renewal window has been reached and plugin configuration exists to automate the challenge validation. It will also pick up and attempt to continue pending or previously failed orders. You can choose to renew a specific order, set of orders, all orders for the current account, or all orders for all accounts.
+This function allows you to renew one or more previously completed orders as long as the renewal window has been reached and plugin configuration exists to automate the challenge validation. It will also pick up and attempt to continue pending or previously failed orders. You can choose to renew a specific order, set of orders, all orders for the current account, or all orders for all accounts.
 
 A PACertificate object is returned for every successfully renewed order.</maml:para>
     </maml:description>
@@ -9338,7 +9339,8 @@ So if a plugin has a -MyText string and -MyNumber integer parameter, you could s
       <command:parameter required="true" variableLength="false" globbing="false" pipelineInput="false" position="2" aliases="none">
         <maml:name>Token</maml:name>
         <maml:description>
-          <maml:para>The token value from the appropriate challenge in an authorization object that matches the plugin type.</maml:para>
+          <maml:para>The token value from the appropriate challenge in an authorization object that matches the plugin type.
+The token must contain only ASCII letters, digits, hyphens, and underscores.</maml:para>
         </maml:description>
         <command:parameterValue required="true" variableLength="true">System.String</command:parameterValue>
         <dev:type>
@@ -9789,7 +9791,7 @@ Unlike [Unpublish-Challenge](Unpublish-Challenge.md), this function does not req
       <command:parameter required="false" variableLength="false" globbing="false" pipelineInput="true (ByPropertyName)" position="Named" aliases="none">
         <maml:name>IssuerDomainName</maml:name>
         <maml:description>
-          <maml:para>Any of the values published by the CA in the `issuerDomainNames` array in the meta object of its directory. You should be able to query one using `(Get-PAServer).meta.issuerDomainNames[0]`. Challenge objects for `dns-persist-01` must also have this list in a `issuerDomainNames` field. They generally also correspond to the CA identity value you'd normally put in a CAA record.</maml:para>
+          <maml:para>Any of the values published by the CA in the `issuerDomainNames` array in the meta object of its directory. You should be able to query one using `(Get-PAServer).meta.issuerDomainNames[0]`. Challenge objects for `dns-persist-01` must also have this list in an `issuerDomainNames` field. They generally also correspond to the CA identity value you'd normally put in a CAA record.</maml:para>
         </maml:description>
         <command:parameterValue required="true" variableLength="true">System.String</command:parameterValue>
         <dev:type>
