@@ -1,3 +1,7 @@
+## 4.37.1 (2026-12-19)
+
+* Security: Fixed validation of ACME challenge tokens. See advisory [GHSA-78m5-6mqx-vrvm](https://github.com/rmbolger/Posh-ACME/security/advisories/GHSA-78m5-6mqx-vrvm) for more information.
+
 ## 4.37.0 (2026-12-10)
 
 * New Private Key defaults

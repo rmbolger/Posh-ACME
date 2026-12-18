@@ -1,7 +1,7 @@
 @{
 
 RootModule = 'Posh-ACME.psm1'
-ModuleVersion = '4.37.0'
+ModuleVersion = '4.37.1'
 GUID = '5f52d490-68dd-411c-8252-828c199a4e63'
 Author = 'Ryan Bolger'
 Copyright = '(c) 2018 Ryan Bolger. All rights reserved.'
@@ -89,16 +89,9 @@ PrivateData = @{
 
         # ReleaseNotes of this module
         ReleaseNotes = @'
-## 4.37.0 (2026-12-10)
+## 4.37.1 (2026-12-18)
 
-* New Private Key defaults
-  * Account keys now default to ECDSA P-384 (from P-256). This also affectys key rollovers that don't specify a key size.
-  * Certificate keys now default to RSA 3072 (from 2048)
-  * Existing account and certificate keys will not be automatically upgraded. See the new [Changing Key Types and Sizes](https://poshac.me/docs/v4/Guides/Changing-Key-Types-and-Sizes/) guide for instructions on upgrading yourself.
-* `Set-PAServer` now has `-AccountKeyLength` and `-CertKeyLength` parameters which override the module defaults for account and cert key sizes on that server. Set to `$null` to unset either value.
-* `New-PAAccount` and `Set-PAAccount` now have a `-CertKeyLength` parameter which sets the account's default certificate key length for new orders, overriding the server and module defaults. Set to `$null` to leave the account preference unset.
-* Fixed a bug with `New-PAAccount` that prevented updating the active order state on completion.
-* New [CloudFloorDNS](https://cloudfloordns.com/) plugin (#715) (Thanks @GregDray)
+* Security: Fixed validation of ACME challenge tokens. See advisory [GHSA-78m5-6mqx-vrvm](https://github.com/rmbolger/Posh-ACME/security/advisories/GHSA-78m5-6mqx-vrvm) for more information.
 '@
 
     }
