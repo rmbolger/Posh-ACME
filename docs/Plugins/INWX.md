@@ -1,4 +1,6 @@
+---
 title: INWX
+---
 
 # How To Use the INWX DNS Plugin
 
@@ -30,7 +32,7 @@ $pArgs = @{
 New-PACertificate "example.com" -Plugin "INWX" -PluginArgs $pArgs
 ```
 
-This plugin also supports [mobile TAN](https://kb.inwx.com/en-us/5-customer-details/70-what-is-the-mobile-tan-service-and-how-can-i-activate-it)-enabled accounts. If your account is secured by mobile TAN ("2FA", "two-factor authentication"), you must define the shared secret (usually presented below the QR code during mobile TAN setup) as a SecureString to `INWXSharedSecret`. This allows the plugin to generate OTP codes. The shared secret is NOT not the 6-digit code you need to enter when logging in. If you are not using 2FA, leave this parameter undefined or set it to `$null`:
+This plugin also supports [mobile TAN](https://kb.inwx.com/en-us/5-customer-details/70-what-is-the-mobile-tan-service-and-how-can-i-activate-it)-enabled accounts. If your account is secured by mobile TAN ("2FA", "two-factor authentication"), you must define the shared secret (usually presented below the QR code during mobile TAN setup) as a SecureString to `INWXSharedSecret`. This allows the plugin to generate OTP codes. The shared secret is NOT the 6-digit code you need to enter when logging in. If you are not using 2FA, leave this parameter undefined or set it to `$null`:
 
 ```powershell
 $pArgs = @{

@@ -1,4 +1,6 @@
+---
 title: Linode
+---
 
 # How To Use the Linode DNS Plugin
 

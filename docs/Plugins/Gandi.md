@@ -1,4 +1,6 @@
+---
 title: Gandi
+---
 
 # How To Use the Gandi DNS Plugin
 

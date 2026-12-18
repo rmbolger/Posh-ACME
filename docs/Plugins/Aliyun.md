@@ -1,4 +1,6 @@
+---
 title: Aliyun
+---
 
 # How To Use the Aliyun (Alibaba Cloud) DNS Plugin
 
@@ -9,7 +11,7 @@ This plugin works against the [Aliyun (Alibaba Cloud)](https://www.alibabacloud.
 First, login to your account and go to the [Security Management](https://usercenter.console.aliyun.com/#/manage/ak) page. Click the `Create Access Key` link and make a note of the Key ID and Secret values.
 
 !!! note
-    It is also supported recommended to use RAM (Resource Access Management) users with more limited privileges instead of your root account key. More information about creating RAM users can be found [here](https://www.alibabacloud.com/help/product/28625.htm).
+    It is also supported and recommended to use RAM (Resource Access Management) users with more limited privileges instead of your root account key. More information about creating RAM users can be found [here](https://www.alibabacloud.com/help/product/28625.htm).
 
 ## Using the Plugin
 

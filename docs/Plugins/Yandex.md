@@ -1,4 +1,6 @@
+---
 title: Yandex
+---
 
 # How To Use the Yandex DNS Plugin
 

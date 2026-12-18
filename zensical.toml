@@ -1,0 +1,85 @@
+[project]
+site_name = "Posh-ACME"
+site_url = "https://poshac.me/docs"
+site_author = "Ryan Bolger"
+site_description = "Documentation for the Posh-ACME PowerShell module"
+site_dir = "site"
+repo_name = "rmbolger/Posh-ACME"
+repo_url = "https://github.com/rmbolger/Posh-ACME"
+edit_uri = "edit/main/docs/"
+copyright = "Copyright &copy; 2021 Ryan Bolger"
+
+[project.theme]
+variant = "classic"
+custom_dir = "docs/.overrides"
+features = [
+    "navigation.instant",
+    "navigation.tracking",
+    "navigation.tabs",
+    "navigation.sections",
+    "navigation.expand",
+    "navigation.indexes",
+    "navigation.footer",
+    "content.code.copy",
+    "content.action.edit",
+    "content.action.view",
+]
+
+[project.theme.icon]
+logo = "material/powershell"
+repo = "fontawesome/brands/github"
+
+[[project.theme.palette]]
+media = "(prefers-color-scheme: light)"
+scheme = "default"
+toggle.icon = "material/weather-sunny"
+toggle.name = "Switch to dark mode"
+
+[[project.theme.palette]]
+media = "(prefers-color-scheme: dark)"
+scheme = "slate"
+primary = "blue"
+accent = "blue"
+toggle.icon = "material/weather-night"
+toggle.name = "Switch to light mode"
+
+# Uncomment to self-host external assets during the build. Keep the allowlist
+# limited to the asset paths and versions the site uses; redirects must also match.
+# [project.plugins.privacy]
+# assets = true
+# assets_fetch = true
+# links = false
+# assets_include = [
+#     "fonts.googleapis.com/*",
+#     "fonts.gstatic.com/*",
+#     "cdn.jsdelivr.net/gh/jdecked/twemoji@15.0.3/assets/svg/*",
+#     "cdn.jsdelivr.net/gh/jdecked/twemoji@16.0.1/assets/svg/*",
+# ]
+
+[project.plugins.search]
+[project.plugins.awesome-nav]
+[project.plugins.social]
+
+[[project.extra.social]]
+icon = "fontawesome/brands/github"
+link = "https://github.com/rmbolger"
+
+[[project.extra.social]]
+icon = "fontawesome/brands/mastodon"
+link = "https://mastodon.social/@rmbolger"
+
+[[project.extra.social]]
+icon = "fontawesome/brands/linkedin"
+link = "https://linkedin.com/in/rmbolger/"
+
+[project.extra.version]
+provider = "mike"
+
+[project.markdown_extensions]
+admonition = {}
+"pymdownx.highlight" = {}
+"pymdownx.superfences" = {}
+toc.permalink = true
+"pymdownx.emoji".emoji_index = "zensical.extensions.emoji.twemoji"
+"pymdownx.emoji".emoji_generator = "zensical.extensions.emoji.to_svg"
+attr_list = {}

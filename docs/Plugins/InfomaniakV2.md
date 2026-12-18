@@ -1,4 +1,6 @@
+---
 title: InfomaniakV2
+---
 
 # How To Use the InfomaniakV2 DNS Plugin
 

@@ -54,7 +54,7 @@ Remove the specified server without deactivating accounts.
 Get-PAServer | Remove-PAServer -DeactivateAccounts -Force
 ```
 
-Remove the current server and deactivates accounts without confirmation.
+Remove the current server and deactivate accounts without confirmation.
 
 ## PARAMETERS
 

@@ -1,4 +1,6 @@
+---
 title: Cloudflare
+---
 
 # How To Use the Cloudflare DNS Plugin
 

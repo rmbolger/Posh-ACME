@@ -143,7 +143,7 @@ HelpMessage: ''
 ### -DnsAlias
 
 One or more FQDNs that DNS challenges should be published to instead of the certificate domain's zone.
-This is used in advanced setups where a CNAME in the certificate domain's zone has been pre-created to point to the alias's FQDN which makes the ACME server check the alias domain when validation challenge TXT records.
+This is used in advanced setups where a CNAME in the certificate domain's zone has been pre-created to point to the alias's FQDN, which makes the ACME server check the alias domain when validating challenge TXT records.
 If the same alias is used for all domains in the order, you can just specify it once.
 Otherwise, you should specify as many alias FQDNs as there are domains in the order and in the same sequence as the order.
 

@@ -1,4 +1,6 @@
+---
 title: Loopia
+---
 
 # How to use the Loopia Plugin
 

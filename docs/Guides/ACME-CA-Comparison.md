@@ -57,7 +57,7 @@ Some of the features in the ACME protocol are optional. Others are mandatory but
 * Google's production dns-persist-01 support is [based on draft 01][gc11] and the associated TXT records are incompatible with draft 02 which was published in September 2026.
 * ZeroSSL does support IP address based certificates, but not via the ACME protocol.
 * SSL.com throws "Missing Authentication Token" errors when making some calls against Account endpoints which is why those features are labeled Unsupported.
-* SSL.com requires an email address in the ACME account contact field, but doesn't enforce it on creation time. Instead, it throws an "badCSR" error when you try to finalize an order from an account with an empty address.
+* SSL.com requires an email address in the ACME account contact field, but doesn't enforce it at creation time. Instead, it throws a "badCSR" error when you try to finalize an order from an account with an empty address.
 * Actalis supports IP Address certs only on OV certs which require a paid plan.
 * Actalis does not cache authorizations. Deactivating them works but only changes their cosmetic status.
 * Actalis puts failed challenges into the `processing` status implying they will retry, but they never do. Explicit retry requests also don't seem to work.

@@ -1,4 +1,6 @@
+---
 title: NS1
+---
 
 # How To Use the NS1 DNS Plugin
 

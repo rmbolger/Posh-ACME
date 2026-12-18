@@ -1,0 +1,2 @@
+zensical==0.1.7
+mike @ https://github.com/squidfunk/mike/releases/download/2.2.0%2Bzensical-0.1.2/mike-2.2.0%2Bzensical.0.1.2-py3-none-any.whl#sha256=2a9fe25e6e496272068030d212c0a15fb2d9289d078ed613993e5f9147607c42

@@ -1,6 +1,6 @@
 # Using Persistent DNS Challenges
 
-There are two main methods to utilize `dns-persist-01` with Posh-ACME. The recommended method is a 2 step process where you pre-provision the TXT records and then create your order with the `-DnsVariant dns-persist-01` parameter and no Plugin or PluginArgs parameters. There are a few variations of this method depending on who is responsible for publishing the DNS records and where they are publishing from. Alternatively, you can use a method very similar to the standard `dns-01` challenge where you specify the new `-DnsVariant dns-persist-01` parameter in addition to the standard `-Plugin`, `-PluginArgs`, and let the module provision the persistent records for you. But that somewhat defeats the purpose of having a persistent record because you still end up storing the plugin credentials with the order.
+There are two main methods to utilize `dns-persist-01` with Posh-ACME. The recommended method is a 2 step process where you pre-provision the TXT records and then create your order with the `-DnsVariant dns-persist-01` parameter and no Plugin or PluginArgs parameters. There are a few variations of this method depending on who is responsible for publishing the DNS records and where they are publishing from. Alternatively, you can use a method very similar to the standard `dns-01` challenge where you specify the new `-DnsVariant dns-persist-01` parameter in addition to the standard `-Plugin` and `-PluginArgs` parameters, and let the module provision the persistent records for you. But that somewhat defeats the purpose of having a persistent record because you still end up storing the plugin credentials with the order.
 
 !!! warning
     This guide assumes you are generally familiar with using Posh-ACME and DNS plugins and have already at least configured an ACME server and set up an ACME account. If not, start with the [Tutorial](../Tutorial/index.md) and then come back.
@@ -15,7 +15,7 @@ There are two main methods to utilize `dns-persist-01` with Posh-ACME. The recom
 
 ## Pre-Provisioning
 
-Pre-provisioning is a bit more work up front, but you should only have to do it once unless you set an expiration with `-PersistUntil` or your ACME account key is rotated. Both require updating the record value with new data to continue using them. Creating persistent TXT records can be done either from the same system where Posh-ACME is running from or an entirely different system. It's a bit easier if the secondary system has a copy of Posh-ACME but not required.
+Pre-provisioning is a bit more work up front, but you should only have to do it once unless you set an expiration with `-PersistUntil` or your ACME account key is rotated. Both require updating the record value with new data to continue using them. Creating persistent TXT records can be done either from the same system where Posh-ACME is running or an entirely different system. It's a bit easier if the secondary system has a copy of Posh-ACME, but it's not required.
 
 Each unique name published using the variations below will have a persistent record published for it. If there are wildcard names, the `policy=wildcard` flag will be added to that record automatically. This is necessary for the wildcard validations to succeed. You can prevent the automatic addition with the `-NoAutoWildcard` switch, but it will then skip creating the record for that name since it wouldn't work for validation. Alternatively, you may use the `-AllowWildcard` switch to add the wildcard flag to all records even if not technically needed. Just be aware that the `policy=wildcard` flag authorizes all nested sub-domains for that FQDN and ACME account.
 
@@ -238,7 +238,7 @@ There are two variations on how to unpublish a persistent record using Posh-ACME
 
 ### Use the same Publish parameters with Unpublish
 
-Whatever parameters you originally used to publish the record with `Publish-DnsPersistChallenge` can be used with `Unpublish-DnsPersistChallenge` with the following caveats.
+Whatever parameters you originally used with `Publish-DnsPersistChallenge` can also be used with `Unpublish-DnsPersistChallenge`, with the following caveats.
 
 - The `FromOrder` parameter set may not work if the order is expired.
 - The `FromOrder` parameter set may not work if the CA does not return the same set of authorization data for a previously valid order.

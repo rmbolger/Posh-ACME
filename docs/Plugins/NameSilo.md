@@ -1,4 +1,6 @@
+---
 title: NameSilo
+---
 
 # How To Use the NameSilo DNS Plugin
 

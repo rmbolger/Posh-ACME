@@ -1,4 +1,6 @@
+---
 title: PowerDNS
+---
 
 # How To Use the PowerDNS Plugin
 
@@ -12,7 +14,7 @@ While PowerDNS doesn't directly support using HTTPS against the API, it's possib
 
 ## Using the Plugin
 
-The minimum parameters you need to provide to the plugin are the hostname or IP address using `PowerDNSApiHost` and the API Key as a SecureString parameter using `PowerDNSApiKey`. This will use an API Url assuming default values for server name (`localhost`), port (`8081`), and use HTTP rather than HTTPS.
+The minimum parameters you need to provide to the plugin are the hostname or IP address using `PowerDNSApiHost` and the API Key as a SecureString parameter using `PowerDNSApiKey`. This will use an API URL assuming default values for server name (`localhost`), port (`8081`), and protocol (HTTP rather than HTTPS).
 
 ```powershell
 $pArgs = @{

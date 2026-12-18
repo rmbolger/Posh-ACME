@@ -1,4 +1,6 @@
+---
 title: Constellix
+---
 
 # How To Use the Constellix Plugin
 
@@ -17,7 +19,7 @@ Now login to the management console as the user who will be using Posh-ACME and 
 
 ## Using the Plugin
 
-The API key will used with the `ConstellixKey` parameter as a string value. The API secret will be used with the `ConstellixSecret` parameter as a SecureString value.
+The API key will be used with the `ConstellixKey` parameter as a string value. The API secret will be used with the `ConstellixSecret` parameter as a SecureString value.
 
 ```powershell
 $pArgs = @{

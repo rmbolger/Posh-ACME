@@ -1,4 +1,6 @@
+---
 title: PortsManagement
+---
 
 # How To Use the Ports Management DNS Plugin
 
@@ -6,7 +8,7 @@ This plugin works against the [Ports Management](https://app.ports.management/#/
 
 ## Setup
 
-Acquiring a API key for the production API is initiated through your Ports Group representative. As specified in Ports own API docs:
+Acquiring an API key for the production API is initiated through your Ports Group representative. As specified in Ports Group's own API docs:
 "To get access to the production environment contact your Ports Group representative.
 
 You will receive instructions on how to retrieve your API key from the Ports Management web user interface in a secure way. Note that you will be able to see the API key only once.
@@ -28,7 +30,7 @@ $pArgs = @{
 New-PACertificate example.com -Plugin PortsManagement -PluginArgs $pArgs
 ```
 
-## Testing the Ports Managment demo environment
+## Testing the Ports Management demo environment
 For testing against the Demo environment, set the parameter `PortsEnvironment` to 'Demo'
 ```powershell
 Set-PAServer -Name LE_STAGE

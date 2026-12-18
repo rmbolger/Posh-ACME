@@ -1,4 +1,6 @@
+---
 title: Infoblox
+---
 
 # How To Use the Infoblox DNS Plugin
 

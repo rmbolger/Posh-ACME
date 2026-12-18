@@ -35,7 +35,7 @@ Revoke-PAAuthorization [-AuthURLs] <string[]> [[-Account] <PAAccount>] [-Force] 
 
 ## DESCRIPTION
 
-Many ACME server implementations cache succesful authorizations for a certain amount of time to avoid requiring an account to re-authorize identifiers for additional orders submitted during the cache window. This can make testing authorization challenges in a client more cumbersome by having to create new orders with uncached identifiers.
+Many ACME server implementations cache successful authorizations for a certain amount of time to avoid requiring an account to re-authorize identifiers for additional orders submitted during the cache window. This can make testing authorization challenges in a client more cumbersome by having to create new orders with uncached identifiers.
 
 This function allows you to revoke those cached authorizations so that subsequent orders will go through the full challenge validation process.
 
@@ -92,7 +92,7 @@ HelpMessage: ''
 ### -AuthURLs
 
 One or more authorization URLs.
-You also pipe in one or more PoshACME.PAOrder objects.
+You can also pipe in one or more PoshACME.PAOrder objects.
 
 ```yaml
 Type: System.String[]

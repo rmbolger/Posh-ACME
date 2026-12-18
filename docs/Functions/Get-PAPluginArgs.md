@@ -122,4 +122,4 @@ A hashtable containing saved plugin parameters.
 
 ## RELATED LINKS
 
-- [Gew-PAOrder](Get-PAOrder.md)
+- [Get-PAOrder](Get-PAOrder.md)

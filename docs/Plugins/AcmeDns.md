@@ -1,4 +1,6 @@
+---
 title: AcmeDns
+---
 
 # How To Use the AcmeDns Plugin
 
@@ -14,7 +16,7 @@ Once you have your instance running, it needs to be accessible via HTTPS to your
 
 If your acme-dns instance is using the default configuration running with TLS on port 443, the only required parameter for the plugin is `ACMEServer` which is the hostname of your instance. If you are not using TLS, using an alternate port, or require additional uri path segments, you will need to specify the full URI using `ACMEUri` instead.
 
-It's possible to configure acme-dns to require additonal Basic authentication which is also the case with some commercial acme-dns implementations. If that is true for your instance, you may pass the credentials using `ACMECredential` or embedded within the `ACMEUri` value.
+It's possible to configure acme-dns to require additional Basic authentication which is also the case with some commercial acme-dns implementations. If that is true for your instance, you may pass the credentials using `ACMECredential` or embedded within the `ACMEUri` value.
 
 !!! warning
     It is recommended to use `ACMECredential` instead of embedding the credentials in the `ACMEUri` parameter because the URI value is not encrypted when saved to disk.

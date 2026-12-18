@@ -1,8 +1,10 @@
+---
 title: Azure
+---
 
 # How To Use the Azure DNS Plugin
 
-This plugin works against the [Azure DNS](https://azure.microsoft.com/en-us/services/dns/) provider. It is assumed that you already have an active subscription with at least one DNS zone, associated Resource Group, and an account with access to create roles and app registrations. The setup commands used in this guide will also make use of the [Az](https://www.powershellgallery.com/packages/Az/) module. But it is not required to use the plugin normally.
+This plugin works against the [Azure DNS](https://azure.microsoft.com/en-us/services/dns/) provider. It is assumed that you already have an active subscription with at least one DNS zone, an associated Resource Group, and an account with access to create roles and app registrations. The setup commands used in this guide will also make use of the [Az](https://www.powershellgallery.com/packages/Az/) module. But it is not required to use the plugin normally.
 
 ## Setup
 
@@ -55,7 +57,7 @@ $role
 
 If you're using Posh-ACME from outside Azure and not using an existing access token, it is wise to create a dedicated service principal limited to modifying TXT records. Service Principals are tied to App Registrations in Azure AD and creating the former will automatically create the latter (though it's technically possible to create them separately).
 
-Service Principals are associated with one or more Credentials which can be password or certificated based. Certificates can be a bit trickier to setup particularly on non-Windows OSes, but Microsoft recommends them over passwords. We'll go over both methods below. Both also have configurable expiration values that default to 1 year and we'll be setting ours to 5 years, but you can choose whatever you like.
+Service Principals are associated with one or more Credentials which can be password- or certificate-based. Certificates can be a bit trickier to setup particularly on non-Windows OSes, but Microsoft recommends them over passwords. We'll go over both methods below. Both also have configurable expiration values that default to 1 year and we'll be setting ours to 5 years, but you can choose whatever you like.
 
 ```powershell
 $notBefore = Get-Date
@@ -169,7 +171,7 @@ $pfxPass = ConvertToSecureString 'poshacme' -AsPlainText -Force
 
 ### Assign Permissions to the Service Principal
 
-Now we'll tie everything together by assigning the service principal we created to the custom Role we created and the Resource Group that contains our DNS zones. If your zones are in more than one resource group, just repeat this for each one. If you used your own method for creating a service princpal, just use `Get-AzAdServicePrincipal` to get a reference to it first.
+Now we'll tie everything together by assigning the service principal we created to the custom Role we created and the Resource Group that contains our DNS zones. If your zones are in more than one resource group, just repeat this for each one. If you used your own method for creating a service principal, just use `Get-AzAdServicePrincipal` to get a reference to it first.
 
 ```powershell
 # modify the ResourceGroupName as appropriate for your environment
@@ -202,7 +204,7 @@ In addition to the `AZSubscriptionId` plugin parameter that all auth methods mus
 
 Any existing user, application, or managed service principal should work as long as it has been assigned permissions to manage DNS TXT records in the zones you're requesting certificates for.
 
-Here is how to get the token for the context you are currently logged in with using with Powershell. The method depends on what version of the `Az.Accounts` module you're using.
+Here is how to get the token for the context you are currently logged in with using PowerShell. The method depends on what version of the `Az.Accounts` module you're using.
 
 ```powershell
 # Az.Accounts 1.9.x or earlier
@@ -241,7 +243,7 @@ All authentication methods require specifying `AZSubscriptionId` which is the su
 
 ### Password Credential
 
-Subscription and Tenant values are passed as standard strings using `AZSubscriptionId` and `AZTenantId`. The credential is passed as a PSCredential object using `AZAppCred`. PSCredential objects require a username and password. For a service principal, the username is the its `ApplicationId` guid and the password is whatever was originally set for it. If you've been following the setup instructions, you may have `$subscriptionID`, `$tenantID`, and `$appCred` variables you can use instead of the sample values below.
+Subscription and Tenant values are passed as standard strings using `AZSubscriptionId` and `AZTenantId`. The credential is passed as a PSCredential object using `AZAppCred`. PSCredential objects require a username and password. For a service principal, the username is its `ApplicationId` guid and the password is whatever was originally set for it. If you've been following the setup instructions, you may have `$subscriptionID`, `$tenantID`, and `$appCred` variables you can use instead of the sample values below.
 
 !!! warning
     The `AZAppUsername` and `AZAppPasswordInsecure` parameters are deprecated and will be removed in the next major module version. If you are using them, please migrate to a secure parameter set.
@@ -324,6 +326,6 @@ In rare cases, a subscription may have two or more public copies of the same zon
 
 > 2 public copies of example.com zone found. Please use 'poshacme' tag on the live copy.
 
-To workaround this problem, there are two main options. The easiest is to add an [Azure Tag](https://docs.microsoft.com/en-us/azure/azure-resource-manager/resource-group-using-tags) called `poshacme` on the live copy of the zone. The tag value doesn't matter as long as the name is `poshacme`. The plugin will recognize this tag and ignore the other copies of the zone. (Note: This requires version 3.2.1 of the module or later)
+To work around this problem, there are two main options. The easiest is to add an [Azure Tag](https://docs.microsoft.com/en-us/azure/azure-resource-manager/resource-group-using-tags) called `poshacme` on the live copy of the zone. The tag value doesn't matter as long as the name is `poshacme`. The plugin will recognize this tag and ignore the other copies of the zone. (Note: This requires version 3.2.1 of the module or later)
 
 The other solution is to remove permissions from the Azure account being used with Posh-ACME so it can only see the resource group that contains the live copy of the zone. But this may not be feasible depending on what else is in the resource group and what else the Azure account is being used for.

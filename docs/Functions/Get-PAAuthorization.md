@@ -80,7 +80,7 @@ HelpMessage: ''
 ### -AuthURLs
 
 One or more authorization URLs.
-You also pipe in one or more PoshACME.PAOrder objects.
+You can also pipe in one or more PoshACME.PAOrder objects.
 
 ```yaml
 Type: System.String[]

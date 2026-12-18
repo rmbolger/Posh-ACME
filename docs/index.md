@@ -8,7 +8,7 @@ hide:
 
 A [PowerShell](#requirements-and-platform-support) module and [ACME](https://tools.ietf.org/html/rfc8555) client to create publicly trusted SSL/TLS certificates from an ACME capable certificate authority such as [Let's Encrypt](https://letsencrypt.org/).
 
-## Features
+## Notable Features
 
 - Multi-domain (SAN) and wildcard (*.example.com) certificates supported
 - IP Address certificates ([RFC 8738](https://tools.ietf.org/html/rfc8738)) *(Requires ACME CA support)*
@@ -35,7 +35,7 @@ A [PowerShell](#requirements-and-platform-support) module and [ACME](https://too
 
 ## Installation (Stable)
 
-The latest release can found in the [PowerShell Gallery](https://www.powershellgallery.com/packages/Posh-ACME/) or the [GitHub releases page](https://github.com/rmbolger/Posh-ACME/releases). Installing is easiest from the gallery using `Install-Module`. *See [Installing PowerShellGet](https://docs.microsoft.com/en-us/powershell/scripting/gallery/installing-psget) if you run into problems with it.*
+The latest release can be found in the [PowerShell Gallery](https://www.powershellgallery.com/packages/Posh-ACME/) or the [GitHub releases page](https://github.com/rmbolger/Posh-ACME/releases). Installing is easiest from the gallery using `Install-Module`. *See [Installing PowerShellGet](https://docs.microsoft.com/en-us/powershell/scripting/gallery/installing-psget) if you run into problems with it.*
 
 ```powershell
 # install for all users (requires elevated privs)
@@ -52,7 +52,7 @@ Install-Module -Name Posh-ACME -Scope CurrentUser
 
 [![Pester Tests badge](https://github.com/rmbolger/Posh-ACME/workflows/Pester%20Tests/badge.svg)](https://github.com/rmbolger/Posh-ACME/actions)
 
-Use the following PowerShell command to install the latest *development* version from the git `main` branch. This method assumes a default [`PSModulePath`](https://docs.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_psmodulepath) environment variable and installs to the CurrentUser scope.
+Use the following PowerShell command to install the latest *development* version from the git `main` branch. This method assumes a default [`PSModulePath`](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_psmodulepath) environment variable and installs to the CurrentUser scope.
 
 ```powershell
 iex (irm https://raw.githubusercontent.com/rmbolger/Posh-ACME/main/instdev.ps1)
@@ -87,15 +87,15 @@ $pArgs = @{
 New-PACertificate $certNames -AcceptTOS -Contact $email -Plugin FakeDNS -PluginArgs $pArgs
 ```
 
-To learn how to use a specific plugins, check out `Get-PAPlugin <PluginName> -Guide`. There's also a [tutorial](Tutorial/index.md) for a more in-depth guide to using the module.
+To learn how to use a specific plugin, check out `Get-PAPlugin <PluginName> -Guide`. There's also a [tutorial](Tutorial/index.md) for a more in-depth guide to using the module.
 
 The output of `New-PACertificate` is an object that contains various properties about the certificate you generated. Only a subset of the properties are displayed by default. To see the full list including the filesystem paths to any certificate files that were generated, pipe the original output to `Format-List` or use `Get-PACertificate | Format-List`. You can also get the path to the server's config using `(Get-PAServer).Folder`.
 
 ## Requirements and Platform Support
 
 * Supports Windows PowerShell 5.1 (Desktop edition) **with .NET Framework 4.7.1** or later
-* Supports PowerShell 6.2 or later ([Core edition](https://docs.microsoft.com/en-us/powershell/scripting/whats-new/differences-from-windows-powershell)) on all supported OS platforms.
-* Requires `FullLanguage` [language mode](https://docs.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_language_modes)
+* Supports PowerShell 6.2 or later ([Core edition](https://learn.microsoft.com/en-us/powershell/scripting/whats-new/differences-from-windows-powershell)) on all supported OS platforms.
+* Requires `FullLanguage` [language mode](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_language_modes)
 
 !!! note
     PowerShell 6.0-6.1 should also work, but there are known issues when using `SecureString` or `PSCredential` plugin args on non-Windows platforms.

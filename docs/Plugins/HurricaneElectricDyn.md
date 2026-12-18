@@ -1,8 +1,10 @@
+---
 title: HurricaneElectricDyn
+---
 
 # How To Use the HurricaneElectricDyn Plugin
 
-This plugin works against [Hurricane Electric DNS](https://dns.he.net/). It uses HE's DynDNS API instead of web scraping like the normal `HurricaneElectric` plugin. It less risky to use because it doesn't require supplying your HE account username and password. It is also less likely to break over time as a supported API. However, it is also more tedious to setup and use. You should already have an account and created the DNS zone(s) you will be working against.
+This plugin works against [Hurricane Electric DNS](https://dns.he.net/). It uses HE's DynDNS API instead of web scraping like the normal `HurricaneElectric` plugin. It is less risky to use because it doesn't require supplying your HE account username and password. It is also less likely to break over time as a supported API. However, it is also more tedious to set up and use. You should already have an account and have created the DNS zone(s) you will be working against.
 
 !!! note
     Hurricane Electric can be configured as a secondary to your primary zones hosted elsewhere. This plugin will not work for secondary zones. You must use a plugin that is able to modify the primary nameservers.
@@ -21,7 +23,7 @@ Login to [https://dns.he.net/](https://dns.he.net/) and go into the Edit Zone pa
 - Check the box for `Enable entry for dynamic dns`
 - Click `Submit`
 - Back in the Zone Edit page, click the icon in the `DDNS` column next to the record
-- Set an appropriate password for click the `Generate a key` button to use a randomly generated password
+- Set an appropriate password or click the `Generate a key` button to use a randomly generated password
 - Click `Submit`
 
 You will need to supply both the record name and DDNS password to the plugin for each record you created.

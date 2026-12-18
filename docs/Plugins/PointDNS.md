@@ -1,4 +1,6 @@
+---
 title: PointDNS
+---
 
 # How to use the PointDNS Plugin
 
@@ -12,7 +14,7 @@ your API key. Click the key icon if you need to generate a new key.
 
 ## Using the Plugin
 
-The `PDUser` parameter should be set to the email address associatedw ith your account. The API key is used with the `PDKey` SecureString parameter.
+The `PDUser` parameter should be set to the email address associated with your account. The API key is used with the `PDKey` SecureString parameter.
 
 !!! warning
     The `PDKeyInsecure` parameter is deprecated and will be removed in the next major module version. If you are using it, please migrate to the Secure parameter set.

@@ -1,4 +1,6 @@
+---
 title: Netcup
+---
 
 # How To Use the Netcup DNS Plugin
 

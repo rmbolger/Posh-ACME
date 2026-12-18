@@ -1,4 +1,6 @@
+---
 title: Aurora
+---
 
 # How To Use the Aurora DNS Plugin
 
@@ -12,7 +14,7 @@ If you haven't done it already, you need to generate API Credentials for your ac
 
 The API Key and Secret are passed as the username and password in a PSCredential object to the `AuroraCredential` parameter.
 
-There is also an optional `AuroraApi` parameter for the hostname provided in API URL which defaults to `api.auroradns.eu`. So if your API URL is the same, you can ignore that parameter.
+There is also an optional `AuroraApi` parameter for the hostname provided in the API URL which defaults to `api.auroradns.eu`. So if your API URL is the same, you can ignore that parameter.
 
 ```powershell
 $pArgs = @{

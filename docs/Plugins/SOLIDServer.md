@@ -1,4 +1,6 @@
+---
 title: SOLIDServer
+---
 
 # How To Use the SOLIDServer DNS Plugin
 

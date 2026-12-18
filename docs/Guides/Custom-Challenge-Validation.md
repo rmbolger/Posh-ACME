@@ -1,4 +1,6 @@
+---
 title: (Advanced) Custom Challenge Validation
+---
 
 # Custom Challenge Validation
 
@@ -11,7 +13,7 @@ At a high level, the ACME conversation looks more or less like this:
 - Create an account
 - Create a certificate order
 - Prove control of the "identifiers" (DNS names or IP addresses) in the requested cert by answering challenges.
-- Finalize the order by submitting an certificate request (CSR)
+- Finalize the order by submitting a certificate request (CSR)
 - Download the signed certificate and chain
 
 !!! warning
@@ -64,7 +66,7 @@ The distinction between an order, authorization, and challenge can be confusing 
 !!! note
     Different types of identifiers may only allow a subset of challenge types. For instance, wildcard DNS names can only be validated by a DNS challenge and IP addresses can only be validated by HTTP or ALPN challenges.
 
-`Get-PAAuthorization` can be used with the output of `Get-PAOrder` to retrieve the current set of authorizations (and their challenges) for an order. So lets put those details into a variable and display them.
+`Get-PAAuthorization` can be used with the output of `Get-PAOrder` to retrieve the current set of authorizations (and their challenges) for an order. So let's put those details into a variable and display them.
 
 ```powershell
 $auths = Get-PAOrder | Get-PAAuthorization
@@ -105,7 +107,7 @@ For this identifier, the ACME server has offered all three challenge types: `htt
 
 ## Publishing an HTTP Challenge
 
-For an HTTP challenge, the ACME server must be able send an HTTP GET request to a particular URL **on port 80** and receive a [key authorization](https://tools.ietf.org/html/rfc8555#section-8.1) value which is based on the token value in the challenge and the public key thumbprint of your account key. You can build the URL using the following template:
+For an HTTP challenge, the ACME server must be able to send an HTTP GET request to a particular URL **on port 80** and receive a [key authorization](https://tools.ietf.org/html/rfc8555#section-8.1) value which is based on the token value in the challenge and the public key thumbprint of your account key. You can build the URL using the following template:
 
 ```powershell
 $url = 'http://{0}/.well-known/acme-challenge/{1}' -f $auths[0].DNSId,$auths[0].HTTP01Token
@@ -129,7 +131,7 @@ Now it's up to you to setup your web server so it responds with the key authoriz
 
 ## Publishing a DNS Challenge
 
-For a DNS challenge, the ACME server must be able send an TXT record query for a particular record name and receive a key authorization value in the response which is similar to the value it wants for an HTTP challenge. You can build the record name using the following template:
+For a DNS challenge, the ACME server must be able to send a TXT record query for a particular record name and receive a key authorization value in the response which is similar to the value it wants for an HTTP challenge. You can build the record name using the following template:
 
 ```powershell
 $recName = '_acme-challenge.{0}' -f $auths[1].DNSId
@@ -159,7 +161,7 @@ At the time of this writing, I don't know enough about ALPN to authoritatively w
 
 ## Notify the ACME Server
 
-Now that you've published all of your key validations for all of your challenges, you're ready to ask the ACME server to check them. The requires the `url` property from the challenge you published which for HTTP/DNS challenges can also be read from `HTTP01Url` or `DNS01Url` on the root authorization object. Use the `Send-ChallengeAck` function like this.
+Now that you've published all of your key validations for all of your challenges, you're ready to ask the ACME server to check them. This requires the `url` property from the challenge you published, which for HTTP/DNS challenges can also be read from `HTTP01Url` or `DNS01Url` on the root authorization object. Use the `Send-ChallengeAck` function like this.
 
 ```powershell
 # if all of your challenges were published using the same challenge type such as HTTP
@@ -192,7 +194,7 @@ Name        MainDomain  status  KeyLength SANs            CertExpires Plugin
 example.com example.com ready   2048      {*.example.com}             {Manual}
 ```
 
-The next step is "finalization" in which you send a the actual x509 certificate request (CSR) to the ACME server. Run the following:
+The next step is "finalization" in which you send the actual x509 certificate request (CSR) to the ACME server. Run the following:
 
 ```
 Submit-OrderFinalize

@@ -1,8 +1,10 @@
+---
 title: BlueCat
+---
 
 # How To Use the BlueCat DNS Plugin
 
-This plugin works against the [BlueCat Address Manager](https://www.bluecatnetworks.com/platform/management/bluecat-address-manager/) DNS provider. It is assumed that you have already have an account that is an "API User" and have created the DNS zone(s) you will be working against. This plugin has been tested against version 8.1.1.
+This plugin works against the [BlueCat Address Manager](https://www.bluecatnetworks.com/platform/management/bluecat-address-manager/) DNS provider. It is assumed that you already have an account that is an "API User" and have created the DNS zone(s) you will be working against. This plugin has been tested against version 8.1.1.
 
 ## Using the Plugin
 

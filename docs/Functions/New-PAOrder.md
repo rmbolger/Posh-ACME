@@ -59,7 +59,7 @@ To create a SAN certificate with multiple names, include them all in an array fo
 The first name in the list will be considered the "MainDomain" and will also be in the certificate subject field.
 Different CAs have different policies regarding the number of SANs a certificate may have.
 
-Be aware that new orders that share the same MainDomain as a previous order will overwrite the previous order unless the `Name` paraemter is specified and there are no other order matches for that name.
+Be aware that new orders that share the same MainDomain as a previous order will overwrite the previous order unless the `Name` parameter is specified and there are no other order matches for that name.
 
 ## EXAMPLES
 
@@ -184,7 +184,7 @@ HelpMessage: ''
 ### -DnsAlias
 
 One or more FQDNs that DNS challenges should be published to instead of the certificate domain's zone.
-This is used in advanced setups where a CNAME in the certificate domain's zone has been pre-created to point to the alias's FQDN which makes the ACME server check the alias domain when validation challenge TXT records.
+This is used in advanced setups where a CNAME in the certificate domain's zone has been pre-created to point to the alias's FQDN, which makes the ACME server check the alias domain when validating challenge TXT records.
 If the same alias is used for all domains in the order, you can just specify it once.
 Otherwise, you should specify as many alias FQDNs as there are domains in the order and in the same sequence as the order.
 
@@ -378,7 +378,7 @@ HelpMessage: ''
 
 The type and size of private key to use.
 For RSA keys, specify a number between 2048-4096 (divisible by 128).
-For ECC keys, specify 'ec-256', 'ec-384', 'or ec-521'.
+For ECC keys, specify 'ec-256', 'ec-384', or 'ec-521'.
 For ML-DSA keys, specify 'ml-dsa-44', 'ml-dsa-65', or 'ml-dsa-87'.
 NOTE: CAs may not support all key sizes.
 When creating an order from scratch and this parameter is omitted, the current account's `CertKeyLength` preference from `Set-PAAccount` is used if set; otherwise, the current server's `CertKeyLength` preference from `Set-PAServer` is used if set. If neither preference is set, the default is `3072`. An explicit value overrides both preferences.

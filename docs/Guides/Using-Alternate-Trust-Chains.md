@@ -19,7 +19,7 @@ It is also a perfectly valid option to switch to a different [public ACME CA](AC
 
 ## Picking an Alternate Chain
 
-`New-PACertificate`, `New-PAOrder`, and `Set-PAOrder` all have a `-PreferredChain` parameter that work the same way. You provide the common name of a certificate in the chain you want to select. For Let's Encrypt, that would be `ISRG Root X1` even though it exists in both chains. The alternate chain wins because that cert is closer to the root (it *is* the root) than the default chain.
+`New-PACertificate`, `New-PAOrder`, and `Set-PAOrder` all have a `-PreferredChain` parameter that works the same way. You provide the common name of a certificate in the chain you want to select. For Let's Encrypt, that would be `ISRG Root X1` even though it exists in both chains. The alternate chain wins because that cert is closer to the root (it *is* the root) than the default chain.
 
 Here's an example of getting a new cert with the alternate chain using [splatting](https://docs.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_splatting).
 
@@ -53,7 +53,7 @@ Set-PAOrder -Name 'example.com' -PreferredChain 'ISRG Root X1'
 
 While the `-PreferredChain` option will make Posh-ACME download the alternate chain for the files in your config, you may notice that on Windows your website/application is still serving the default chain. Unlike many Linux applications that have explicit configuration options for chain configuration, applications that use the Windows certificate store usually rely on the underlying operating system to decide what chain to serve with the leaf certificate.
 
-There does not seem to be a way to differentiate the chains being served based on application. All websites and applications using leaf certs from the same Intermediate CA will serve the same chain. But it is possible to influence which chain based on the by manipulating the contents of the various Windows trust stores.
+There does not seem to be a way to differentiate the chains being served based on application. All websites and applications using leaf certs from the same Intermediate CA will serve the same chain. But it is possible to influence which chain is served by manipulating the contents of the various Windows trust stores.
 
 The default chain that Windows picks for an LE cert following the expiration of `DST Root CA X3` is actually Let's Encrypt's shorter "alternate" chain which does not include the cross-signed copy of `ISRG Root X1` needed for old Android compatibility. Convincing Windows to serve Let's Encrypt's longer "default" chain that does support old Android devices currently requires a hack that involves un-trusting the legitimate self-signed `ISRG Root X1` on the user account hosting your service. In the case of IIS, that usually means the local SYSTEM account.
 
@@ -107,7 +107,7 @@ On earlier OSes, you can try modifying the binding from IIS Manager or just dele
 
 ## Verify the Chain Being Served
 
-If your website is exposed to the Internet, you can use a number of web based SSL checkers to verify which chain is being served by your site. Here are a couple popular ones:
+If your website is exposed to the Internet, you can use a number of web based SSL checkers to verify which chain is being served by your site. Here are a couple of popular ones:
 
 - [Qualys SSL Labs](https://www.ssllabs.com/ssltest/)
 - [Namecheap SSL Checker](https://decoder.link/sslchecker/)

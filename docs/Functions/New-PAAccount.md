@@ -39,7 +39,7 @@ New-PAAccount [[-Contact] <string[]>] -KeyFile <string> [-CertKeyLength <string>
 
 ## DESCRIPTION
 
-All certificate requests require a valid account on an ACME server. An contact email address is not required for Let's Encrypt, but other CAs may require it. Without an email address, certificate expiration notices will not be sent. The account KeyLength is a personal preference and does not relate to the KeyLength of the certificates.
+All certificate requests require a valid account on an ACME server. A contact email address is not required for Let's Encrypt, but other CAs may require it. Without an email address, certificate expiration notices will not be sent. The account KeyLength is a personal preference and does not relate to the KeyLength of the certificates.
 
 ## EXAMPLES
 
@@ -290,7 +290,7 @@ HelpMessage: ''
 
 ### -ID
 
-The name of the ACME acccount.
+The name of the ACME account.
 
 ```yaml
 Type: System.String
@@ -337,7 +337,7 @@ HelpMessage: ''
 
 The type and size of private key to use.
 For RSA keys, specify a number between 2048-4096 (divisible by 128).
-For ECC keys, specify 'ec-256', 'ec-384', 'or ec-521'.
+For ECC keys, specify 'ec-256', 'ec-384', or 'ec-521'.
 For ML-DSA keys, specify 'ml-dsa-44', 'ml-dsa-65', or 'ml-dsa-87'.
 NOTE: CAs may not support all key sizes.
 When this parameter is omitted, the current server's `AccountKeyLength` preference from `Set-PAServer` is used if configured; otherwise, the default is `ec-384`.
@@ -362,7 +362,7 @@ HelpMessage: ''
 
 ### -OnlyReturnExisting
 
-If specified, the ACME server will only return the account details if they already exist for the given private key. Otherwise, an error will be thrown. This can be useful to check whether an existing private key is associated with an ACME acount and recover the account details without creating a new account.
+If specified, the ACME server will only return the account details if they already exist for the given private key. Otherwise, an error will be thrown. This can be useful to check whether an existing private key is associated with an ACME account and recover the account details without creating a new account.
 
 ```yaml
 Type: System.Management.Automation.SwitchParameter

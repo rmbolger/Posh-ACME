@@ -1,4 +1,6 @@
+---
 title: DomainOffensive
+---
 
 # How To Use the Domain Offensive DNS Plugin
 
@@ -6,7 +8,7 @@ This plugin works against the [Domain Offensive](https://www.do.de/) DNS provide
 
 ## Setup
 
-We need to retrieve an secret API token for the account that will be used to update DNS records. Further information can be found at the (german) [developer docs](https://www.do.de/wiki/freie-ssl-tls-zertifikate-ueber-acme/).
+We need to retrieve a secret API token for the account that will be used to update DNS records. Further information can be found at the (german) [developer docs](https://www.do.de/wiki/freie-ssl-tls-zertifikate-ueber-acme/).
 
 ## Using the Plugin
 

@@ -1,4 +1,6 @@
+---
 title: Regru
+---
 
 # How To Use the Reg.ru Plugin
 

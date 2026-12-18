@@ -259,7 +259,7 @@ HelpMessage: ''
 
 ### -IssuerDomainName
 
-Any of the values published by the CA in the `issuerDomainNames` array in the meta object of its directory. You should be able to query one using `(Get-PAServer).meta.issuerDomainNames[0]`. Challenge objects for `dns-persist-01` must also have this list in a `issuerDomainNames` field. They generally also correspond to the CA identity value you'd normally put in a CAA record.
+Any of the values published by the CA in the `issuerDomainNames` array in the meta object of its directory. You should be able to query one using `(Get-PAServer).meta.issuerDomainNames[0]`. Challenge objects for `dns-persist-01` must also have this list in an `issuerDomainNames` field. They generally also correspond to the CA identity value you'd normally put in a CAA record.
 
 ```yaml
 Type: System.String

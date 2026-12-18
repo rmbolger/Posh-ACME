@@ -1,4 +1,6 @@
+---
 title: Easyname
+---
 
 # How To Use the Easyname Plugin
 

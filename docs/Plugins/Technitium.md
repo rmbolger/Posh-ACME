@@ -1,4 +1,6 @@
+---
 title: Technitium
+---
 
 # How To Use the Technitium DNS Plugin
 

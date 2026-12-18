@@ -1,4 +1,6 @@
+---
 title: GoogleDomains
+---
 
 # How To Use the Google Domains Plugin
 

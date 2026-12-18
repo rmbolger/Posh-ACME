@@ -1,4 +1,6 @@
+---
 title: Bunny
+---
 
 # How To Use the Bunny.net DNS Plugin
 

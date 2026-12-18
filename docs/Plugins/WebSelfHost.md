@@ -1,4 +1,6 @@
+---
 title: WebSelfHost
+---
 
 # How To Use the WebSelfHost Plugin
 

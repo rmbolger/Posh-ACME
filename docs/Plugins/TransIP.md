@@ -1,4 +1,6 @@
+---
 title: TransIP
+---
 
 # How To Use the TransIP Plugin
 

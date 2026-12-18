@@ -1,4 +1,6 @@
+---
 title: UKFast
+---
 
 # How To Use the UKFast SafeDNS Plugin
 

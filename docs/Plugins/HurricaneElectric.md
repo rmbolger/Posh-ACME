@@ -1,4 +1,6 @@
+---
 title: HurricaneElectric
+---
 
 # How To Use the HurricaneElectric Plugin
 

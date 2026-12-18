@@ -1,4 +1,6 @@
+---
 title: AutoDNS
+---
 
 # How To Use the AutoDNS DNS Plugin
 

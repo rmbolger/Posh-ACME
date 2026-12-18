@@ -1,4 +1,6 @@
+---
 title: Selectel
+---
 
 # How To Use the Selectel DNS Plugin
 

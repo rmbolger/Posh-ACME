@@ -1,4 +1,6 @@
+---
 title: Akamai
+---
 
 # How To Use the Akamai Plugin
 

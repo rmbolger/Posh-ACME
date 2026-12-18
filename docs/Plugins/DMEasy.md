@@ -1,4 +1,6 @@
+---
 title: DMEasy
+---
 
 # How To Use the DMEasy DNS Plugin
 

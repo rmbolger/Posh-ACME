@@ -6,4 +6,6 @@ nav:
   - Guides
   - FAQ
 
-collapse_single_pages: true
+flatten_single_child_sections: true
+sort:
+  type: alphabetical

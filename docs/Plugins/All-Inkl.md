@@ -1,4 +1,6 @@
+---
 title: All-Inkl
+---
 
 # How To Use the All-Inkl KAS DNS Plugin
 

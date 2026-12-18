@@ -1,4 +1,6 @@
+---
 title: Beget
+---
 
 # How To Use the Beget DNS Plugin
 

@@ -1,4 +1,6 @@
+---
 title: DOcean
+---
 
 # How To Use the DOcean DNS Plugin
 

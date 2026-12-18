@@ -1,4 +1,6 @@
+---
 title: GoDaddyV3
+---
 
 # How To Use the GoDaddyV3 DNS Plugin
 

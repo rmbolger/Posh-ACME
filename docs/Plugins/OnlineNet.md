@@ -1,4 +1,6 @@
+---
 title: OnlineNet
+---
 
 # How To Use the OnlineNet DNS Plugin
 

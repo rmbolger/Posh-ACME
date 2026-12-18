@@ -1,4 +1,6 @@
+---
 title: EuroDNSReseller
+---
 
 # How To Use the EuroDNSReseller DNS Plugin
 
@@ -15,7 +17,7 @@ Setup involves getting API credentials from your reseller which will vary depend
 
 The `X-APP-ID` and `X-API-KEY` will be used as the username and password in a PSCredential object called `EuroDNSReseller_Creds`.
 
-Here are two examples on how you can use them:
+Here are two examples of how you can use them:
 
 ```powershell
 # Prompt for the credentials where username is X-APP-ID

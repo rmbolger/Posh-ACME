@@ -1,4 +1,6 @@
+---
 title: ISPConfig
+---
 
 # How To Use the ISPConfig DNS Plugin
 
@@ -21,7 +23,7 @@ In addition to the credentials for the remote user, you will need to know the UR
 
 ## Using the Plugin
 
-The remote access username and password are used the the `ISPConfigCredential` parameter as a PSCredential object. The JSON endpoint is used with the `ISPConfigEndpoint` parameter. If your control panel is currently using a self-signed certificate, you may also need to use `ISPConfigIgnoreCert=$true`.
+The remote access username and password are used with the `ISPConfigCredential` parameter as a PSCredential object. The JSON endpoint is used with the `ISPConfigEndpoint` parameter. If your control panel is currently using a self-signed certificate, you may also need to use `ISPConfigIgnoreCert=$true`.
 
 ```powershell
 $pArgs = @{

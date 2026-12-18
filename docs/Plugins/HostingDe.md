@@ -1,4 +1,6 @@
+---
 title: HostingDe
+---
 
 # How To Use the HostingDe Plugin
 
@@ -10,7 +12,7 @@ On your account [profile page](https://secure.hosting.de/profile), click `Create
 
 ## Using the Plugin
 
-The API key will used with the `HDEToken` parameter as a SecureString value.
+The API key will be used with the `HDEToken` parameter as a SecureString value.
 
 ```powershell
 $pArgs = @{

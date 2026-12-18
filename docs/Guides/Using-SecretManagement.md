@@ -55,7 +55,7 @@ The verbose output should indicate the name of the secret that was added to the 
 Get-SecretInfo -Vault $env:POSHACME_VAULT_NAME -Name '*poshacme*'
 ```
 
-If there was a problem accessing the vault, an warning is thrown and the module falls back to storing the key with the account object. You can verify the current configuration for an account by checking the `VaultGuid` and `sskey` properties on account objects like this:
+If there was a problem accessing the vault, a warning is thrown and the module falls back to storing the key with the account object. You can verify the current configuration for an account by checking the `VaultGuid` and `sskey` properties on account objects like this:
 
 ```powershell
 Get-PAAccount -List | Select-Object id,sskey,VaultGuid

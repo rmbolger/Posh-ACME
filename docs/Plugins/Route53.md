@@ -1,4 +1,6 @@
+---
 title: Route53
+---
 
 # How To Use the Route53 DNS Plugin
 
@@ -75,13 +77,13 @@ $key = New-IAMAccessKey $user.UserName
 $key
 ```
 
-The `$key` variable output should contains `AccessKeyId` and `SecretAccessKey` which are what you ultimately use with the plugin.
+The `$key` variable output should contain `AccessKeyId` and `SecretAccessKey` which are what you ultimately use with the plugin.
 
 ### If Using IAM Role
 
 #### Create IAM Role and Associate to Policy
 
-If your server that is using Posh-ACME lives within AWS (such as an EC2 instance), you can create an [IAM Role](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles.html) and associate it to the instance which then avoids the need to use and store explicit credential for Route53. Here's how you might create the role and associate it with the policy created earlier.
+If your server that is using Posh-ACME lives within AWS (such as an EC2 instance), you can create an [IAM Role](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles.html) and associate it to the instance which then avoids the need to use and store explicit credentials for Route53. Here's how you might create the role and associate it with the policy created earlier.
 
 ```powershell
 $roleTrust = @{

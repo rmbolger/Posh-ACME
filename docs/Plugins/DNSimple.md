@@ -1,4 +1,6 @@
+---
 title: DNSimple
+---
 
 # How To Use the DNSimple DNS Plugin
 

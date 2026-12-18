@@ -1,4 +1,6 @@
+---
 title: LuaDns
+---
 
 # How To Use the LuaDns DNS Plugin
 

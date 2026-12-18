@@ -1,4 +1,6 @@
+---
 title: IONOS
+---
 
 # How To Use the IONOS DNS Plugin
 

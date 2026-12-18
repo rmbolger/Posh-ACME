@@ -1,4 +1,6 @@
+---
 title: GoDaddy
+---
 
 # How To Use the GoDaddy DNS Plugin
 

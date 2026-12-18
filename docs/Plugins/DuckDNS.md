@@ -1,4 +1,6 @@
+---
 title: DuckDNS
+---
 
 # How To Use the DuckDNS Plugin
 

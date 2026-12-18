@@ -1,4 +1,6 @@
+---
 title: TencentDNS
+---
 
 # How To Use the TencentDNS Plugin
 

@@ -1,4 +1,6 @@
+---
 title: TotalUptime
+---
 
 # How To Use the TotalUptime Cloud DNS Plugin
 
@@ -6,7 +8,7 @@ This plugin works against the [TotalUptime](https://totaluptime.com/solutions/cl
 
 ## Setup
 
-In order to use the TotalUptime Cloud DNS Plugin you will need an to create an API Account with a Role permitting access to DNS
+In order to use the TotalUptime Cloud DNS Plugin you will need to create an API Account with a Role permitting access to DNS.
 
 ### Create role
 

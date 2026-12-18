@@ -1,4 +1,6 @@
+---
 title: DNSExit
+---
 
 # How To Use the DNSExit DNS Plugin
 

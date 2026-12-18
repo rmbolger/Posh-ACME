@@ -1,4 +1,6 @@
+---
 title: Rackspace
+---
 
 # How To Use the Rackspace DNS Plugin
 
@@ -10,7 +12,7 @@ First, go to the Profile page for your account and record the `Rackspace API Key
 
 ## Using the Plugin
 
-Your account username is used with the `RSUsername` paraemter. The API key is used with the `RSApiKey` SecureString parameter.
+Your account username is used with the `RSUsername` parameter. The API key is used with the `RSApiKey` SecureString parameter.
 
 !!! warning
     The `RSApiKeyInsecure` parameter is deprecated and will be removed in the next major module version. If you are using it, please migrate to the Secure parameter set.

@@ -1,4 +1,6 @@
+---
 title: Combell
+---
 
 # How To Use the Combell DNS Plugin
 
@@ -8,7 +10,7 @@ title: Combell
 This plugin works with the [Combell][1] DNS provider by using the Combell Reseller API.
 
 !!! warning
-    The Combell Reseller API (also referred to as the _Combell API_), is _only_ available for reseller accounts, which are more expensive than normal accounts. A free trial is available - see [reseller hosting](https://www.combell.com/en/reseller-hosting) for more information. |
+    The Combell Reseller API (also referred to as the _Combell API_) is _only_ available for reseller accounts, which are more expensive than normal accounts. A free trial is available - see [reseller hosting](https://www.combell.com/en/reseller-hosting) for more information.
 
 The remainder of this document assumes you have a reseller account and have created the DNS domain zone(s) you'll be working with.
 
@@ -18,7 +20,7 @@ The Combell API can be activated for any administrator in the Combell reseller a
 
 To add administrators, navigate to [Dashboard / Settings / Administrators](https://my.combell.com/en/user-management/administrators), and click the **Invite administrator** button to add an administrator.
 
-Click the **Permissions** button next to an administrator's name, and ensure the administrator's permssions is configured as **All rights** (_"User <UserName> has access to all the products in this customer account"_).
+Click the **Permissions** button next to an administrator's name, and ensure the administrator's permissions are configured as **All rights** (_"User <UserName> has access to all the products in this customer account"_).
 
 Next, navigate to [Dashboard / Settings / API / Users](https://my.combell.com/en/settings/api/users) and activate the
 API key for the required administrator(s):
@@ -36,7 +38,7 @@ add your public IP address(es) to the whitelist.
 
 ## Using the Plugin
 
-The API Key and Secret and used with the `CombellApiKey` and `CombellApiSecret` parameters as SecureString values. Using SecureString ensures the values are saved to disk in encrypted form by Posh-ACME for later
+The API Key and Secret are used with the `CombellApiKey` and `CombellApiSecret` parameters as SecureString values. Using SecureString ensures the values are saved to disk in encrypted form by Posh-ACME for later
 renewals.
 
 ``` powershell

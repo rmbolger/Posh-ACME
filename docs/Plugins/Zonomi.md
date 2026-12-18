@@ -1,4 +1,6 @@
+---
 title: Zonomi
+---
 
 # How To Use the Zonomi DNS Plugin
 
@@ -9,7 +11,7 @@ This plugin works against the [Zonomi DNS](https://zonomi.com) provider. It is a
 
 ## Setup
 
-Generate an API key from the [API Keys](https://zonomi.com/app/cp/apikeys.jsp) page using the "DNS" type. Click the the green plus icon to generate a new key if one is not already displayed.
+Generate an API key from the [API Keys](https://zonomi.com/app/cp/apikeys.jsp) page using the "DNS" type. Click the green plus icon to generate a new key if one is not already displayed.
 
 If you use a different compatible provider, there should be an equivalent control panel page for API Keys available.
 

@@ -1,4 +1,6 @@
+---
 title: Domeneshop
+---
 
 # How To Use the Domeneshop DNS Plugin
 

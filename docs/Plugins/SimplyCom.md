@@ -1,4 +1,6 @@
+---
 title: SimplyCom
+---
 
 # How To Use the Simply.com DNS Plugin
 

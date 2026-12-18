@@ -89,7 +89,7 @@ This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable
 
 ### PoshACME.PAProfile
 
-An profile object.
+A profile object.
 
 ## NOTES
 

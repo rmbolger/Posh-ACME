@@ -1,4 +1,6 @@
+---
 title: Zilore
+---
 
 # How To Use the Zilore DNS Plugin
 

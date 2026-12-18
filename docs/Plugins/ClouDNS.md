@@ -1,4 +1,6 @@
+---
 title: ClouDNS
+---
 
 # How To Use the ClouDNS DNS Plugin
 
@@ -13,9 +15,9 @@ First, login to your account and go to the [API Settings](https://www.cloudns.ne
 
 ### (Optional) Sub Users and Zone Delegation
 
-The standard API users have complete access to your account. But for a bit more security, you can create sub-users that only have access to a subset of zones on your account. Click the `Add new sub-user` link from the [API Settings](https://www.cloudns.net/api-settings/) page. Set a password and set the `DNS Zones` value to the number of zones you'll be delegating the user to. The rest of the fields are either optional or can be set to 0.
+The standard API users have complete access to your account. But for a bit more security, you can create sub-users that only have access to a subset of zones on your account. Click the `Add new sub-user` link from the [API Settings](https://www.cloudns.net/api-settings/) page. Set a password and set the `DNS Zones` value to the number of zones you'll be delegating to the user. The rest of the fields are either optional or can be set to 0.
 
-After the user is created, click the text link in the DNS Zones column for the user that should be something like "0 / X" where X is the number of zone you configured for delegation. This will pop up a dialog box and let you add the specific zones you are delegating.
+After the user is created, click the text link in the DNS Zones column for the user, which should be something like "0 / X" where X is the number of zones you configured for delegation. This will pop up a dialog box and let you add the specific zones you are delegating.
 
 Make a note of the `sub-auth-id` or `sub-auth-user` name you set for later.
 

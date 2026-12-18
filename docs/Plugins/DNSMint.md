@@ -1,4 +1,6 @@
+---
 title: DNSMint
+---
 
 # How To Use the DNSMint DNS Plugin
 

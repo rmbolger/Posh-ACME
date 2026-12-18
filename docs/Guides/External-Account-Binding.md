@@ -9,7 +9,7 @@ You will obviously need to have or sign up for an account with the CA first in o
 The credentials will include at least two values. The first is a "Key" or "Key ID" that could be any string value. The second is "HMAC" or "HMAC Key" that is a Base64 encoded value. Rarely, they may also provide an HMAC algorithm identifier such as `HS256` or `HMAC with SHA-256`.
 
 !!! note
-    Some providers allow you to re-use EAB credentials to create multiple ACME accounts. Others require a new set of EAB credentials be generated for each ACME account.
+    Some providers allow you to re-use EAB credentials to create multiple ACME accounts. Others require a new set of EAB credentials to be generated for each ACME account.
 
 ## Creating the ACME Account
 

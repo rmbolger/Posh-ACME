@@ -43,7 +43,7 @@ New-PACertificate [-CSRPath] <string> [-Name <string>] [-Contact <string[]>] [-A
 
 ## DESCRIPTION
 
-This is the primary function for this module and is capable executing the entire ACME certificate request process from start to finish without any prerequisite steps. However, utilizing the module's other functions can enable more complicated workflows and reduce the number of parameters you need to supply to this function.
+This is the primary function for this module and is capable of executing the entire ACME certificate request process from start to finish without any prerequisite steps. However, utilizing the module's other functions can enable more complicated workflows and reduce the number of parameters you need to supply to this function.
 
 ## EXAMPLES
 
@@ -128,7 +128,7 @@ HelpMessage: ''
 
 The type and size of private key to use for the account associated with this certificate.
 For RSA keys, specify a number between 2048-4096 (divisible by 128).
-For ECC keys, specify 'ec-256', 'ec-384', 'or ec-521'.
+For ECC keys, specify 'ec-256', 'ec-384', or 'ec-521'.
 For ML-DSA keys, specify 'ml-dsa-44', 'ml-dsa-65', or 'ml-dsa-87'.
 NOTE: CAs may not support all key sizes.
 When a new account is created, the current server's `AccountKeyLength` preference from `Set-PAServer` is used if this parameter is omitted; otherwise, the default is `ec-384`.
@@ -176,7 +176,7 @@ HelpMessage: ''
 
 The type and size of private key to use for the certificate.
 For RSA keys, specify a number between 2048-4096 (divisible by 128).
-For ECC keys, specify 'ec-256', 'ec-384', 'or ec-521'.
+For ECC keys, specify 'ec-256', 'ec-384', or 'ec-521'.
 For ML-DSA keys, specify 'ml-dsa-44', 'ml-dsa-65', or 'ml-dsa-87'.
 NOTE: CAs may not support all key sizes.
 When a new order is created and this parameter is omitted, the current account's `CertKeyLength` preference from `Set-PAAccount` is used if set; otherwise, the current server's `CertKeyLength` preference from `Set-PAServer` is used if set. If neither preference is set, the default is `3072`. An explicit value overrides both preferences.
@@ -267,7 +267,7 @@ HelpMessage: ''
 ### -DnsAlias
 
 One or more FQDNs that DNS challenges should be published to instead of the certificate domain's zone.
-This is used in advanced setups where a CNAME in the certificate domain's zone has been pre-created to point to the alias's FQDN which makes the ACME server check the alias domain when validation challenge TXT records.
+This is used in advanced setups where a CNAME in the certificate domain's zone has been pre-created to point to the alias's FQDN, which makes the ACME server check the alias domain when validating challenge TXT records.
 If the same alias is used for all domains in the order, you can just specify it once.
 Otherwise, you should specify as many alias FQDNs as there are domains in the order and in the same sequence as the order.
 

@@ -1,4 +1,6 @@
+---
 title: MijnHost
+---
 
 # How To Use the mijn.host DNS Plugin
 

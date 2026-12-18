@@ -1,4 +1,6 @@
+---
 title: HetznerCloud
+---
 
 # How To Use the Hetzner DNS Plugin
 

@@ -1,4 +1,6 @@
+---
 title: WebsupportSK
+---
 
 # How To Use the WebsupportSK DNS Plugin
 
@@ -18,7 +20,7 @@ Record the Identifier and Secret values for the generated key.
 The API Identifier and Secret values will be used as the username and password in a PSCredential object called `WskCredential`.
 
 !!! warning
-    Websupport.sk advertises that DNS changes take 5 minutes apply to all nameservers. When using the plugin, you should override the default sleep value with `-DnsSleep 300` or more.
+    Websupport.sk advertises that DNS changes take 5 minutes to apply to all nameservers. When using the plugin, you should override the default sleep value with `-DnsSleep 300` or more.
 
 ```powershell
 $pArgs = @{

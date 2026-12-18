@@ -1,4 +1,6 @@
+---
 title: HostUp
+---
 
 # How To Use the HostUp DNS Plugin
 

@@ -139,7 +139,7 @@ New-PACertificate '*.example.com','example.com' -AcceptTOS -Contact 'admin@examp
 !!! warning
     According to current Let's Encrypt [rate limits](https://letsencrypt.org/docs/rate-limits/), a single certificate can have up to 100 names. The only caveat is that wildcard certs may not contain any SANs that would overlap with the wildcard entry. So you'll get an error if you try to put `*.example.com` and `www.example.com` in the same cert. But `*.example.com` and `example.com` or `www.sub.example.com` are just fine.
 
-We included the `-Verbose` switch again so we can see what's going on. But normally, that wouldn't be necessary. Assuming everything went well, you should now have a fresh new wildcard cert that required no user interaction. Keep in mind, HTTP plugins work the exactly the same way as DNS plugins. They just can't be used to validate wildcard names in certs from Let's Encrypt.
+We included the `-Verbose` switch again so we can see what's going on. But normally, that wouldn't be necessary. Assuming everything went well, you should now have a fresh new wildcard cert that required no user interaction. Keep in mind, HTTP plugins work exactly the same way as DNS plugins. They just can't be used to validate wildcard names in certs from Let's Encrypt.
 
 ## Renewals and Deployment
 
@@ -175,7 +175,7 @@ Submit-Renewal -AllAccounts
 
 Because PowerShell has no native way to run recurring tasks, you'll need to set something up using whatever job scheduling utility your OS provides like Task Scheduler on Windows or cron on Linux. It is suggested to run the job once or twice a day at ideally randomized times. At the very least, try not to run them directly on any hour marks to avoid potential load spikes on the ACME server. Generally, **the task must run as the same user you're currently logged in as** because the Posh-ACME config is stored in your local user profile. However, it's possible to [change the default config location](../Guides/Using-an-Alternate-Config-Location.md).
 
-As mentioned earlier, Posh-ACME doesn't handle certificate deployment. So you'll likely want to create a script to both renew the cert and deploy it to your service/application. All the details you should need to deploy the cert are in the PACertificate object that is returned by `Submit-Renewal`. It's also the same object returned by `New-PACertificate` and `Get-PACertificate`; the latter being useful to test deployment scripts with.
+As mentioned earlier, Posh-ACME doesn't handle certificate deployment. So you'll likely want to create a script to both renew the cert and deploy it to your service/application. All the details you should need to deploy the cert are in the PACertificate object that is returned by `Submit-Renewal`. It's also the same object returned by `New-PACertificate` and `Get-PACertificate`, the latter of which is useful for testing deployment scripts.
 
 `Submit-Renewal` will only return PACertificate objects for certs that were actually renewed successfully. So the typical template for a renew/deploy script might look something like this.
 
@@ -229,7 +229,7 @@ You may eventually need to add or remove names from your certificate to accommod
 
 While you could just re-run your `New-PACertificate` command with a modified domain list and all the other original parameters and plugin details, that can be a hassle if it has been a while since you originally setup the certificate and don't remember exactly what you ran. However, all you really need is the modified domain list and the order name.
 
-Grab the the order details for the order you'll be modifying and create a hashtable for splatting with the `Name` and `Domain` parameters.
+Grab the order details for the order you'll be modifying and create a hashtable for splatting with the `Name` and `Domain` parameters.
 
 ```powershell
 $o = Get-PAOrder -Name example.com

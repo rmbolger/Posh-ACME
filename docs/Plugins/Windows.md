@@ -1,4 +1,6 @@
+---
 title: Windows
+---
 
 # How To Use the Windows DNS Plugin
 
@@ -95,4 +97,4 @@ $pArgs = @{
 New-PACertificate example.com -Plugin Windows -PluginArgs $pArgs
 ```
 
-VirtualizationInstances are not currently supported. If you use that features and need it supported, please submit an [issue](https://github.com/rmbolger/Posh-ACME/issues) describing your environment.
+VirtualizationInstances are not currently supported. If you use that feature and need it supported, please submit an [issue](https://github.com/rmbolger/Posh-ACME/issues) describing your environment.

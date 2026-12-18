@@ -1,4 +1,6 @@
+---
 title: CloudFloorDNS
+---
 
 # How To Use the CloudFloorDNS DNS Plugin
 
@@ -6,7 +8,7 @@ This plugin works against the [CloudFloorDNS](https://www.cloudfloordns.com) pro
 
 ## Setup
 
-You will need to have support enable API access for your account if it hasn't been setup already. When enabled, there should be an API section on the "My Account" page in your control panel. Once enabled, create an API user by doing the following:
+You will need to have support enable API access for your account if it hasn't been set up already. When enabled, there should be an API section on the "My Account" page in your control panel. Once enabled, create an API user by doing the following:
 
 - Go to [Add API Users](https://panel.cloudfloordns.com/api-add-users.php)
 - Enter a username and click `Add User`

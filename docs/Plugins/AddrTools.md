@@ -1,4 +1,6 @@
+---
 title: AddrTools
+---
 
 # How To Use the AddrTools DNS Plugin
 

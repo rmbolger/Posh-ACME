@@ -1,4 +1,6 @@
+---
 title: Spaceship
+---
 
 # How To Use the Spaceship DNS Plugin
 

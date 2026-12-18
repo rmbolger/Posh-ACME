@@ -1,37 +1,44 @@
-Be in the main branch or whatever branch contains the source docs folder:
+# Documentation deployment
 
-    mike deploy --deploy-prefix docs --branch "docsite" --push v4 latest
+Install the documentation dependencies as described in CONTRIBUTING.md.
+Activate the virtual environment before running `mike`. This selects the
+Zensical-compatible fork instead of any globally installed version, and lets
+it find `zensical` when building.
 
-`--push` is optional. If you want to self-host the versioned docs, leave it out and run:
+From the repository root, build and deploy the current source to the local
+`docpreview` branch:
 
-    mike serve -b "docsite"
+    mike deploy --deploy-prefix docs --branch docpreview v4 latest
+    mike serve --branch docpreview
 
-Add `-a IP:PORT` to bind to specific ip and port instead of localhost:8000
+Open http://localhost:8000/docs/. Add `-a IP:PORT` to `mike serve` to use
+a different address. Deploying without `--push` still creates a commit on the
+target branch. The build cleans the configured `site` output directory.
 
-# Mkdocs + Material prereqs
+After checking the preview, deploy to the production branch:
 
-CairoSVG                    2.7.1
-mike                        2.1.1
-mkdocs                      1.6.0
-mkdocs-awesome-pages-plugin 2.8.0
-mkdocs-get-deps             0.2.0
-mkdocs-material             9.5.27
-mkdocs-material-extensions  1.3.1
-pillow                      10.3.0
+    mike deploy --deploy-prefix docs --branch docsite --push v4 latest
 
-!!! note
-    CairoSVG and Pillow are specifically for [social card support][1] and kind of
-    a pain to deal with because Cairo requires external GTK libraries which are
-    hard to come by on Windows. The Cairo docs point to resources that no longer
-    exist and GTK runtime libs are usually just embedded with the apps that use
-    them.
+To generate a paste-ready HAProxy CSP rule for the deployed content, run:
 
-    The easy but janky solution I found was to install this UniConverter[2] app
-    and then add `%ProgramFiles%\UniConvertor-2.0rc5\dlls` to PATH.
+    python docs\.generate-csp.py --branch docsite
 
-    I also originally had an issue with the `defusedxml` python dependency which
-    was stuck on 0.5.0 for some reason and I needed to manually upgrade it to 0.7.1
+Paste the emitted rule as-is; literal percent signs are doubled for HAProxy's
+format-string parser and are sent as single percent signs in the response.
 
+The default output is report-only. Add `--enforce` to generate the enforcing
+header name, or use `--branch docpreview` to inspect the local preview branch.
+Run it after deploying the content you intend to serve: it hashes only the HTML
+committed on the selected branch, so the current `docsite` output won't reflect
+Zensical until that branch has received a Zensical publish. The script reads the
+local Git branch without checking it out, so fetch it first if you need to
+include commits that are not present locally.
 
-[1] https://squidfunk.github.io/mkdocs-material/setup/setting-up-social-cards/#dependencies
-[2] https://sk1project.net/uc2/download/
+The script also reports external sources found in common HTML resource
+attributes when they are not covered by the current CSP source list. Review
+these candidates before adding them to `docs/.generate-csp.py`; the scan does
+not inspect external CSS or JavaScript contents, redirects, or runtime requests.
+Keep sources needed only by dynamically loaded content in the explicit list.
+
+When moving `latest` to a new version, add `--update-aliases`. Existing versions
+and the root redirect are preserved by mike.

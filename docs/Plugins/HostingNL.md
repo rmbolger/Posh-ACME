@@ -1,4 +1,6 @@
+---
 title: HostingNL
+---
 
 # HostingNL
 
@@ -17,7 +19,7 @@ Store the resulting key value for use with the plugin.
 
 ## Using the Plugin
 
-The key value you generated is used with the `HNLToken' parameter as a SecureString value.
+The key value you generated is used with the `HNLToken` parameter as a SecureString value.
 
 ```powershell
 $pArgs = @{

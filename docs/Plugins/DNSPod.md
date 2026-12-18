@@ -1,4 +1,6 @@
+---
 title: DNSPod
+---
 
 # How To Use the DNSPod DNS Plugin
 

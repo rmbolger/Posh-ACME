@@ -1,4 +1,6 @@
+---
 title: Dreamhost
+---
 
 # How To Use the Dreamhost DNS Plugin
 

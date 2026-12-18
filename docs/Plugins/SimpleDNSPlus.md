@@ -1,8 +1,10 @@
+---
 title: SimpleDNSPlus
+---
 
 # How To Use the Simple DNS Plus Plugin
 
-This plugin works with [Simple DNS Plus](https://simpledns.com/) which is a self-hosted DNS server for Windows. It is assumed you have already setup your server(s) and are properly serving the necessary Internet facing DNS zones for the certificates you will request.
+This plugin works with [Simple DNS Plus](https://simpledns.com/) which is a self-hosted DNS server for Windows. It is assumed you have already set up your server(s) and are properly serving the necessary Internet-facing DNS zones for the certificates you will request.
 
 ## Setup
 

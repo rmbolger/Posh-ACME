@@ -1,4 +1,6 @@
+---
 title: ZoneEdit
+---
 
 # How To Use the ZoneEdit Plugin
 
@@ -11,7 +13,7 @@ The plugin works using a variation on the standard Dynamic DNS service. Each dom
 - Login to the [Domains control panel](https://cp.zoneedit.com/manage/domains/)
 - Open the DNS settings for the domain
 - Click the wrench icon in the `DYN records` section
-- At the bottom in the `dynamic authentication` section, click `enable` if is not already
+- At the bottom in the `dynamic authentication` section, click `enable` if it is not already enabled
 - Then click `view` to view the current token
 - Make a note of the token value and the domain it is associated with.
 

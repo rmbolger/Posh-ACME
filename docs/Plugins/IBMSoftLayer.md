@@ -1,4 +1,6 @@
+---
 title: IBMSoftLayer
+---
 
 # How To Use the IBMSoftlayer DNS Plugin
 
