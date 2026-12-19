@@ -72,7 +72,7 @@ function Test-DocComment {
             ($page.Parameters | Where-Object Name -eq First).Description | Should -Match 'Fill'
             $page.ExternalHelpFile | Should -Be 'Posh-ACME-help.xml'
             $page.OnlineVersionUrl | Should -Be 'https://poshac.me/docs/v4/Functions/Test-DocPlaceholder/'
-            [IO.File]::ReadAllText("$work\docs\Functions\Test-DocPlaceholder.md") |
+            [IO.File]::ReadAllText((Join-Path $work 'docs\Functions\Test-DocPlaceholder.md')) |
                 Should -Not -Match '(?<!\r)\n|\r(?!\n)'
         }
 
@@ -93,7 +93,7 @@ function Test-DocComment {
         }
 
         It 'preserves the original date and file contents when nothing else changed' {
-            $path = "$work\docs\Functions\Test-DocPlaceholder.md"
+            $path = Join-Path $work 'docs\Functions\Test-DocPlaceholder.md'
             $text = (Get-Content $path -Raw) -replace '(?m)^ms\.date:[^\r\n]*', 'ms.date: 01/01/2000'
             [IO.File]::WriteAllText($path, $text)
             $hash = (Get-FileHash $path).Hash
@@ -104,7 +104,7 @@ function Test-DocComment {
         }
 
         It 'normalizes existing line endings without refreshing the date' {
-            $path = "$work\docs\Functions\Test-DocComment.md"
+            $path = Join-Path $work 'docs\Functions\Test-DocComment.md'
             $text = [IO.File]::ReadAllText($path) -replace '(?m)^ms\.date:[^\r\n]*', 'ms.date: 01/01/2000'
             $expected = [regex]::Replace($text, '\r\n|\r|\n', "`r`n")
             $lf = $expected.Replace("`r`n", "`n")
@@ -118,7 +118,7 @@ function Test-DocComment {
         }
 
         It 'adds a placeholder for a newly added parameter without replacing existing text' {
-            $path = "$work\docs\Functions\Test-DocPlaceholder.md"
+            $path = Join-Path $work 'docs\Functions\Test-DocPlaceholder.md'
             $source = "$work\Posh-ACME\Public\Test-DocPlaceholder.ps1"
             (Get-Content $source -Raw).Replace('param([string]$First)', 'param([string]$First, [int]$Second)') |
                 Set-Content $source -Encoding utf8

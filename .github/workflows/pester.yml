@@ -10,9 +10,11 @@ jobs:
     - name: Run Pester tests
       run: |
         Set-PSRepository PSGallery -InstallationPolicy Trusted
-        Install-Module Microsoft.PowerShell.SecretManagement -Repository PSGallery -Force -Confirm:$false -ErrorAction Stop
+        Install-Module Microsoft.PowerShell.SecretManagement -MinimumVersion 1.1.0 -Repository PSGallery -Force -Confirm:$false -ErrorAction Stop
         Install-Module Microsoft.PowerShell.PlatyPS -MinimumVersion 1.0.4 -Repository PSGallery -Force -Confirm:$false -ErrorAction Stop
         Import-Module Pester -MaximumVersion 5.99 # highest under 6.x
+        Import-Module Microsoft.PowerShell.PlatyPS -RequiredVersion 1.0.4
+        Import-Module Microsoft.PowerShell.SecretManagement -MinimumVersion 1.1.0
         Get-Module Pester, Microsoft.PowerShell.SecretManagement, Microsoft.PowerShell.PlatyPS # show what version in use
         $cfg = [PesterConfiguration]@{Run=@{Exit=$true}}
         Invoke-Pester -Configuration $cfg
@@ -27,9 +29,11 @@ jobs:
     - name: Run Pester tests
       run: |
         Set-PSRepository PSGallery -InstallationPolicy Trusted
-        Install-Module Microsoft.PowerShell.SecretManagement -Repository PSGallery -Force -Confirm:$false -ErrorAction Stop
+        Install-Module Microsoft.PowerShell.SecretManagement -MinimumVersion 1.1.0 -Repository PSGallery -Force -Confirm:$false -ErrorAction Stop
         Install-Module Microsoft.PowerShell.PlatyPS -MinimumVersion 1.0.4 -Repository PSGallery -Force -Confirm:$false -ErrorAction Stop
         Import-Module Pester -MaximumVersion 5.99 # highest under 6.x
+        Import-Module Microsoft.PowerShell.PlatyPS -RequiredVersion 1.0.4
+        Import-Module Microsoft.PowerShell.SecretManagement -MinimumVersion 1.1.0
         Get-Module Pester, Microsoft.PowerShell.SecretManagement, Microsoft.PowerShell.PlatyPS # show what version in use
         $cfg = [PesterConfiguration]@{Run=@{Exit=$true}}
         Invoke-Pester -Configuration $cfg
