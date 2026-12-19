@@ -11,7 +11,19 @@
   * Key and CSR import workflows now accept ML-DSA-44/65/87 based files.
   * Imported ML-DSA keys must be PKCS#8 and contain the seed value.
   * Check for support with your CA before attempting to use these.
+* Started adding support for Merkle Tree certificates (MTC)
+  * Added the `IsMTC` property to certificate objects to identify Merkle Tree certificates.
+  * Fixed cert chain handling when there is no chain served
+* ARI check errors now get added to the failure warning instead of emitted as a non-terminating error
 * Fixed non-deterministic file order in generated PFX files which can break compatibility with some software/libraries when files are not in leaf-first chain order. (#683)
+* Fixed RFC2136 plugin support for double-quoted TXT values for dns-persist-01 (#729) (Thanks @moons-14)
+* Added Private DNS support to Azure plugin plus code cleanup and logging tweaks (#640)
+* Fixed GermanCloud support for Azure plugin
+* Fixed Azure certificate authentication with CNG RSA keys in Windows PowerShell.
+
+## 4.37.1 (2026-12-19)
+
+* Security: Fixed validation of ACME challenge tokens. See advisory [GHSA-78m5-6mqx-vrvm](https://github.com/rmbolger/Posh-ACME/security/advisories/GHSA-78m5-6mqx-vrvm) for more information.
 
 ## 4.37.0 (2026-12-10)
 
