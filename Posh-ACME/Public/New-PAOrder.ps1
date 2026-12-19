@@ -148,7 +148,7 @@ function New-PAOrder {
         # skip confirmation if the Domains, KeyLength, or Profile are different
         # regardless of the original order status or if the order is pending but expired
         if ( ($order -and ($KeyLength -ne $order.KeyLength -or
-             ($oldDomains -ne ($Domain | Sort-Object) -join ',') -or
+             ($oldDomains -ne (($Domain | Sort-Object) -join ',')) -or
              ($Profile -and $Profile -ne $order.Profile) -or
              ($order.status -eq 'pending' -and (Get-DateTimeOffsetNow) -gt ([DateTimeOffset]::Parse($order.expires))) ))) {
             # do nothing
@@ -160,7 +160,7 @@ function New-PAOrder {
                 "Existing order with status $($order.status).")) { return }
 
         # confirm if previous order not up for renewal
-        } elseif ($order -and $order.status -eq 'valid' -and
+        } elseif ($order -and $order.status -eq 'valid' -and $order.RenewAfter -and
                     (Get-DateTimeOffsetNow) -lt ([DateTimeOffset]::Parse($order.RenewAfter))) {
 
             if (-not $PSCmdlet.ShouldContinue("Do you wish to overwrite?",
