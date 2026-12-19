@@ -72,6 +72,8 @@ function Test-DocComment {
             ($page.Parameters | Where-Object Name -eq First).Description | Should -Match 'Fill'
             $page.ExternalHelpFile | Should -Be 'Posh-ACME-help.xml'
             $page.OnlineVersionUrl | Should -Be 'https://poshac.me/docs/v4/Functions/Test-DocPlaceholder/'
+            [IO.File]::ReadAllText("$work\docs\Functions\Test-DocPlaceholder.md") |
+                Should -Not -Match '(?<!\r)\n|\r(?!\n)'
         }
 
         It 'preserves existing descriptions and does not duplicate comment-based descriptions on repeat runs' {
@@ -90,7 +92,33 @@ function Test-DocComment {
             $commentAfter | Should -BeExactly $commentBefore
         }
 
+        It 'preserves the original date and file contents when nothing else changed' {
+            $path = "$work\docs\Functions\Test-DocPlaceholder.md"
+            $text = (Get-Content $path -Raw) -replace '(?m)^ms\.date:[^\r\n]*', 'ms.date: 01/01/2000'
+            [IO.File]::WriteAllText($path, $text)
+            $hash = (Get-FileHash $path).Hash
+
+            & "$work\update-func-markdown.ps1"
+
+            (Get-FileHash $path).Hash | Should -Be $hash
+        }
+
+        It 'normalizes existing line endings without refreshing the date' {
+            $path = "$work\docs\Functions\Test-DocComment.md"
+            $text = [IO.File]::ReadAllText($path) -replace '(?m)^ms\.date:[^\r\n]*', 'ms.date: 01/01/2000'
+            $expected = [regex]::Replace($text, '\r\n|\r|\n', "`r`n")
+            $lf = $expected.Replace("`r`n", "`n")
+            $mixed = [regex]::new("`n").Replace($lf, "`r`n", 1)
+
+            foreach ($inputText in @($expected, $lf, $mixed)) {
+                [IO.File]::WriteAllText($path, $inputText)
+                & "$work\update-func-markdown.ps1"
+                [IO.File]::ReadAllText($path) | Should -BeExactly $expected
+            }
+        }
+
         It 'adds a placeholder for a newly added parameter without replacing existing text' {
+            $path = "$work\docs\Functions\Test-DocPlaceholder.md"
             $source = "$work\Posh-ACME\Public\Test-DocPlaceholder.ps1"
             (Get-Content $source -Raw).Replace('param([string]$First)', 'param([string]$First, [int]$Second)') |
                 Set-Content $source -Encoding utf8
@@ -98,6 +126,9 @@ function Test-DocComment {
             $page = Import-MarkdownCommandHelp "$work\docs\Functions\Test-DocPlaceholder.md"
             ($page.Parameters | Where-Object Name -eq First).Description | Should -Match 'Fill'
             ($page.Parameters | Where-Object Name -eq Second).Description | Should -Match 'Fill'
+            (Get-Content $path -Raw) |
+                Should -Match "(?m)^ms\.date: $((Get-Date).ToString('MM/dd/yyyy'))\r?$"
+            [IO.File]::ReadAllText($path) | Should -Not -Match '(?<!\r)\n|\r(?!\n)'
         }
 
         It 'retains genuinely changed comment-based descriptions without appending them repeatedly' {

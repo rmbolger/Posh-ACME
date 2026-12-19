@@ -8,6 +8,17 @@ $docsPath = Join-Path $PSScriptRoot 'docs\Functions'
 $modulePath = Join-Path $PSScriptRoot 'Posh-ACME\Posh-ACME.psd1'
 $stagingPath = Join-Path ([IO.Path]::GetTempPath()) "Posh-ACME-docs-$([guid]::NewGuid().ToString('N'))"
 
+function Remove-HelpDate {
+    param([string]$Content)
+
+    $header = [regex]::Match($Content, '\A---\r?\n(?s:.*?)\r?\n---(?=\r?\n|\z)')
+    if (-not $header.Success) {
+        throw 'Markdown help is missing its metadata header.'
+    }
+    $withoutDate = $header.Value -replace '(?im)^ms\.date:[^\r\n]*\r?\n', ''
+    $withoutDate + $Content.Substring($header.Length)
+}
+
 # Discover exported functions from the working tree, including functions without a Markdown file yet.
 $module = Import-Module $modulePath -Force -PassThru
 $commands = @($module.ExportedFunctions.Values)
@@ -83,11 +94,24 @@ try {
                 -Metadata $metadata
         }
 
-        # PlatyPS writes into a module-named subdirectory. Validate each staged page before copying.
+        # PlatyPS writes into a module-named subdirectory.
         $generatedPath = Join-Path $stagingPath "Posh-ACME\$($command.Name).md"
         if (-not (Test-Path -LiteralPath $generatedPath -PathType Leaf)) {
             throw "PlatyPS did not generate $generatedPath."
         }
+
+        # PlatyPS can mix CRLF and LF in the same file. Normalize both versions before
+        # comparing them so line endings alone don't refresh the date.
+        $generatedText = [regex]::Replace([IO.File]::ReadAllText($generatedPath), '\r\n|\r|\n', "`r`n")
+        if (Test-Path -LiteralPath $docPath) {
+            $originalText = [regex]::Replace([IO.File]::ReadAllText($docPath), '\r\n|\r|\n', "`r`n")
+            if ((Remove-HelpDate $originalText) -ceq (Remove-HelpDate $generatedText)) {
+                $generatedText = $originalText
+            }
+        }
+        [IO.File]::WriteAllText($generatedPath, $generatedText, [Text.UTF8Encoding]::new($false))
+
+        # Validate each normalized staged page before copying.
         $generated = Import-MarkdownCommandHelp -LiteralPath $generatedPath
         $errors = @($generated.Diagnostics.Messages | Where-Object Severity -eq 'Error')
         if ($errors.Count) {
