@@ -36,6 +36,16 @@ Describe "New-PAOrder" {
         $order.KeyLength | Should -BeExactly '3072'
     }
 
+    It 'rejects incompatible identifiers extracted from a CSR' {
+        Mock -ModuleName Posh-ACME Get-CsrDetails {
+            [pscustomobject]@{ Domain = @('example.net','bad/name'); KeyLength = '2048' }
+        }
+
+        { New-PAOrder -CSRPath 'unused' -Force } | Should -Throw
+        Should -Invoke -ModuleName Posh-ACME Get-PAOrder -Times 0 -Exactly
+        Should -Invoke -ModuleName Posh-ACME Invoke-ACME -Times 0 -Exactly
+    }
+
     It 'Accepts ML-DSA certificate keys by length or PEM import' {
         $order = New-PAOrder -Domain 'example.net' -KeyLength 'ml-dsa-44' -Force
         $order.KeyLength | Should -BeExactly 'ml-dsa-44'

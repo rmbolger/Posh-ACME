@@ -12,7 +12,7 @@ Describe "Get-DnsPersistAccountDigest" {
     It "Rejects non-ASCII input instead of converting it" {
         # Powershell 5.1 doesn't seem to like Unicode domain literals directly, so we construct it using [char] codes
         $unicodeDomain = [string]::Concat('b', [char]0x00FC, 'cher.de.')
-        { Get-DnsPersistAccountDigest -Domain $unicodeDomain -Account $account } | Should -Throw '*non-ASCII*'
+        { Get-DnsPersistAccountDigest -Domain $unicodeDomain -Account $account } | Should -Throw '*incompatible characters*'
     }
 
     It "Lowercases only ASCII letters and removes a single trailing root dot" {
@@ -31,6 +31,13 @@ Describe "Get-DnsPersistAccountDigest" {
 
         $prefixedUri.Domain | Should -Be '*.example.com'
         $prefixedUri.AccountDigest | Should -Be $plainUri.AccountDigest
+    }
+
+    It "Still trims surrounding whitespace before validating a domain" {
+        $plain = Get-DnsPersistAccountDigest -Domain 'example.com' -Account $account
+        $spaced = Get-DnsPersistAccountDigest -Domain " `texample.com `n" -Account $account
+        $spaced.Domain | Should -Be $plain.Domain
+        $spaced.AccountDigest | Should -Be $plain.AccountDigest
     }
 
     It "Uses the IPv4 reverse zone name for the account digest" {

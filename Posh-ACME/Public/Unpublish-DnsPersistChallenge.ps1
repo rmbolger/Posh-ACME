@@ -6,6 +6,7 @@ function Unpublish-DnsPersistChallenge {
         [Parameter(Mandatory,ParameterSetName='PreProvision',Position=0,ValueFromPipeline)]
         [Parameter(Mandatory,ParameterSetName='PreProvisionExplicit',Position=0,ValueFromPipeline)]
         [Parameter(Mandatory,ParameterSetName='Advanced',Position=0,ValueFromPipeline,ValueFromPipelineByPropertyName)]
+        [ValidateScript({Test-ValidIdentifierChars $_.Trim() -ThrowOnFail})]
         [string[]]$Domain,
         [Parameter(Mandatory,ParameterSetName='PreProvision')]
         [PSTypeName('PoshACME.PAAccount')]$Account,

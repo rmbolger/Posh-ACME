@@ -5,6 +5,7 @@ function New-PAOrder {
     param(
         [Parameter(ParameterSetName='FromScratch',Mandatory,Position=0)]
         [Parameter(ParameterSetName='ImportKey',Mandatory,Position=0)]
+        [ValidateScript({Test-ValidIdentifierChars $_ -ThrowOnFail})]
         [string[]]$Domain,
         [Parameter(ParameterSetName='FromCSR',Mandatory,Position=0)]
         [Alias('CSRString')]

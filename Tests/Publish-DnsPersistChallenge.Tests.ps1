@@ -80,7 +80,7 @@ Describe "Publish-DnsPersistChallenge" {
 
     It "Rejects Unicode domain names instead of converting them" {
         { Publish-DnsPersistChallenge -Domain $unicodeDomain -AccountDigest 'sha-256/external' `
-            -IssuerDomainName 'authority.example' -Plugin Manual -PluginArgs $pluginArgs 6>&1 } | Should -Throw '*non-ASCII*'
+            -IssuerDomainName 'authority.example' -Plugin Manual -PluginArgs $pluginArgs 6>&1 } | Should -Throw '*incompatible characters*'
     }
 
     It "Rejects a domain with more than one trailing dot" {

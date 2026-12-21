@@ -3,6 +3,7 @@ function New-PAAuthorization {
     [OutputType('PoshACME.PAAuthorization')]
     param(
         [Parameter(Mandatory,Position=0,ValueFromPipeline)]
+        [ValidateScript({Test-ValidIdentifierChars $_ -ThrowOnFail})]
         [string[]]$Domain,
         [Parameter(Position=1)]
         [PSTypeName('PoshACME.PAAccount')]$Account

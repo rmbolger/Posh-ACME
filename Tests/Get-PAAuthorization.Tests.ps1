@@ -60,6 +60,40 @@ Describe "Get-PAAuthorization" {
         }
     }
 
+    Context "Authorization identifiers" {
+        It "Rejects invalid identifier values from the server" -TestCases @(
+            @{ Value = '../outside' }
+            @{ Value = "example.com`n" }
+            @{ Value = ([string][char]0x212A) }
+            @{ Value = '' }
+            @{ Value = $null }
+            @{ Value = 123 }
+        ) {
+            param($Value)
+            $fakeAuthz = @{
+                identifier = @{ type='dns'; value=$Value }
+                status = 'pending'
+                challenges = @()
+            } | ConvertTo-Json -Depth 5
+            Mock -ModuleName Posh-ACME Invoke-ACME { [pscustomobject]@{ Content = $fakeAuthz; Headers = @{} } }
+
+            { Get-PAAuthorization 'https://acme.example.com/authz/1' } | Should -Throw '*invalid authorization identifier*'
+        }
+
+        It "Accepts a valid wildcard authorization identifier" {
+            $fakeAuthz = @{
+                identifier = @{ type='dns'; value='xn--bcher-kva.example' }
+                wildcard = $true
+                status = 'pending'
+                challenges = @()
+            } | ConvertTo-Json -Depth 5
+            Mock -ModuleName Posh-ACME Invoke-ACME { [pscustomobject]@{ Content = $fakeAuthz; Headers = @{} } }
+
+            (Get-PAAuthorization 'https://acme.example.com/authz/1').fqdn |
+                Should -BeExactly '*.xn--bcher-kva.example'
+        }
+    }
+
     Context "Challenge tokens" {
         It "Rejects an invalid token on any challenge type" -TestCases @(
             @{ Type = 'http-01'; Token = '../outside' }

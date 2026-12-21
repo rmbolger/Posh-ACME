@@ -2,6 +2,7 @@ function Unpublish-Challenge {
     [CmdletBinding()]
     param(
         [Parameter(Mandatory,Position=0)]
+        [ValidateScript({Test-ValidIdentifierChars $_ -ThrowOnFail})]
         [string]$Domain,
         [Parameter(Mandatory,Position=1)]
         [PSTypeName('PoshACME.PAAccount')]$Account,
