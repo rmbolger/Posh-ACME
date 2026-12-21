@@ -110,7 +110,19 @@ function New-PACertificate {
     if (-not $accts -or $accts.Count -eq 0) {
         # no matches for the set of filters, so create new
         Write-Verbose "Creating a new $AccountKeyLength account with contact: $($Contact -join ', ')"
-        try { $acct = New-PAAccount @PSBoundParameters -EA Stop }
+        # only pass the account related parameters. Others like Name and
+        # CertKeyLength mean something different to New-PAAccount.
+        $acctParams = @{}
+        @(  'Contact'
+            'AccountKeyLength'
+            'AcceptTOS'
+            'Force' ) | ForEach-Object {
+
+            if ($_ -in $psbKeys) {
+                $acctParams.$_ = $PSBoundParameters.$_
+            }
+        }
+        try { $acct = New-PAAccount @acctParams -EA Stop }
         catch { $PSCmdlet.ThrowTerminatingError($_) }
     } elseif ($accts.Count -gt 0 -and (-not $acct -or $acct.id -notin $accts.id)) {
         # we got matches, but there's no current account or the current one doesn't match
