@@ -108,11 +108,11 @@ function Submit-Renewal {
                 $certParams.DnsSleep            = $order.DnsSleep
                 $certParams.ValidationTimeout   = $order.ValidationTimeout
                 $certParams.PreferredChain      = $order.PreferredChain
-                $certParams.Profile             = $order.Profile
 
                 # conditional params
                 if ($order.LifetimeDays -gt 0) { $certParams.LifetimeDays = $order.LifetimeDays }
                 if ($order.DnsVariant) { $certParams.DnsVariant = $order.DnsVariant }
+                if ($order.Profile) { $certParams.Profile = $order.Profile }
 
 
                 # now we just have to request a new cert using all of the old parameters
