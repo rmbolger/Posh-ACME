@@ -40,6 +40,40 @@ Describe "New-PACertificate" {
         }
     }
 
+    Context "New account creation" {
+
+        BeforeAll {
+            InModuleScope Posh-ACME { Import-PAConfig }
+            $fakeServer = [pscustomobject]@{
+                location = 'https://acme.test/directory'
+                IgnoreContact = $false
+            }
+            Mock -ModuleName Posh-ACME Get-PAServer { return $fakeServer }
+            Mock -ModuleName Posh-ACME Get-PAAccount {}
+            Mock -ModuleName Posh-ACME New-PAAccount { throw 'stop-new-account' }
+        }
+
+        It "Only passes account parameters to New-PAAccount" {
+            $certParams = @{
+                Domain           = 'example.net'
+                Name             = 'myorder'
+                CertKeyLength    = 'ec-256'
+                Contact          = 'admin@example.net'
+                AccountKeyLength = 'ec-521'
+                AcceptTOS        = $true
+            }
+            { New-PACertificate @certParams } | Should -Throw 'stop-new-account'
+
+            Should -Invoke New-PAAccount -ModuleName Posh-ACME -Times 1 -Exactly -ParameterFilter {
+                -not $ID -and
+                -not $CertKeyLength -and
+                $Contact -eq 'admin@example.net' -and
+                $KeyLength -eq 'ec-521' -and
+                $AcceptTOS
+            }
+        }
+    }
+
     Context "Default key lengths" {
 
         BeforeAll {
