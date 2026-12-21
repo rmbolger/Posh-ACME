@@ -24,7 +24,7 @@ function Add-HttpChallenge {
     #
     #     $publishUrl = "http://$($Domain)/.well-known/acme-challenge/$($Token)"
     #
-    # Remember to add @script:UseBasic to all calls to
+    # Remember to add @script:UseBasic and -Debug:$false to all calls to
     # Invoke-RestMethod or Invoke-WebRequest.
 
     <#
@@ -77,7 +77,7 @@ function Remove-HttpChallenge {
     #
     #     $publishUrl = "http://$($Domain)/.well-known/acme-challenge/$($Token)"
     #
-    # Remember to add @script:UseBasic to all calls to
+    # Remember to add @script:UseBasic and -Debug:$false to all calls to
     # Invoke-RestMethod or Invoke-WebRequest.
 
     <#
