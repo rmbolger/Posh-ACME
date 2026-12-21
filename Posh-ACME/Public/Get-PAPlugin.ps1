@@ -5,7 +5,7 @@ function Get-PAPlugin {
         [Parameter(ParameterSetName='Help', Position=0, Mandatory)]
         [Parameter(ParameterSetName='Guide', Position=0, Mandatory)]
         [Parameter(ParameterSetName='Params', Position=0, Mandatory)]
-        [ValidateScript({Test-ValidPlugin $_ -ThrowOnFail})]
+        [ValidateScript({Test-PluginName $_ -ThrowOnFail})]
         [string]$Plugin,
         [Parameter(ParameterSetName='Help', Mandatory)]
         [switch]$Help,

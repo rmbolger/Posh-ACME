@@ -6,6 +6,30 @@ Describe "Challenge token validation" {
         . (Join-Path $PSScriptRoot '..\Posh-ACME\Plugins\WebRoot.ps1')
     }
 
+    It "Accepts tokens containing the base64url alphabet" {
+        InModuleScope Posh-ACME {
+            $token = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_'
+            Test-ChallengeToken $token | Should -BeTrue
+            { Test-ChallengeToken $token -ThrowOnFail } | Should -Not -Throw
+        }
+    }
+
+    It "Rejects invalid or empty tokens with a base64url message" -TestCases @(
+        @{ Token = $null }
+        @{ Token = '' }
+        @{ Token = 'bad/token' }
+        @{ Token = 'bad+token' }
+        @{ Token = 'token=' }
+        @{ Token = "valid`n" }
+        @{ Token = ([string][char]0x212A) }
+    ) {
+        param($Token)
+        InModuleScope Posh-ACME -Parameters @{ Token = $Token } {
+            Test-ChallengeToken $Token | Should -BeFalse
+            { Test-ChallengeToken $Token -ThrowOnFail } | Should -Throw '*base64url alphabet*'
+        }
+    }
+
     It "<Command> rejects unsafe tokens before invoking a plugin" -TestCases @(
         @{ Command = 'Publish-Challenge'; Token = '../../../victim' }
         @{ Command = 'Unpublish-Challenge'; Token = '..\..\victim' }
@@ -22,7 +46,7 @@ Describe "Challenge token validation" {
             Plugin = 'WebRoot'
             PluginArgs = @{ WRPath = $TestDrive }
         }
-        { & $Command @params } | Should -Throw '*Token*'
+        { & $Command @params } | Should -Throw '*base64url alphabet*'
         Test-Path (Join-Path $TestDrive '.well-known') | Should -BeFalse
     }
 

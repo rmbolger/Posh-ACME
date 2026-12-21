@@ -5,7 +5,7 @@ function Get-PAPluginArgs {
         [Parameter(Position=0,ValueFromPipeline,ValueFromPipelineByPropertyName)]
         [string]$MainDomain,
         [Parameter(ValueFromPipelineByPropertyName)]
-        [ValidateScript({Test-ValidFriendlyName $_ -ThrowOnFail})]
+        [ValidateScript({Test-FriendlyName $_ -ThrowOnFail})]
         [string]$Name
     )
 

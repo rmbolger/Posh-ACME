@@ -9,7 +9,7 @@ function Invoke-ACME {
         [Parameter(ParameterSetName='Account',Mandatory,Position=2)]
         [PSTypeName('PoshACME.PAAccount')]$Account,
         [Parameter(ParameterSetName='RawKey',Mandatory,Position=2)]
-        [ValidateScript({Test-ValidKey $_ -PrivateOnly -ThrowOnFail})]
+        [ValidateScript({Test-Key $_ -PrivateOnly -ThrowOnFail})]
         [object]$Key,
         [switch]$NoRetry
     )

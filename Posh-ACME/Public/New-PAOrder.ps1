@@ -5,19 +5,19 @@ function New-PAOrder {
     param(
         [Parameter(ParameterSetName='FromScratch',Mandatory,Position=0)]
         [Parameter(ParameterSetName='ImportKey',Mandatory,Position=0)]
-        [ValidateScript({Test-ValidIdentifierChars $_ -ThrowOnFail})]
+        [ValidateScript({Test-IdentifierChars $_ -ThrowOnFail})]
         [string[]]$Domain,
         [Parameter(ParameterSetName='FromCSR',Mandatory,Position=0)]
         [Alias('CSRString')]
         [string]$CSRPath,
         [Parameter(ParameterSetName='FromScratch',Position=1)]
-        [ValidateScript({Test-ValidKeyLength $_ -ThrowOnFail})]
+        [ValidateScript({Test-KeyLength $_ -ThrowOnFail})]
         [string]$KeyLength='3072',
         [Parameter(ParameterSetName='ImportKey',Mandatory)]
         [string]$KeyFile,
-        [ValidateScript({Test-ValidFriendlyName $_ -ThrowOnFail})]
+        [ValidateScript({Test-FriendlyName $_ -ThrowOnFail})]
         [string]$Name,
-        [ValidateScript({Test-ValidPlugin $_ -ThrowOnFail})]
+        [ValidateScript({Test-PluginName $_ -ThrowOnFail})]
         [string[]]$Plugin,
         [hashtable]$PluginArgs,
         [ValidateRange(0, 3650)]
@@ -80,7 +80,7 @@ function New-PAOrder {
             $server.CertKeyLength
         }
         if ($preferredKeyLength) {
-            Test-ValidKeyLength $preferredKeyLength -ThrowOnFail | Out-Null
+            Test-KeyLength $preferredKeyLength -ThrowOnFail | Out-Null
             $KeyLength = $preferredKeyLength
         }
     }
@@ -107,7 +107,7 @@ function New-PAOrder {
         try {
             # we don't actually care about the key object, just the parsed length
             $keyObj = New-PAKey -KeyFile $KeyFile
-            Test-ValidKeyLength $keyObj.KeyLength -ThrowOnFail | Out-Null
+            Test-KeyLength $keyObj.KeyLength -ThrowOnFail | Out-Null
             $KeyLength = $keyObj.KeyLength
         }
         catch { $PSCmdlet.ThrowTerminatingError($_) }

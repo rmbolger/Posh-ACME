@@ -3,7 +3,7 @@ function Get-PAServer {
     [OutputType('PoshACME.PAServer')]
     param(
         [Parameter(ParameterSetName='Specific',Position=0,ValueFromPipeline,ValueFromPipelineByPropertyName)]
-        [ValidateScript({Test-ValidDirUrl $_ -ThrowOnFail})]
+        [ValidateScript({Test-DirUrl $_ -ThrowOnFail})]
         [Alias('location')]
         [string]$DirectoryUrl,
         [Parameter(ParameterSetName='Specific',ValueFromPipelineByPropertyName)]

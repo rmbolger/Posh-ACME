@@ -26,7 +26,7 @@ function Import-PAConfig {
 
     # make sure we have the root config folder
     if ([string]::IsNullOrWhiteSpace((Get-ConfigRoot))) {
-        if ($IsWindows -or $PSVersionTable.PSEdition -eq 'Desktop') {
+        if (Test-WinOnly) {
             Set-ConfigRoot (Join-Path $env:LOCALAPPDATA 'Posh-ACME')
         } elseif ($IsLinux) {
             Set-ConfigRoot (Join-Path $env:HOME '.config/Posh-ACME')

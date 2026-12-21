@@ -1,4 +1,4 @@
-Describe "Test-ValidPlugin" {
+Describe "Test-PluginName" {
 
     BeforeAll {
         $env:POSHACME_HOME = 'TestDrive:\'
@@ -12,7 +12,7 @@ Describe "Test-ValidPlugin" {
     ) {
         InModuleScope Posh-ACME -Parameters @{ Plugin = $Plugin } {
             param($Plugin)
-            Test-ValidPlugin $Plugin | Should -BeTrue
+            Test-PluginName $Plugin | Should -BeTrue
         }
     }
 
@@ -22,13 +22,13 @@ Describe "Test-ValidPlugin" {
     ) {
         InModuleScope Posh-ACME -Parameters @{ Plugin = $Plugin } {
             param($Plugin)
-            Test-ValidPlugin $Plugin | Should -BeFalse
+            Test-PluginName $Plugin | Should -BeFalse
         }
     }
 
     It "Throws for invalid plugins with ThrowOnFail" {
         InModuleScope Posh-ACME {
-            { Test-ValidPlugin 'Route53','NotARealPlugin' -ThrowOnFail } |
+            { Test-PluginName 'Route53','NotARealPlugin' -ThrowOnFail } |
                 Should -Throw "NotARealPlugin plugin not found*"
         }
     }

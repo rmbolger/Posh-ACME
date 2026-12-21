@@ -38,7 +38,7 @@ function Get-CsrDetails {
     Write-Debug "Attempting to parse CSR pem"
     $csrDetails = Get-CsrDetail -Pem $csrPem
     # Apply the same key policy to generated and externally supplied CSRs.
-    if (-not (Test-ValidKeyLength $csrDetails.KeyLength)) {
+    if (-not (Test-KeyLength $csrDetails.KeyLength)) {
         throw "Key length from CSR is not supported. ($($csrDetails.KeyLength))"
     }
 

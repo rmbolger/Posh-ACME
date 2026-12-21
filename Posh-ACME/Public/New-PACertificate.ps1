@@ -4,26 +4,26 @@ function New-PACertificate {
     [Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSAvoidAssignmentToAutomaticVariable','')]
     param(
         [Parameter(ParameterSetName='FromScratch',Mandatory,Position=0)]
-        [ValidateScript({Test-ValidIdentifierChars $_ -ThrowOnFail})]
+        [ValidateScript({Test-IdentifierChars $_ -ThrowOnFail})]
         [string[]]$Domain,
         [Parameter(ParameterSetName='FromCSR',Mandatory,Position=0)]
         [Alias('CSRString')]
         [string]$CSRPath,
-        [ValidateScript({Test-ValidFriendlyName $_ -ThrowOnFail})]
+        [ValidateScript({Test-FriendlyName $_ -ThrowOnFail})]
         [string]$Name,
         [string[]]$Contact,
         [Parameter(ParameterSetName='FromScratch')]
-        [ValidateScript({Test-ValidKeyLength $_ -ThrowOnFail})]
+        [ValidateScript({Test-KeyLength $_ -ThrowOnFail})]
         [string]$CertKeyLength='3072',
         [Parameter(ParameterSetName='FromScratch')]
         [switch]$AlwaysNewKey,
         [switch]$AcceptTOS,
-        [ValidateScript({Test-ValidKeyLength $_ -ThrowOnFail})]
+        [ValidateScript({Test-KeyLength $_ -ThrowOnFail})]
         [string]$AccountKeyLength='ec-384',
-        [ValidateScript({Test-ValidDirUrl $_ -ThrowOnFail})]
+        [ValidateScript({Test-DirUrl $_ -ThrowOnFail})]
         [Alias('location')]
         [string]$DirectoryUrl='LE_PROD',
-        [ValidateScript({Test-ValidPlugin $_ -ThrowOnFail})]
+        [ValidateScript({Test-PluginName $_ -ThrowOnFail})]
         [Alias('DnsPlugin')]
         [string[]]$Plugin,
         [hashtable]$PluginArgs,

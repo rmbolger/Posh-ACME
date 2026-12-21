@@ -1,4 +1,4 @@
-Describe 'Test-ValidKey' {
+Describe 'Test-Key' {
     BeforeAll {
         $env:POSHACME_HOME = 'TestDrive:\'
         Import-Module (Join-Path $PSScriptRoot '..\Posh-ACME\Posh-ACME.psd1') -Force
@@ -21,14 +21,14 @@ Describe 'Test-ValidKey' {
 
             try {
                 foreach ($key in @($rsa, $rsaNative, $ec, $mlDsa)) {
-                    Test-ValidKey $key | Should -BeTrue
-                    Test-ValidKey $key -PrivateOnly | Should -BeTrue
-                    { Test-ValidKey $key -PrivateOnly -ThrowOnFail } | Should -Not -Throw
+                    Test-Key $key | Should -BeTrue
+                    Test-Key $key -PrivateOnly | Should -BeTrue
+                    { Test-Key $key -PrivateOnly -ThrowOnFail } | Should -Not -Throw
                 }
                 foreach ($key in @($rsaPublic, $rsaNativePublic, $ecPublic, $mlDsaPublic)) {
-                    Test-ValidKey $key | Should -BeTrue
-                    Test-ValidKey $key -PrivateOnly | Should -BeFalse
-                    { Test-ValidKey $key -PrivateOnly -ThrowOnFail } | Should -Throw '*private key*'
+                    Test-Key $key | Should -BeTrue
+                    Test-Key $key -PrivateOnly | Should -BeFalse
+                    { Test-Key $key -PrivateOnly -ThrowOnFail } | Should -Throw '*private key*'
                 }
             } finally {
                 $rsa.Dispose()
@@ -45,12 +45,12 @@ Describe 'Test-ValidKey' {
         InModuleScope Posh-ACME {
             $key = New-MLDsaKey -Algorithm 'ML-DSA-44'
             $key.pub = (New-MLDsaKey -Algorithm 'ML-DSA-44').pub
-            Test-ValidKey $key | Should -BeFalse
-            { Test-ValidKey $key -ThrowOnFail } | Should -Throw '*does not match*'
+            Test-Key $key | Should -BeFalse
+            { Test-Key $key -ThrowOnFail } | Should -Throw '*does not match*'
             $key.pub = 'A'
-            Test-ValidKey $key | Should -BeFalse
-            { Test-ValidKey $key -ThrowOnFail } | Should -Throw
-            Test-ValidKey 'not a key' | Should -BeFalse
+            Test-Key $key | Should -BeFalse
+            { Test-Key $key -ThrowOnFail } | Should -Throw
+            Test-Key 'not a key' | Should -BeFalse
         }
     }
 

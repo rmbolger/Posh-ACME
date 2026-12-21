@@ -2,15 +2,15 @@ function Unpublish-Challenge {
     [CmdletBinding()]
     param(
         [Parameter(Mandatory,Position=0)]
-        [ValidateScript({Test-ValidIdentifierChars $_ -ThrowOnFail})]
+        [ValidateScript({Test-IdentifierChars $_ -ThrowOnFail})]
         [string]$Domain,
         [Parameter(Mandatory,Position=1)]
         [PSTypeName('PoshACME.PAAccount')]$Account,
         [Parameter(Mandatory,Position=2)]
-        [ValidatePattern('(?-i:\A[A-Za-z0-9_-]+\z)')]
+        [ValidateScript({Test-ChallengeToken $_ -ThrowOnFail})]
         [string]$Token,
         [Parameter(Mandatory,Position=3)]
-        [ValidateScript({Test-ValidPlugin $_ -ThrowOnFail})]
+        [ValidateScript({Test-PluginName $_ -ThrowOnFail})]
         [string]$Plugin,
         [Parameter(Position=4)]
         [hashtable]$PluginArgs,

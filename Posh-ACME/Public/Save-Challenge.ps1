@@ -2,7 +2,7 @@ function Save-Challenge {
     [CmdletBinding()]
     param(
         [Parameter(Mandatory,Position=0)]
-        [ValidateScript({Test-ValidPlugin $_ -ThrowOnFail})]
+        [ValidateScript({Test-PluginName $_ -ThrowOnFail})]
         [string]$Plugin,
         [Parameter(Position=1)]
         [hashtable]$PluginArgs

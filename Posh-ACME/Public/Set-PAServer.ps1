@@ -2,13 +2,13 @@ function Set-PAServer {
     [CmdletBinding()]
     param(
         [Parameter(Position=0,ValueFromPipeline,ValueFromPipelineByPropertyName)]
-        [ValidateScript({Test-ValidDirUrl $_ -ThrowOnFail})]
+        [ValidateScript({Test-DirUrl $_ -ThrowOnFail})]
         [Alias('location')]
         [string]$DirectoryUrl,
         [Parameter(ValueFromPipelineByPropertyName)]
-        [ValidateScript({Test-ValidFriendlyName $_ -ThrowOnFail})]
+        [ValidateScript({Test-FriendlyName $_ -ThrowOnFail})]
         [string]$Name,
-        [ValidateScript({Test-ValidFriendlyName $_ -ThrowOnFail})]
+        [ValidateScript({Test-FriendlyName $_ -ThrowOnFail})]
         [string]$NewName,
         [Parameter(ValueFromPipelineByPropertyName)]
         [switch]$SkipCertificateCheck,
@@ -19,11 +19,11 @@ function Set-PAServer {
         [switch]$IgnoreContact,
         [AllowNull()]
         [AllowEmptyString()]
-        [ValidateScript({[string]::IsNullOrEmpty($_) -or (Test-ValidKeyLength $_ -ThrowOnFail)})]
+        [ValidateScript({[string]::IsNullOrEmpty($_) -or (Test-KeyLength $_ -ThrowOnFail)})]
         [string]$AccountKeyLength,
         [AllowNull()]
         [AllowEmptyString()]
-        [ValidateScript({[string]::IsNullOrEmpty($_) -or (Test-ValidKeyLength $_ -ThrowOnFail)})]
+        [ValidateScript({[string]::IsNullOrEmpty($_) -or (Test-KeyLength $_ -ThrowOnFail)})]
         [string]$CertKeyLength,
         [switch]$NoRefresh,
         [switch]$NoSwitch

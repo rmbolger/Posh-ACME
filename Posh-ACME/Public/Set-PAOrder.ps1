@@ -5,7 +5,7 @@ function Set-PAOrder {
         [Parameter(Position=0,ValueFromPipeline,ValueFromPipelineByPropertyName)]
         [string]$MainDomain,
         [Parameter(ValueFromPipelineByPropertyName)]
-        [ValidateScript({Test-ValidFriendlyName $_ -ThrowOnFail})]
+        [ValidateScript({Test-FriendlyName $_ -ThrowOnFail})]
         [string]$Name,
         [Parameter(ParameterSetName='Revoke', Mandatory)]
         [switch]$RevokeCert,
@@ -17,7 +17,7 @@ function Set-PAOrder {
         [Parameter(ParameterSetName='Edit')]
         [string]$CSRPath,
         [Parameter(ParameterSetName='Edit')]
-        [ValidateScript({Test-ValidPlugin $_ -ThrowOnFail})]
+        [ValidateScript({Test-PluginName $_ -ThrowOnFail})]
         [Alias('DnsPlugin')]
         [string[]]$Plugin,
         [Parameter(ParameterSetName='Edit')]
@@ -28,7 +28,7 @@ function Set-PAOrder {
         [Parameter(ParameterSetName='Edit')]
         [string[]]$DnsAlias,
         [Parameter(ParameterSetName='Edit')]
-        [ValidateScript({Test-ValidFriendlyName $_ -ThrowOnFail})]
+        [ValidateScript({Test-FriendlyName $_ -ThrowOnFail})]
         [string]$NewName,
         [Parameter(ParameterSetName='Edit')]
         [ValidateNotNullOrEmpty()]

@@ -2,7 +2,7 @@ function Get-DnsPersistAccountDigest {
     [CmdletBinding(DefaultParameterSetName='NativeAccount')]
     param(
         [Parameter(Mandatory,Position=0,ValueFromPipeline)]
-        [ValidateScript({Test-ValidIdentifierChars $_.Trim() -ThrowOnFail})]
+        [ValidateScript({Test-IdentifierChars $_.Trim() -ThrowOnFail})]
         [string]$Domain,
         [Parameter(Position=1,ParameterSetName='NativeAccount')]
         [PSTypeName('PoshACME.PAAccount')]$Account,

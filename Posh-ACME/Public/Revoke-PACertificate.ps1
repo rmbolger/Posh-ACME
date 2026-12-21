@@ -8,7 +8,7 @@ function Revoke-PACertificate {
         [Parameter(ParameterSetName='MainDomain',Position=0,ValueFromPipeline,ValueFromPipelineByPropertyName)]
         [string]$MainDomain,
         [Parameter(ParameterSetName='MainDomain',ValueFromPipelineByPropertyName)]
-        [ValidateScript({Test-ValidFriendlyName $_ -ThrowOnFail})]
+        [ValidateScript({Test-FriendlyName $_ -ThrowOnFail})]
         [string]$Name,
         [Parameter(ParameterSetName='CertFile',Mandatory,ValueFromPipelineByPropertyName)]
         [string]$CertFile,

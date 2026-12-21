@@ -71,7 +71,7 @@ $script:USER_AGENT = "Posh-ACME/4.38.0 PowerShell/$($PSVersionTable.PSVersion)"
 $script:COMMON_HEADERS = @{'Accept-Language'='en-us,en;q=0.5'}
 
 # Add an appropriate platform to the user-agent if possible
-if ($IsWindows -or $PSVersionTable.PSEdition -eq 'Desktop') {
+if (Test-WinOnly) {
     $script:USER_AGENT += " Platform/Windows"
 } elseif ($IsLinux) {
     $script:USER_AGENT += " Platform/Linux"

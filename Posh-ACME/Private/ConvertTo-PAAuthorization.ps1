@@ -16,14 +16,14 @@ function ConvertTo-PAAuthorization {
 
     # Validate the identifier value before proceeding
     if ($auth.identifier.value -isnot [string] -or
-        -not (Test-ValidIdentifierChars $auth.identifier.value)) {
+        -not (Test-IdentifierChars $auth.identifier.value)) {
         throw "ACME server returned an invalid authorization identifier."
     }
 
     # Validate challenge tokens before proceeding
     foreach ($challenge in $auth.challenges) {
         if ('token' -in $challenge.PSObject.Properties.Name -and
-            ($challenge.token -isnot [string] -or $challenge.token -cnotmatch '\A[A-Za-z0-9_-]+\z')) {
+            ($challenge.token -isnot [string] -or -not (Test-ChallengeToken $challenge.token))) {
             throw "ACME server returned an invalid challenge token for challenge type '$($challenge.type)'."
         }
     }

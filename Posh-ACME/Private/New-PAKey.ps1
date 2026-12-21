@@ -3,7 +3,7 @@ function New-PAKey {
     [OutputType([PSObject])]
     param(
         [Parameter(ParameterSetName='Generate',Position=0)]
-        [ValidateScript({Test-ValidKeyLength $_ -ThrowOnFail})]
+        [ValidateScript({Test-KeyLength $_ -ThrowOnFail})]
         [string]$KeyLength='2048',
         [Parameter(ParameterSetName='FromPem',Mandatory)]
         [string]$KeyFile
@@ -73,7 +73,7 @@ function New-PAKey {
         Write-Debug "KeyLength parsed as $outputKeyLength"
 
         try {
-            Test-ValidKeyLength $outputKeyLength -ThrowOnFail | Out-Null
+            Test-KeyLength $outputKeyLength -ThrowOnFail | Out-Null
         } catch {
             throw "Imported key length ($outputKeyLength) is invalid. $($_.Exception.Message)"
         }

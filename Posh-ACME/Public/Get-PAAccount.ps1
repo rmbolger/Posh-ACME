@@ -3,7 +3,7 @@ function Get-PAAccount {
     [OutputType('PoshACME.PAAccount')]
     param(
         [Parameter(ParameterSetName='Specific',Position=0,ValueFromPipeline,ValueFromPipelineByPropertyName)]
-        [ValidateScript({Test-ValidFriendlyName $_ -ThrowOnFail})]
+        [ValidateScript({Test-FriendlyName $_ -ThrowOnFail})]
         [Alias('Name')]
         [string]$ID,
         [Parameter(ParameterSetName='List',Mandatory)]
@@ -14,7 +14,7 @@ function Get-PAAccount {
         [Parameter(ParameterSetName='List')]
         [string[]]$Contact,
         [Parameter(ParameterSetName='List')]
-        [ValidateScript({Test-ValidKeyLength $_ -ThrowOnFail})]
+        [ValidateScript({Test-KeyLength $_ -ThrowOnFail})]
         [Alias('AccountKeyLength')]
         [string[]]$KeyLength,
         [switch]$Refresh,

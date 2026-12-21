@@ -1,4 +1,4 @@
-Describe 'Test-ValidIdentifierChars' {
+Describe 'Test-IdentifierChars' {
     BeforeAll {
         $env:POSHACME_HOME = 'TestDrive:\'
         Import-Module (Join-Path $PSScriptRoot '..\Posh-ACME\Posh-ACME.psd1') -Force
@@ -16,8 +16,8 @@ Describe 'Test-ValidIdentifierChars' {
     ) {
         param($Identifier)
         InModuleScope Posh-ACME -Parameters @{ Identifier = $Identifier } {
-            Test-ValidIdentifierChars $Identifier | Should -BeTrue
-            { Test-ValidIdentifierChars $Identifier -ThrowOnFail } | Should -Not -Throw
+            Test-IdentifierChars $Identifier | Should -BeTrue
+            { Test-IdentifierChars $Identifier -ThrowOnFail } | Should -Not -Throw
         }
     }
 
@@ -36,8 +36,8 @@ Describe 'Test-ValidIdentifierChars' {
     ) {
         param($Identifier)
         InModuleScope Posh-ACME -Parameters @{ Identifier = $Identifier } {
-            Test-ValidIdentifierChars $Identifier | Should -BeFalse
-            { Test-ValidIdentifierChars $Identifier -ThrowOnFail } | Should -Throw '*incompatible characters*'
+            Test-IdentifierChars $Identifier | Should -BeFalse
+            { Test-IdentifierChars $Identifier -ThrowOnFail } | Should -Throw '*incompatible characters*'
         }
     }
 }

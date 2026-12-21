@@ -5,16 +5,16 @@ function New-PAAccount {
         [Parameter(Position=0)]
         [string[]]$Contact,
         [Parameter(ParameterSetName='Generate',Position=1)]
-        [ValidateScript({Test-ValidKeyLength $_ -ThrowOnFail})]
+        [ValidateScript({Test-KeyLength $_ -ThrowOnFail})]
         [Alias('AccountKeyLength')]
         [string]$KeyLength='ec-384',
         [AllowNull()]
         [AllowEmptyString()]
-        [ValidateScript({[string]::IsNullOrEmpty($_) -or (Test-ValidKeyLength $_ -ThrowOnFail)})]
+        [ValidateScript({[string]::IsNullOrEmpty($_) -or (Test-KeyLength $_ -ThrowOnFail)})]
         [string]$CertKeyLength,
         [Parameter(ParameterSetName='ImportKey',Mandatory)]
         [string]$KeyFile,
-        [ValidateScript({Test-ValidFriendlyName $_ -ThrowOnFail})]
+        [ValidateScript({Test-FriendlyName $_ -ThrowOnFail})]
         [Alias('Name')]
         [string]$ID,
         [switch]$AcceptTOS,

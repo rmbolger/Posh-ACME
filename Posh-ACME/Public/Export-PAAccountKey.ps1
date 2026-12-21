@@ -2,7 +2,7 @@ function Export-PAAccountKey {
     [CmdletBinding(SupportsShouldProcess)]
     param(
         [Parameter(Position=0)]
-        [ValidateScript({Test-ValidFriendlyName $_ -ThrowOnFail})]
+        [ValidateScript({Test-FriendlyName $_ -ThrowOnFail})]
         [Alias('Name')]
         [string]$ID,
         [Parameter(Mandatory)]

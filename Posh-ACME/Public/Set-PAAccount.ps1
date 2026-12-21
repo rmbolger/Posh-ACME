@@ -2,13 +2,13 @@ function Set-PAAccount {
     [CmdletBinding(SupportsShouldProcess,DefaultParameterSetName='Edit')]
     param(
         [Parameter(Position=0,ValueFromPipeline,ValueFromPipelineByPropertyName)]
-        [ValidateScript({Test-ValidFriendlyName $_ -ThrowOnFail})]
+        [ValidateScript({Test-FriendlyName $_ -ThrowOnFail})]
         [Alias('Name')]
         [string]$ID,
         [Parameter(ParameterSetName='Edit',Position=1)]
         [string[]]$Contact,
         [Parameter(ParameterSetName='Edit')]
-        [ValidateScript({Test-ValidFriendlyName $_ -ThrowOnFail})]
+        [ValidateScript({Test-FriendlyName $_ -ThrowOnFail})]
         [string]$NewName,
         [Parameter(ParameterSetName='Edit')]
         [switch]$UseAltPluginEncryption,
@@ -19,7 +19,7 @@ function Set-PAAccount {
         [Parameter(ParameterSetName='Edit')]
         [AllowNull()]
         [AllowEmptyString()]
-        [ValidateScript({[string]::IsNullOrEmpty($_) -or (Test-ValidKeyLength $_ -ThrowOnFail)})]
+        [ValidateScript({[string]::IsNullOrEmpty($_) -or (Test-KeyLength $_ -ThrowOnFail)})]
         [string]$CertKeyLength,
         [Parameter(ParameterSetName='Edit')]
         [switch]$Force,
@@ -27,7 +27,7 @@ function Set-PAAccount {
         [Parameter(ParameterSetName='RolloverImportKey',Mandatory)]
         [switch]$KeyRollover,
         [Parameter(ParameterSetName='Rollover')]
-        [ValidateScript({Test-ValidKeyLength $_ -ThrowOnFail})]
+        [ValidateScript({Test-KeyLength $_ -ThrowOnFail})]
         [Alias('AccountKeyLength')]
         [string]$KeyLength='ec-384',
         [Parameter(ParameterSetName='RolloverImportKey',Mandatory)]
