@@ -19,6 +19,7 @@ AddrTools | [addr.tools](https://challenges.addr.tools) | [Usage Guide](AddrTool
 Akamai | [Akamai Edge DNS](https://www.akamai.com/products/edge-dns) | [Usage Guide](Akamai.md) | :white_check_mark:
 Aliyun | [Aliyun (Alibaba Cloud)](https://www.alibabacloud.com/product/dns) | [Usage Guide](Aliyun.md) | :white_check_mark:
 All-Inkl | [All-Inkl](https://all-inkl.com/) | [Usage Guide](All-Inkl.md) | :white_check_mark:
+ArabyHost | [ArabyHost](https://arabyhost.com/en/) | [Usage Guide](ArabyHost.md) | :white_check_mark:
 Aurora | [PCExtreme](https://pcextreme.nl/) | [Usage Guide](Aurora.md) | :white_check_mark:
 AutoDNS | [AutoDNS](https://help.internetx.com/x/Qwfj) XML Gateway | [Usage Guide](AutoDNS.md) | :white_check_mark:
 Azure | [Microsoft Azure DNS](https://azure.microsoft.com/en-us/services/dns/) | [Usage Guide](Azure.md) | :white_check_mark:
